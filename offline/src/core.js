@@ -1,5 +1,6 @@
 // 공통 뼈대: 화면 크기, 입력, 소리, 기록, 멈춤
 const Games = {}, $ = id => document.getElementById(id), cv = $('cv'), cx = cv.getContext('2d');
+const TASTES = { mild: '순한맛', normal: '보통맛', hot: '매운맛' };
 let W = 390, H = 700, scale = 1, game = null, name = '', state = 'menu', raf = 0, prev = 0, shook = 0, puffs = [];
 const keys = {}, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
@@ -18,6 +19,7 @@ function drawPuffs() {
 }
 
 // 버스 안을 생각해 소리는 꺼진 채로 시작한다
+let taste = TASTES[save.get('taste')] ? save.get('taste') : 'normal';
 let sound = save.get('sound') === '1', ac = null;
 function beep(f, d, type, vol, slide) {
   if (!sound) return;
@@ -50,7 +52,7 @@ function step(dt) {
 function paint() { cx.save(); if (shook && state === 'play') cx.translate(rnd(-shook, shook), rnd(-shook, shook)); game.draw(); cx.restore(); }
 
 function start(n) {
-  name = n; fit(); puffs = []; shook = 0; hudA = hudB = ''; for (const k in keys) keys[k] = false; game = Games[n](); state = 'play';
+  name = n; fit(); puffs = []; shook = 0; hudA = hudB = ''; for (const k in keys) keys[k] = false; game = Games[n](taste); state = 'play';
   $('menu').hidden = $('panel').hidden = true; cv.hidden = $('hud').hidden = false; $('hud').className = n === 'fly' ? 'ink' : '';
   prev = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
 }
@@ -58,21 +60,23 @@ function panel(title, big, best, go) { $('ptitle').textContent = title; $('pscor
 let endAt = 0;
 function end(msg) {
   state = 'over'; endAt = performance.now();
-  const s = game.score(), b = +save.get(name) || 0;
-  if (s > b) save.set(name, s);
+  const s = game.score(), b = +save.get(game.best) || 0;
+  if (s > b) save.set(game.best, s);
   setTimeout(() => { if (state === 'over') { panel(msg, s + game.unit, s > b ? '최고 기록!' : '최고 ' + b + game.unit, '한 판 더'); $('go').focus({ preventScroll: true }); } }, 450);
 }
 function pause() { if (state !== 'play') return; state = 'pause'; if (game.up) game.up(); panel('잠깐 멈춤', game.score() + game.unit, '', '이어서 하기'); }
 function resume() { $('panel').hidden = true; state = 'play'; prev = performance.now(); raf = requestAnimationFrame(frame); }
 function menu() {
   state = 'menu'; cancelAnimationFrame(raf); cv.hidden = $('hud').hidden = $('panel').hidden = true; $('menu').hidden = false;
-  for (const [n, u] of [['run', 'm'], ['fly', '점']]) { const b = save.get(n); $('best-' + n).textContent = b ? '최고 ' + b + u : '아직 기록 없음'; }
+  for (const [n, k] of [['run', 'run2'], ['fly', 'fly-' + taste]]) { const b = save.get(k); $('best-' + n).textContent = (n === 'fly' ? TASTES[taste] + ' ' : '') + (b ? '최고 ' + b + '점' : '아직 기록 없음'); }
+  document.querySelectorAll('[data-taste]').forEach(b => b.setAttribute('aria-pressed', b.dataset.taste === taste));
   $('sound').textContent = sound ? '소리 켜짐' : '소리 꺼짐';
 }
 
 document.querySelectorAll('[data-game]').forEach(b => b.onclick = () => start(b.dataset.game));
+document.querySelectorAll('[data-taste]').forEach(b => b.onclick = () => { taste = b.dataset.taste; save.set('taste', taste); menu(); });
 $('go').onclick = () => state === 'pause' ? resume() : performance.now() - endAt > 600 && start(name);
-$('home').onclick = () => { if (state === 'pause') { const s = game.score(); if (s > (+save.get(name) || 0)) save.set(name, s); } menu(); };
+$('home').onclick = () => { if (state === 'pause') { const s = game.score(); if (s > (+save.get(game.best) || 0)) save.set(game.best, s); } menu(); };
 $('pause').onclick = pause;
 $('sound').onclick = () => { sound = !sound; save.set('sound', sound ? '1' : '0'); beep(600, 0.15, 'triangle', 0.08, 1.5); menu(); };
 let finger = null;
@@ -89,10 +93,14 @@ addEventListener('resize', () => { if (state === 'menu') return; pause(); fit();
 // 인터넷 주소로 열었을 때만 기기에 저장한다. 파일로 직접 열면 이미 기기 안에 있다.
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   $('ready').textContent = '기기에 저장하는 중';
-  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => {
+  // 새 판이 받아지면 첫 화면에 있을 때 바로 갈아 끼운다(게임 중이면 다음에 열 때)
+  const old = navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (old && state === 'menu') location.reload(); });
+  navigator.serviceWorker.register('sw.js').then(r => { r.update().catch(() => {}); return navigator.serviceWorker.ready; }).then(() => {
     const app = matchMedia('(display-mode:standalone)').matches || navigator.standalone;
     $('ready').textContent = app ? '저장 끝. 비행기 모드에서도 열려요.' : '저장 끝. 공유 버튼이나 메뉴에서 "홈 화면에 추가"를 누르면 앱처럼 열려요.';
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   }).catch(() => { $('ready').textContent = '저장하지 못했어요. 인터넷이 될 때 다시 열어 주세요.'; });
 }
+if (document.fonts) for (const f of ["700 20px Gaegu", "20px 'Do Hyeon'"]) document.fonts.load(f, '가');
 menu();

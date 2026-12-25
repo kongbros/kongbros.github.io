@@ -31,7 +31,7 @@ canvas { position:fixed; inset:0; width:100%; height:100%; touch-action:none; }
 h1 { font-size:44px; font-weight:400; line-height:1.05; }
 .sub { font-size:18px; margin-top:8px; color:#cfdcf7; }
 .routes { margin:32px 0 24px; position:relative; }
-.routes::before { content:''; position:absolute; left:25px; top:44px; bottom:44px; width:6px; background:#fff; }
+.routes::before { content:''; position:absolute; left:25px; top:80px; bottom:130px; width:6px; background:#fff; }
 .route { display:grid; grid-template-columns:56px 1fr; gap:16px; width:100%; text-align:left; padding:16px 0; align-items:center; position:relative; }
 .stop { width:56px; height:56px; border-radius:50%; background:#fff; border:6px solid var(--navy); position:relative; overflow:hidden; }
 .stop svg { width:100%; height:100%; display:block; }
@@ -40,6 +40,10 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
 .route b { font-weight:400; font-size:28px; display:block; }
 .route span { font-size:16px; color:#cfdcf7; display:block; margin-top:4px; }
 .route em { font-style:normal; font-size:17px; color:var(--yellow); display:block; margin-top:10px; font-variant-numeric:tabular-nums; }
+/* 맛 고르기 */
+.tastes { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:-4px 0 0 72px; }
+.tastes button { min-height:46px; border:2px solid #7fa0e0; border-radius:12px; font-size:18px; background:var(--blue); position:relative; }
+.tastes button[aria-pressed=true] { background:var(--yellow); border-color:var(--yellow); color:var(--navy); }
 .foot { margin-top:auto; display:flex; flex-direction:column; gap:12px; font-size:16px; color:#cfdcf7; line-height:1.45; }
 #sound { align-self:flex-start; min-height:44px; padding:0 18px; border:2px solid #7fa0e0; border-radius:22px; color:#fff; font-size:17px; }
 
@@ -47,11 +51,11 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
 #hud { position:fixed; left:0; right:0; top:0; pointer-events:none; display:flex; align-items:flex-start; gap:12px;
   padding:calc(env(safe-area-inset-top) + 12px) 14px 0 18px; }
 #score { font-size:34px; line-height:1; font-variant-numeric:tabular-nums; }
-#extra { font-size:17px; margin-top:6px; min-height:22px; }
+#extra { font-size:17px; margin-top:6px; min-height:22px; white-space:pre-line; line-height:1.3; }
 #hud .l { flex:1; }
 #pause { pointer-events:auto; width:48px; height:48px; border-radius:50%; background:rgba(20,38,79,.82); display:grid; place-items:center; }
 #pause::before { content:''; width:16px; height:18px; border:solid #fff; border-width:0 5px; }
-#hud.ink { color:#2b3a67; font-family:'Gaegu','Do Hyeon',sans-serif; font-weight:700; }
+#hud.ink { color:#2b3a67; font-family:'Gaegu','Do Hyeon',sans-serif; font-weight:700; text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff,0 0 5px #fff,0 0 7px #fff; }
 
 #panel { position:fixed; inset:0; display:flex; align-items:flex-end; justify-content:center; background:rgba(12,20,44,.5); }
 #panel .box { width:100%; max-width:480px; background:var(--navy); border-radius:24px 24px 0 0;
@@ -76,12 +80,13 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
   <div class="routes">
     <button class="route" data-game="run">
       <span class="stop" style="margin:0"><svg viewBox="0 0 44 44"><rect width="44" height="44" fill="#f6b26b"/><rect y="33" width="44" height="11" fill="#5c6480"/><path d="M22 10l8 21H14z" fill="#e8552f"/><path d="M18.5 19h7l1.6 5H17z" fill="#fff"/><rect x="11" y="30" width="22" height="4" fill="#e8552f"/></svg></span>
-      <span class="card" style="margin:0"><b>지각이다!</b><span>톡 치면 점프, 공중에서 한 번 더</span><em id="best-run"></em></span>
+      <span class="card" style="margin:0"><b>지각이다!</b><span>오른쪽은 점프, 왼쪽은 슬라이드</span><em id="best-run"></em></span>
     </button>
     <button class="route" data-game="fly">
       <span class="stop" style="margin:0"><svg viewBox="0 0 44 44"><path d="M0 0h44v44H0z" fill="#f7f8f3"/><path d="M11 0v44M22 0v44M33 0v44M0 11h44M0 22h44M0 33h44" stroke="#bcd5e0"/><path d="M22 7l12 27-12-6-12 6z" fill="#fff" stroke="#2b3a67" stroke-width="2.4" stroke-linejoin="round"/><path d="M22 7v21" stroke="#2b3a67" stroke-width="2"/></svg></span>
       <span class="card" style="margin:0"><b>숙제 격추</b><span>밀어서 움직이기, 총알은 자동 발사</span><em id="best-fly"></em></span>
     </button>
+    <div class="tastes" role="group" aria-label="숙제 격추 난이도"><button data-taste="mild">순한맛</button><button data-taste="normal">보통맛</button><button data-taste="hot">매운맛</button></div>
   </div>
   <div class="foot">
     <button id="sound"></button>
