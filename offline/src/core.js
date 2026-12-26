@@ -9,7 +9,16 @@ const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, f) => a.map((v, i) => v + (b[i] - v) * f), css = c => `rgb(${c.map(Math.round)})`;
 const over = () => state !== 'play';
 const shake = n => { if (!calm) shook = n; };
-const save = { get(k) { try { return localStorage.getItem('busgame.' + k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem('busgame.' + k, v); } catch (e) {} } };
+// 저장이 막힌 기기에서는 켜져 있는 동안만 기억한다
+const memo = {}; let nosave = false;
+const save = {
+  get(k) { if (k in memo) return memo[k]; try { return localStorage.getItem('busgame.' + k); } catch (e) { nosave = true; return null; } },
+  set(k, v) { try { localStorage.setItem('busgame.' + k, v); } catch (e) { nosave = true; memo[k] = String(v); } },
+};
+const record = k => Math.max(0, Math.floor(+save.get(k)) || 0);
+function runBook() { let b = null; try { b = JSON.parse(save.get('runbook')); } catch (e) {} if (!b || !Array.isArray(b.stars)) b = { stars: [], fit: 0 };
+  return { stars: Array.from(b.stars.slice(0, RUN_DAYS.length), m => m & 7), fit: RUN_FITS[b.fit] ? +b.fit : 0 }; }
+const saveRunBook = b => save.set('runbook', JSON.stringify(b)), runStars = b => b.stars.reduce((a, m) => a + (m & 1) + (m >> 1 & 1) + (m >> 2 & 1), 0);
 function rr(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
 function outline(s, x, y, c) { cx.lineJoin = 'round'; cx.strokeStyle = c; cx.lineWidth = 7; cx.strokeText(s, x, y); cx.fillText(s, x, y); }
 function puff(x, y, vx, vy, c, t, r, line) { puffs.push({ x, y, vx, vy, c, t, m: t, r, line }); }
@@ -51,33 +60,61 @@ function step(dt) {
 }
 function paint() { cx.save(); if (shook && state === 'play') cx.translate(rnd(-shook, shook), rnd(-shook, shook)); game.draw(); cx.restore(); }
 
-function start(n) {
-  name = n; fit(); puffs = []; shook = 0; hudA = hudB = ''; for (const k in keys) keys[k] = false; game = Games[n](taste); state = 'play';
-  $('menu').hidden = $('panel').hidden = true; cv.hidden = $('hud').hidden = false; $('hud').className = n === 'fly' ? 'ink' : '';
+let arg, nextArg;
+function start(n, a) {
+  name = n; arg = a; guard(); fit(); puffs = []; shook = 0; hudA = hudB = ''; for (const k in keys) keys[k] = false; game = Games[n](n === 'fly' ? taste : a); state = 'play';
+  $('menu').hidden = $('map').hidden = $('panel').hidden = true; cv.hidden = $('hud').hidden = false; $('hud').className = n === 'fly' ? 'ink' : '';
   prev = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
 }
-function panel(title, big, best, go) { $('ptitle').textContent = title; $('pscore').textContent = big; $('pbest').textContent = best; $('go').textContent = go; $('panel').hidden = false; }
-let endAt = 0;
-function end(msg) {
-  state = 'over'; endAt = performance.now();
-  const s = game.score(), b = +save.get(game.best) || 0;
+function panel(title, big, best, go, x) {
+  x = x || {}; $('pnote').textContent = x.note || ''; $('pstars').hidden = !x.stars; if (x.stars) x.stars.forEach((g, i) => { $('pstars').children[i].className = g ? 'on' : ''; });
+  $('home').textContent = name === 'run' ? '달력으로' : '처음으로'; $('again').hidden = !(x.win && x.next >= 0); $('ptitle').textContent = title; $('pscore').textContent = big; $('pbest').textContent = best; $('go').textContent = go; $('panel').hidden = false; shownAt = performance.now(); $('panel').classList.toggle('late', state === 'over'); }
+let shownAt = 0;
+const ready = () => state === 'pause' || (!$('panel').hidden && performance.now() - shownAt > 750);   // 연타하던 손가락이 결과를 넘기지 않게
+function end(msg, x) {
+  x = x || {}; nextArg = x.win && x.next >= 0 ? x.next : arg;
+  state = 'over';
+  const s = game.score(), b = record(game.best);
   if (s > b) save.set(game.best, s);
-  setTimeout(() => { if (state === 'over') { panel(msg, s + game.unit, s > b ? '최고 기록!' : '최고 ' + b + game.unit, '한 판 더'); $('go').focus({ preventScroll: true }); } }, 450);
+  setTimeout(() => { if (state === 'over') { panel(msg, x.big || s + game.unit, x.big ? '' : s > b ? '최고 기록!' : '최고 ' + b + game.unit, x.win ? (x.next >= 0 ? '다음 날로' : '한 번 더') : name === 'run' && arg >= 0 ? '다시 뛰기' : '한 판 더', x); $('go').focus({ preventScroll: true }); } }, 450);
 }
 function pause() { if (state !== 'play') return; state = 'pause'; if (game.up) game.up(); panel('잠깐 멈춤', game.score() + game.unit, '', '이어서 하기'); }
-function resume() { $('panel').hidden = true; state = 'play'; prev = performance.now(); raf = requestAnimationFrame(frame); }
+function resume() { $('panel').hidden = true; state = 'play'; prev = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
 function menu() {
-  state = 'menu'; cancelAnimationFrame(raf); cv.hidden = $('hud').hidden = $('panel').hidden = true; $('menu').hidden = false;
-  for (const [n, k] of [['run', 'run2'], ['fly', 'fly-' + taste]]) { const b = save.get(k); $('best-' + n).textContent = (n === 'fly' ? TASTES[taste] + ' ' : '') + (b ? '최고 ' + b + '점' : '아직 기록 없음'); }
+  state = 'menu'; cancelAnimationFrame(raf); cv.hidden = $('hud').hidden = $('panel').hidden = $('map').hidden = true; $('menu').hidden = false;
+  const fb = record('fly-' + taste), rb = runBook(), n = rb.stars.filter(m => m & 1).length;
+  $('best-fly').textContent = TASTES[taste] + ' ' + (fb ? '최고 ' + fb + '점' : '아직 기록 없음');
+  $('best-run').textContent = n ? '별 ' + runStars(rb) + '/' + RUN_DAYS.length * 3 : '첫 등교 날';
   document.querySelectorAll('[data-taste]').forEach(b => b.setAttribute('aria-pressed', b.dataset.taste === taste));
   $('sound').textContent = sound ? '소리 켜짐' : '소리 꺼짐';
 }
 
-document.querySelectorAll('[data-game]').forEach(b => b.onclick = () => start(b.dataset.game));
+// 등교 달력
+function map() {
+  guard();
+  state = 'menu'; cancelAnimationFrame(raf); cv.hidden = $('hud').hidden = $('panel').hidden = $('menu').hidden = true; $('map').hidden = false;
+  const b = runBook(), total = runStars(b), open = b.stars.findIndex((m, i) => !(m & 1)), upto = open < 0 ? b.stars.length : open;
+  $('mapstars').textContent = '별 ' + total + '/' + RUN_DAYS.length * 3;
+  $('days').innerHTML = RUN_DAYS.map((d, i) => { const m = b.stars[i] || 0, ok = i <= upto;
+    return (i % 5 ? '' : '<h3>' + d.week + '주차</h3>') + '<button data-day="' + i + '"' + (ok ? '' : ' disabled') + (i === upto ? ' class="now"' : '') + ' aria-label="' + d.week + '주차 ' + d.name + '"><b>' + d.name[0] + '</b><i>' + [0, 1, 2].map(k => '<u' + (m >> k & 1 ? ' class="on"' : '') + '></u>').join('') + '</i></button>'; }).join('');
+  $('fits').innerHTML = RUN_FITS.map((f, i) => '<button data-fit="' + i + '"' + (total >= f[0] ? '' : ' disabled') + ' aria-pressed="' + (b.fit === i) + '" aria-label="' + f[1] + ' 옷"><s style="background:' + f[2] + ';border-color:' + f[4] + '"></s>' + (total >= f[0] ? f[1] : '별 ' + f[0]) + '</button>').join('');
+  $('endless').textContent = '무한 달리기' + (record('run3') ? '  최고 ' + record('run3') + '점' : '') + (nosave ? '\n이 기기에는 기록이 저장되지 않아요' : '');
+  const now = $('days').querySelector('.now'); if (now) now.scrollIntoView({ block: 'nearest' });
+}
+$('days').onclick = e => { const b = e.target.closest('[data-day]'); if (b && !b.disabled) start('run', +b.dataset.day); };
+$('fits').onclick = e => { const b = e.target.closest('[data-fit]'); if (b && !b.disabled) { const k = runBook(); k.fit = +b.dataset.fit; saveRunBook(k); map(); } };
+$('endless').onclick = () => start('run', -1);
+$('back').onclick = () => menu();
+document.querySelectorAll('[data-game]').forEach(b => b.onclick = () => b.dataset.game === 'run' ? map() : start(b.dataset.game));
 document.querySelectorAll('[data-taste]').forEach(b => b.onclick = () => { taste = b.dataset.taste; save.set('taste', taste); menu(); });
-$('go').onclick = () => state === 'pause' ? resume() : performance.now() - endAt > 600 && start(name);
-$('home').onclick = () => { if (state === 'pause') { const s = game.score(); if (s > (+save.get(game.best) || 0)) save.set(game.best, s); } menu(); };
-$('pause').onclick = pause;
+$('go').onclick = () => state === 'pause' ? resume() : ready() && start(name, nextArg);
+$('panel').addEventListener('pointerdown', () => { if (!ready()) shownAt = performance.now() - 250; }, true);   // 연타가 이어지면 단추는 0.5초씩 더 잠들어 있다
+$('again').onclick = () => ready() && start(name, arg);
+$('home').onclick = () => { if (!ready()) return; if (state === 'pause') { const s = game.score(); if (s > record(game.best)) save.set(game.best, s); } name === 'run' ? map() : menu(); };
+$('pause').onclick = pause; $('pause').addEventListener('pointerdown', pause);
+// 뒤로 가기: 게임 중이면 멈춤, 멈춤·결과면 나가기, 달력이면 첫 화면
+function guard() { try { if (!history.state || !history.state.g) history.pushState({ g: 1 }, ''); } catch (e) {} }
+addEventListener('popstate', () => { if (state === 'play') { pause(); guard(); } else if (!cv.hidden) { if (state === 'over' && $('panel').hidden) return guard(); shownAt = 0; $('home').click(); } else if (!$('map').hidden) menu(); });
 $('sound').onclick = () => { sound = !sound; save.set('sound', sound ? '1' : '0'); beep(600, 0.15, 'triangle', 0.08, 1.5); menu(); };
 let finger = null;
 cv.addEventListener('pointerdown', e => { e.preventDefault(); if (state !== 'play') return; finger = e.pointerId; try { cv.setPointerCapture(finger); } catch (x) {} game.down(e.clientX / scale, e.clientY / scale); });

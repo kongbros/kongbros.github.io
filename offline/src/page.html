@@ -47,6 +47,31 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
 .foot { margin-top:auto; display:flex; flex-direction:column; gap:12px; font-size:16px; color:#cfdcf7; line-height:1.45; }
 #sound { align-self:flex-start; min-height:44px; padding:0 18px; border:2px solid #7fa0e0; border-radius:22px; color:#fff; font-size:17px; }
 
+/* 등교 달력 */
+#map { position:fixed; inset:0; overflow:auto; background:#fff6dc; color:var(--navy); padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 20px); }
+#map .in { max-width:440px; margin:auto; }
+#map header { display:flex; align-items:center; gap:10px; }
+#map h2 { font-weight:400; font-size:32px; flex:1; }
+#back { width:48px; height:48px; font-size:30px; margin-left:-10px; }
+#mapstars { font-size:20px; color:#b8720a; }
+#days { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-top:6px; }
+#days h3 { grid-column:1/-1; font-weight:400; font-size:18px; color:#8a7a52; margin-top:12px; }
+#days button { min-height:84px; padding:0; border-radius:12px; background:#fff; border:2px solid #e8d9ab; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; }
+#days b { font-weight:400; font-size:28px; }
+#days i { display:flex; gap:2px; }
+#days u,#pstars u { display:block; width:15px; height:15px; background:#dcd2b4; clip-path:polygon(50% 0,62% 35%,100% 38%,71% 60%,81% 97%,50% 76%,19% 97%,29% 60%,0 38%,38% 35%); }
+#days u.on,#pstars u.on { background:#f5a300; }
+#days button:disabled { background:transparent; border-style:dashed; color:#c4b88f; }
+#days button:disabled i { visibility:hidden; }
+#days .now { background:var(--red); border-color:var(--red); color:#fff; }
+#days .now u { background:rgba(255,255,255,.4); } #days .now u.on { background:var(--yellow); }
+#endless { width:100%; min-height:58px; margin-top:20px; border-radius:14px; background:var(--navy); color:#fff; font-size:21px; white-space:pre; }
+#map h4 { font-weight:400; font-size:18px; color:#8a7a52; margin-top:20px; }
+#fits { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px; margin-top:8px; }
+#fits button { min-height:66px; font-size:15px; border-radius:10px; border:2px solid transparent; padding:6px 0; }
+#fits s { display:block; width:30px; height:30px; border-radius:9px; border:6px solid; margin:0 auto 4px; }
+#fits button:disabled { opacity:.45; } #fits [aria-pressed=true] { border-color:var(--navy); background:#fff; }
+
 /* 게임 중 */
 #hud { position:fixed; left:0; right:0; top:0; pointer-events:none; display:flex; align-items:flex-start; gap:12px;
   padding:calc(env(safe-area-inset-top) + 12px) 14px 0 18px; }
@@ -59,11 +84,16 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
 
 #panel { position:fixed; inset:0; display:flex; align-items:flex-end; justify-content:center; background:rgba(12,20,44,.5); }
 #panel .box { width:100%; max-width:480px; background:var(--navy); border-radius:24px 24px 0 0;
-  padding:26px 22px calc(env(safe-area-inset-bottom) + 22px); animation:up .22s ease-out; }
+  max-height:100%; overflow:auto; padding:26px 22px calc(env(safe-area-inset-bottom) + 22px); animation:up .22s ease-out; }
+#panel.late button { animation:wake .75s; }
+@keyframes wake { 0%,85% { opacity:.35; } }
 @keyframes up { from { transform:translateY(60px); opacity:0; } }
 #ptitle { font-size:22px; color:#cfdcf7; font-weight:400; }
 #pscore { font-size:60px; line-height:1.1; font-variant-numeric:tabular-nums; }
 #pbest { font-size:19px; color:var(--yellow); min-height:26px; }
+#pstars { display:flex; gap:10px; margin:10px 0 6px; } #pstars u { width:44px; height:44px; background:#33477a; } #pstars u.on { background:var(--yellow); }
+#pnote { font-size:18px; line-height:1.4; color:#cfdcf7; white-space:pre-line; }
+#again { width:100%; min-height:48px; margin-top:8px; font-size:19px; color:#fff; border:2px solid #5871ad; border-radius:14px; }
 #go { width:100%; min-height:68px; margin-top:18px; border-radius:16px; background:var(--yellow); color:var(--navy); font-size:27px; }
 #go:active { transform:scale(.98); }
 #home { width:100%; min-height:52px; margin-top:6px; font-size:19px; color:#cfdcf7; }
@@ -80,7 +110,7 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
   <div class="routes">
     <button class="route" data-game="run">
       <span class="stop" style="margin:0"><svg viewBox="0 0 44 44"><rect width="44" height="44" fill="#f6b26b"/><rect y="33" width="44" height="11" fill="#5c6480"/><path d="M22 10l8 21H14z" fill="#e8552f"/><path d="M18.5 19h7l1.6 5H17z" fill="#fff"/><rect x="11" y="30" width="22" height="4" fill="#e8552f"/></svg></span>
-      <span class="card" style="margin:0"><b>지각이다!</b><span>오른쪽은 점프, 왼쪽은 슬라이드</span><em id="best-run"></em></span>
+      <span class="card" style="margin:0"><b>지각이다!</b><span>톡 치면 점프, 아래로 쓱 슬라이드</span><em id="best-run"></em></span>
     </button>
     <button class="route" data-game="fly">
       <span class="stop" style="margin:0"><svg viewBox="0 0 44 44"><path d="M0 0h44v44H0z" fill="#f7f8f3"/><path d="M11 0v44M22 0v44M33 0v44M0 11h44M0 22h44M0 33h44" stroke="#bcd5e0"/><path d="M22 7l12 27-12-6-12 6z" fill="#fff" stroke="#2b3a67" stroke-width="2.4" stroke-linejoin="round"/><path d="M22 7v21" stroke="#2b3a67" stroke-width="2"/></svg></span>
@@ -94,10 +124,17 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
   </div>
 </div></main>
 
+<section id="map" hidden><div class="in">
+  <header><button id="back" aria-label="뒤로">&lt;</button><h2>등교 달력</h2><span id="mapstars"></span></header>
+  <div id="days"></div>
+  <button id="endless"></button>
+  <h4>옷장</h4><div id="fits"></div>
+</div></section>
+
 <div id="hud" hidden><div class="l"><div id="score">0</div><div id="extra"></div></div><button id="pause" aria-label="잠깐 멈춤"></button></div>
 <div id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="ptitle"><div class="box">
-  <h2 id="ptitle"></h2><div id="pscore"></div><div id="pbest"></div>
-  <button id="go"></button><button id="home">처음으로</button>
+  <h2 id="ptitle"></h2><div id="pstars" hidden><u></u><u></u><u></u></div><div id="pscore"></div><div id="pbest"></div><div id="pnote"></div>
+  <button id="go"></button><button id="again" hidden>이 날 다시</button><button id="home">처음으로</button>
 </div></div>
 
 <script>
