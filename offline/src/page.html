@@ -110,6 +110,21 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
 #pages .now { border-color:var(--red); }
 #pages button:disabled { background:#e6bd8b; box-shadow:none; color:#7a5530; } #pages button:disabled i { visibility:hidden; }
 
+/* 사건 수첩 */
+#files { position:fixed; inset:0; overflow:auto; background:#2e2145; padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 24px); }
+#files .in { max-width:440px; margin:auto; }
+#files header { display:flex; align-items:center; gap:10px; }
+#files h2 { font-weight:400; font-size:32px; flex:1; } #filestars { font-size:20px; color:#ffe27a; }
+#filesback { width:48px; height:48px; font-size:30px; margin-left:-10px; }
+#cases button { display:flex; align-items:center; gap:12px; width:100%; min-height:62px; margin-top:8px; padding:8px 14px; border-radius:12px; background:#46356b; text-align:left; border:3px solid transparent; }
+#cases s { text-decoration:none; font-size:24px; width:28px; text-align:center; color:#ffe27a; }
+#cases b { flex:1; font-weight:400; font-size:21px; } #cases em { display:block; font-style:normal; font-size:15px; color:#c9b8ec; margin-top:2px; }
+#cases i { display:flex; gap:2px; }
+#cases u { display:block; width:17px; height:17px; background:#6d5a99; clip-path:polygon(50% 0,62% 35%,100% 38%,71% 60%,81% 97%,50% 76%,19% 97%,29% 60%,0 38%,38% 35%); } #cases u.on { background:#ffe27a; }
+#cases .now { border-color:#ffe27a; } #cases button:disabled { background:#382a57; color:#8d79bd; } #cases button:disabled em { color:#8d79bd; } #cases button:disabled i { visibility:hidden; }
+#gotn { font-weight:400; font-size:21px; margin-top:24px; color:#ffe27a; }
+#caught { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:10px; } #caught canvas { position:static; display:block; width:100%; height:auto; touch-action:auto; }
+
 /* 게임 중 */
 #hud { position:fixed; left:0; right:0; top:0; pointer-events:none; display:flex; align-items:flex-start; gap:12px;
   padding:calc(env(safe-area-inset-top) + 12px) 14px 0 18px; }
@@ -159,6 +174,10 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
       <span class="stop" style="margin:0"><svg viewBox="0 0 44 44"><path fill="#f7f8f3" d="M0 0h44v44H0z"/><g stroke="#2b3a67" stroke-width="1.8"><path fill="#f27d7d" d="M7 9h10v7H7z"/><path fill="#ffdf5e" d="M17 9h10v7H17z"/><path fill="#8fd9a8" d="M27 9h10v7H27z"/><path fill="#7fb2e5" d="M12 16h10v7H12z"/><path fill="#ffcf6b" d="M11 34h22v5H11z"/><circle cx="28" cy="27" r="3.6" fill="#ff9eb8"/></g></svg></span>
       <span class="card" style="margin:0"><b>낙서 지우기</b><span>자를 밀어서 공 튕기기, 벽돌깨기</span><em id="best-brick"></em></span>
     </button>
+    <button class="route" data-game="clue">
+      <span class="stop" style="margin:0"><svg viewBox="0 0 44 44"><path fill="#2e2145" d="M0 0h44v44H0z"/><circle cx="19" cy="19" r="10" fill="#ffe27a" stroke="#fff" stroke-width="3"/><path d="M27 27l9 9" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="15.5" cy="18" r="1.8" fill="#2e2145"/><circle cx="22.5" cy="18" r="1.8" fill="#2e2145"/><path d="M15 23q4 3 8 0" fill="none" stroke="#2e2145" stroke-width="2"/></svg></span>
+      <span class="card" style="margin:0"><b>범인은 이 안에</b><span>단서를 읽고 범인 찾기, 추리 게임</span><em id="best-clue"></em></span>
+    </button>
     <button class="route" data-game="puzzle">
       <span class="stop" style="margin:0"><svg viewBox="0 0 44 44"><path fill="#1f7a6b" d="M0 0h44v44H0z"/><path d="M11 0v44M22 0v44M33 0v44M0 11h44M0 22h44M0 33h44" stroke="#4b9a8c"/><path d="M12 14h7c-2-6 8-6 6 0h7v7c6-2 6 8 0 6v7H12z" fill="#ffd23e" stroke="#14264f" stroke-width="2.2" stroke-linejoin="round"/></svg></span>
       <span class="card" style="margin:0"><b>직소 퍼즐</b><span>내 사진으로도 맞춰요</span><em id="best-puzzle"></em></span>
@@ -190,6 +209,12 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
 <section id="desk" hidden><div class="in">
   <header><button id="deskback" aria-label="뒤로">&lt;</button><h2>낙서장</h2><span id="deskstars"></span></header>
   <div id="pages"></div>
+</div></section>
+
+<section id="files" hidden><div class="in">
+  <header><button id="filesback" aria-label="뒤로">&lt;</button><h2>사건 수첩</h2><span id="filestars"></span></header>
+  <div id="cases"></div>
+  <h3 id="gotn"></h3><div id="caught"></div>
 </div></section>
 
 <div id="hud" hidden><div class="l"><div id="score">0</div><div id="extra"></div></div><button id="pause" aria-label="잠깐 멈춤"></button></div>

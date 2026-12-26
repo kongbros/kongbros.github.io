@@ -60,15 +60,19 @@ function step(dt) {
 }
 function paint() { cx.save(); if (shook && state === 'play') cx.translate(rnd(-shook, shook), rnd(-shook, shook)); game.draw(); cx.restore(); }
 
+// 게임을 더하면 여기에 잇는다. SCREENS는 게임 밖 화면, LOBBY는 게임마다 [나가는 단추 글자, 고르는 화면]
+const SCREENS = ['menu', 'map', 'album', 'desk', 'files'], hideScreens = () => { for (const s of SCREENS) $(s).hidden = true; };
+const LOBBY = { run: ['달력으로', () => map()], puzzle: ['사진첩으로', () => album()], brick: ['낙서장으로', () => desk()], clue: ['수첩으로', () => files()] };
+const lobby = () => LOBBY[name] ? LOBBY[name][1]() : menu();
 let arg, nextArg;
 function start(n, a) {
   name = n; arg = a; guard(); fit(); puffs = []; shook = 0; hudA = hudB = ''; for (const k in keys) keys[k] = false; game = Games[n](n === 'fly' ? taste : a); state = 'play';
-  $('menu').hidden = $('map').hidden = $('album').hidden = $('desk').hidden = $('panel').hidden = true; cv.hidden = $('hud').hidden = false; $('hud').className = n === 'fly' || n === 'brick' ? 'ink' : '';
+  hideScreens(); $('panel').hidden = true; cv.hidden = $('hud').hidden = false; $('hud').className = n === 'fly' || n === 'brick' ? 'ink' : '';
   prev = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
 }
 function panel(title, big, best, go, x) {
   x = x || {}; $('pnote').textContent = x.note || ''; $('pstars').hidden = !x.stars; if (x.stars) x.stars.forEach((g, i) => { $('pstars').children[i].className = g ? 'on' : ''; });
-  $('home').textContent = name === 'run' ? '달력으로' : name === 'puzzle' ? '사진첩으로' : name === 'brick' ? '낙서장으로' : '처음으로'; $('again').hidden = !(x.win && x.next >= 0); $('again').textContent = x.redo || '이 날 다시'; $('ptitle').textContent = title; $('pscore').textContent = big; $('pbest').textContent = best; $('go').textContent = go; $('panel').hidden = false; shownAt = performance.now(); $('panel').classList.toggle('late', state === 'over'); }
+  $('home').textContent = LOBBY[name] ? LOBBY[name][0] : '처음으로'; $('again').hidden = !(x.win && x.next >= 0); $('again').textContent = x.redo || '이 날 다시'; $('ptitle').textContent = title; $('pscore').textContent = big; $('pbest').textContent = best; $('go').textContent = go; $('panel').hidden = false; shownAt = performance.now(); $('panel').classList.toggle('late', state === 'over'); }
 let shownAt = 0;
 const ready = () => state === 'pause' || (!$('panel').hidden && performance.now() - shownAt > 750);   // 연타하던 손가락이 결과를 넘기지 않게
 function end(msg, x) {
@@ -81,10 +85,11 @@ function end(msg, x) {
 function pause() { if (state !== 'play') return; state = 'pause'; if (game.up) game.up(); panel('잠깐 멈춤', game.score() + game.unit, '', '이어서 하기'); }
 function resume() { $('panel').hidden = true; state = 'play'; prev = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
 function menu() {
-  state = 'menu'; cancelAnimationFrame(raf); cv.hidden = $('hud').hidden = $('panel').hidden = $('map').hidden = $('album').hidden = $('desk').hidden = true; $('menu').hidden = false;
+  state = 'menu'; cancelAnimationFrame(raf); hideScreens(); cv.hidden = $('hud').hidden = $('panel').hidden = true; $('menu').hidden = false;
   const fb = record('fly-' + taste), rb = runBook(), n = rb.stars.filter(m => m & 1).length;
   $('best-fly').textContent = TASTES[taste] + ' ' + (fb ? '최고 ' + fb + '점' : '아직 기록 없음');
   $('best-puzzle').textContent = '그림 ' + PZ_PICS.length + '장' + (pzPhotos().length ? ' + 내 사진 ' + pzPhotos().length + '장' : ' + 내 사진');
+  const cb = clBook().s.reduce((a, m) => a + clStars(m), 0); $('best-clue').textContent = cb ? '별 ' + cb + '/' + CL_CASES.length * 3 : '첫 사건';
   const bk = bkBook().reduce((a, b) => a + b, 0); $('best-brick').textContent = bk ? '별 ' + bk + '/' + BK_ART.length * 3 : '첫 낙서';
   $('best-run').textContent = n ? '별 ' + runStars(rb) + '/' + RUN_DAYS.length * 3 : '첫 등교 날';
   document.querySelectorAll('[data-taste]').forEach(b => b.setAttribute('aria-pressed', b.dataset.taste === taste));
@@ -107,16 +112,16 @@ $('days').onclick = e => { const b = e.target.closest('[data-day]'); if (b && !b
 $('fits').onclick = e => { const b = e.target.closest('[data-fit]'); if (b && !b.disabled) { const k = runBook(); k.fit = +b.dataset.fit; saveRunBook(k); map(); } };
 $('endless').onclick = () => start('run', -1);
 $('back').onclick = () => menu();
-document.querySelectorAll('[data-game]').forEach(b => b.onclick = () => b.dataset.game === 'run' ? map() : b.dataset.game === 'puzzle' ? album() : b.dataset.game === 'brick' ? desk() : start(b.dataset.game));
+document.querySelectorAll('[data-game]').forEach(b => b.onclick = () => LOBBY[b.dataset.game] ? LOBBY[b.dataset.game][1]() : start(b.dataset.game));
 document.querySelectorAll('[data-taste]').forEach(b => b.onclick = () => { taste = b.dataset.taste; save.set('taste', taste); menu(); });
 $('go').onclick = () => state === 'pause' ? resume() : ready() && start(name, nextArg);
 $('panel').addEventListener('pointerdown', () => { if (!ready()) shownAt = performance.now() - 250; }, true);   // 연타가 이어지면 단추는 0.5초씩 더 잠들어 있다
 $('again').onclick = () => ready() && start(name, arg);
-$('home').onclick = () => { if (!ready()) return; if (state === 'pause') { const s = game.score(); if (s > record(game.best)) save.set(game.best, s); } name === 'run' ? map() : name === 'puzzle' ? album() : name === 'brick' ? desk() : menu(); };
+$('home').onclick = () => { if (!ready()) return; if (state === 'pause') { const s = game.score(); if (s > record(game.best)) save.set(game.best, s); } lobby(); };
 $('pause').onclick = pause; $('pause').addEventListener('pointerdown', pause);
 // 뒤로 가기: 게임 중이면 멈춤, 멈춤·결과면 나가기, 달력이면 첫 화면
 function guard() { try { if (!history.state || !history.state.g) history.pushState({ g: 1 }, ''); } catch (e) {} }
-addEventListener('popstate', () => { if (state === 'play') { pause(); guard(); } else if (!cv.hidden) { if (state === 'over' && $('panel').hidden) return guard(); shownAt = 0; $('home').click(); } else if (!$('map').hidden || !$('album').hidden || !$('desk').hidden) menu(); });
+addEventListener('popstate', () => { if (state === 'play') { pause(); guard(); } else if (!cv.hidden) { if (state === 'over' && $('panel').hidden) return guard(); shownAt = 0; $('home').click(); } else if ($('menu').hidden) menu(); });
 $('sound').onclick = () => { sound = !sound; save.set('sound', sound ? '1' : '0'); beep(600, 0.15, 'triangle', 0.08, 1.5); menu(); };
 let finger = null;
 cv.addEventListener('pointerdown', e => { e.preventDefault(); if (state !== 'play') return; finger = e.pointerId; try { cv.setPointerCapture(finger); } catch (x) {} game.down(e.clientX / scale, e.clientY / scale); });

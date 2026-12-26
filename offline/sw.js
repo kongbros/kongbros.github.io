@@ -1,5 +1,5 @@
 // 한 번 열면 통째로 저장하고, 그 뒤로는 데이터를 쓰지 않고 저장본을 연다. (build.py가 만든다)
-const PREFIX = 'busgame-', CACHE = PREFIX + 'b99d560d16';
+const PREFIX = 'busgame-', CACHE = PREFIX + '553eb63552';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
