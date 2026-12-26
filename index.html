@@ -479,5 +479,9 @@
     loop();
     window.addEventListener('resize', resize);
     </script>
+<script>
+  // 대문에 한 번만 들러도 버스 게임방까지 기기에 저장한다
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); navigator.serviceWorker.register('offline/sw.js').catch(() => {}); }
+</script>
 </body>
 </html>

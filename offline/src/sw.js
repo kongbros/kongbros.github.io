@@ -7,5 +7,7 @@ self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(caches.open(CACHE).then(c => c.match(e.request, { ignoreSearch: true })).then(r => r || fetch(e.request)));
+  // 화면을 여는 요청은 주소 끝이 어떻든 게임방을 내준다
+  const key = e.request.mode === 'navigate' ? './' : e.request;
+  e.respondWith(caches.open(CACHE).then(c => c.match(key, { ignoreSearch: true })).then(r => r || caches.match(key, { ignoreSearch: true })).then(r => r || fetch(e.request)));
 });

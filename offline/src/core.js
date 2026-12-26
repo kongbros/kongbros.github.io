@@ -86,12 +86,12 @@ function pause() { if (state !== 'play') return; state = 'pause'; if (game.up) g
 function resume() { $('panel').hidden = true; state = 'play'; prev = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
 function menu() {
   state = 'menu'; cancelAnimationFrame(raf); hideScreens(); cv.hidden = $('hud').hidden = $('panel').hidden = true; $('menu').hidden = false;
-  const fb = record('fly-' + taste), rb = runBook(), n = rb.stars.filter(m => m & 1).length;
-  $('best-fly').textContent = TASTES[taste] + ' ' + (fb ? '최고 ' + fb + '점' : '아직 기록 없음');
-  $('best-puzzle').textContent = '그림 ' + PZ_PICS.length + '장' + (pzPhotos().length ? ' + 내 사진 ' + pzPhotos().length + '장' : ' + 내 사진');
-  const cb = clBook().s.reduce((a, m) => a + clStars(m), 0); $('best-clue').textContent = cb ? '별 ' + cb + '/' + CL_CASES.length * 3 : '첫 사건';
-  const bk = bkBook().reduce((a, b) => a + b, 0); $('best-brick').textContent = bk ? '별 ' + bk + '/' + BK_ART.length * 3 : '첫 낙서';
-  $('best-run').textContent = n ? '별 ' + runStars(rb) + '/' + RUN_DAYS.length * 3 : '첫 등교 날';
+  const tell = (id, f) => { try { $('best-' + id).textContent = f(); } catch (e) { $('best-' + id).textContent = '지금은 열 수 없어요'; } };
+  tell('fly', () => { const b = record('fly-' + taste); return TASTES[taste] + ' ' + (b ? '최고 ' + b + '점' : '아직 기록 없음'); });
+  tell('puzzle', () => '그림 ' + PZ_PICS.length + '장' + (pzPhotos().length ? ' + 내 사진 ' + pzPhotos().length + '장' : ' + 내 사진'));
+  tell('clue', () => { const n = clBook().s.reduce((a, m) => a + clStars(m), 0); return n ? '별 ' + n + '/' + CL_CASES.length * 3 : '첫 사건'; });
+  tell('brick', () => { const n = bkBook().reduce((a, b) => a + b, 0); return n ? '별 ' + n + '/' + BK_ART.length * 3 : '첫 낙서'; });
+  tell('run', () => { const b = runBook(); return b.stars.some(m => m & 1) ? '별 ' + runStars(b) + '/' + RUN_DAYS.length * 3 : '첫 등교 날'; });
   document.querySelectorAll('[data-taste]').forEach(b => b.setAttribute('aria-pressed', b.dataset.taste === taste));
   $('sound').textContent = sound ? '소리 켜짐' : '소리 꺼짐';
 }
@@ -140,7 +140,11 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   // 새 판이 받아지면 첫 화면에 있을 때 바로 갈아 끼운다(게임 중이면 다음에 열 때)
   const old = navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (old && state === 'menu') location.reload(); });
-  navigator.serviceWorker.register('sw.js').then(r => { r.update().catch(() => {}); return navigator.serviceWorker.ready; }).then(() => {
+  navigator.serviceWorker.register('sw.js').then(r => { r.update().catch(() => {}); return navigator.serviceWorker.ready; }).then(async () => {
+    // 정말 저장됐는지 보고, 비어 있으면(기기가 지웠으면) 다시 채운다
+    const c = await caches.open('busgame-' + $('ver').dataset.v); if (!(await c.match('./'))) await c.addAll(['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png']);
+    if (location.pathname.endsWith('/offline/')) navigator.serviceWorker.register('../sw.js').catch(() => {});   // 대문과 /offline도 열리게
+    if (/KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent)) { $('ready').textContent = '여기는 다른 앱 속이라 인터넷 없이는 못 열어요. 메뉴에서 크롬이나 사파리로 열어 주세요.'; return; }
     const app = matchMedia('(display-mode:standalone)').matches || navigator.standalone;
     $('ready').textContent = app ? '저장 끝. 비행기 모드에서도 열려요.' : '저장 끝. 공유 버튼이나 메뉴에서 "홈 화면에 추가"를 누르면 앱처럼 열려요.';
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();

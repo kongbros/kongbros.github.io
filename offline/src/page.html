@@ -30,6 +30,7 @@ canvas { position:fixed; inset:0; width:100%; height:100%; touch-action:none; }
 #menu .in { max-width:440px; min-height:100%; margin:auto; display:flex; flex-direction:column; }
 h1 { font-size:44px; font-weight:400; line-height:1.05; }
 .sub { font-size:18px; margin-top:8px; color:#cfdcf7; }
+#dead { margin-top:16px; padding:14px 16px; border-radius:12px; background:var(--yellow); color:var(--navy); font-size:18px; line-height:1.4; animation:late 1.5s; } @keyframes late { 0%,99% { opacity:0; } }
 .routes { margin:32px 0 24px; position:relative; }
 .routes::before { content:''; position:absolute; left:25px; top:80px; bottom:80px; width:6px; background:#fff; }
 .route { display:grid; grid-template-columns:56px 1fr; gap:16px; width:100%; text-align:left; padding:16px 0; align-items:center; position:relative; }
@@ -160,6 +161,7 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
 <main id="menu"><div class="in">
   <h1>버스 게임방</h1>
   <p class="sub">인터넷 없이, 엄지 하나로</p>
+  <p id="dead">이 글이 계속 보이면 여기서는 게임이 안 돌아가요. 받은 파일이나 다른 앱 속에서 연 것이라면, 크롬이나 사파리에서 kongbros.github.io/offline/ 을 열어 주세요.</p>
   <div class="routes">
     <button class="route" data-game="run">
       <span class="stop" style="margin:0"><svg viewBox="0 0 44 44"><rect width="44" height="44" fill="#f6b26b"/><rect y="33" width="44" height="11" fill="#5c6480"/><path d="M22 10l8 21H14z" fill="#e8552f"/><path d="M18.5 19h7l1.6 5H17z" fill="#fff"/><rect x="11" y="30" width="22" height="4" fill="#e8552f"/></svg></span>
@@ -223,6 +225,10 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
   <button id="go"></button><button id="again" hidden>이 날 다시</button><button id="home">처음으로</button>
 </div></div>
 
+<script>
+// 읽다가 탈이 나면 말없이 멈추지 않고 첫 화면에 알린다
+addEventListener('error', function (e) { var d = document.getElementById('dead'); if (e.message && d) { d.hidden = false; d.textContent = '문제가 생겼어요. 이 화면을 찍어 보여 주세요: ' + e.message + ' (' + e.lineno + ')'; } });
+</script>
 <script>
 /*SCRIPTS*/
 </script>
