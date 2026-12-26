@@ -396,7 +396,12 @@ Games.run = function (day) {
     tip('톡  점프', W * 0.27, held); tip('아래로 쓱  슬라이드', W * 0.68, ducking());
     if (note) { cx.fillStyle = '#fff'; cx.font = "34px 'Do Hyeon',sans-serif"; cx.globalAlpha = Math.min(1, note.t * 3); outline(note.s, W / 2, H * 0.27, '#14264f'); cx.globalAlpha = 1; }
   }
-  return { update, draw, down: press, up: release, move: drag,
+  // 퍼즐 그림용 정지 장면: [것, x, 높이, 폭] 목록
+  function still(m, high, list) {
+    dist = m * 23; t = 1.3; y = high; on = high <= 0; vy = 60; note = null;
+    things = list.map(([k, x, up, w], i) => ({ k, x, up, w: w || (SIZE[k] || [28])[0], h: (SIZE[k] || [0, 28])[1], id: i })); return { draw };
+  }
+  return { update, draw, still, down: press, up: release, move: drag,
     key(k, on) { if (k === ' ' || k === 'ArrowUp') on ? jump() : held = false; else if (k === 'ArrowDown') { if (on) duck(); else slide = false; } },
     score: total, unit: '점', best: D ? 'run-day' + day : 'run3',
     test: { goal, finish, jumpTo: m => { dist = m * 23; }, extra: () => ({ near, seenCoins, gotCoins, dying, fin, blame }), things: () => things, st: () => ({ y, vy, on, speed, left, hits, coins, pts, streak, fever, buff, m: meters(), slide: ducking(), jumps }), slide: v => { if (v) { if (!slide) duck(); } else slide = false; }, jump, low: () => low, chunks: CHUNKS, SIZE, solo: (k, v) => { solo = k; speed = v; dist = 0; }, set: m => { dist = m * 23; mark = Math.floor(m / 250); taught = m > 250; }, power: k => { buff[k] = POWER[k][1]; }, fever: () => { juice = 99; } } };

@@ -31,7 +31,7 @@ canvas { position:fixed; inset:0; width:100%; height:100%; touch-action:none; }
 h1 { font-size:44px; font-weight:400; line-height:1.05; }
 .sub { font-size:18px; margin-top:8px; color:#cfdcf7; }
 .routes { margin:32px 0 24px; position:relative; }
-.routes::before { content:''; position:absolute; left:25px; top:80px; bottom:130px; width:6px; background:#fff; }
+.routes::before { content:''; position:absolute; left:25px; top:80px; bottom:80px; width:6px; background:#fff; }
 .route { display:grid; grid-template-columns:56px 1fr; gap:16px; width:100%; text-align:left; padding:16px 0; align-items:center; position:relative; }
 .stop { width:56px; height:56px; border-radius:50%; background:#fff; border:6px solid var(--navy); position:relative; overflow:hidden; }
 .stop svg { width:100%; height:100%; display:block; }
@@ -71,6 +71,43 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
 #fits button { min-height:66px; font-size:15px; border-radius:10px; border:2px solid transparent; padding:6px 0; }
 #fits s { display:block; width:30px; height:30px; border-radius:9px; border:6px solid; margin:0 auto 4px; }
 #fits button:disabled { opacity:.45; } #fits [aria-pressed=true] { border-color:var(--navy); background:#fff; }
+
+/* 퍼즐 사진첩 */
+#album { position:fixed; inset:0; overflow:auto; background:#1f7a6b; padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 24px); }
+#album .in { max-width:440px; margin:auto; }
+#album header { display:flex; align-items:center; gap:10px; }
+#album h2 { font-weight:400; font-size:32px; }
+#albumback { width:48px; height:48px; font-size:30px; margin-left:-10px; }
+.seg { display:flex; gap:8px; margin-top:10px; }
+.seg button { flex:1; min-height:48px; border:2px solid #5fb0a1; border-radius:12px; font-size:19px; }
+.seg [aria-pressed=true] { background:var(--yellow); border-color:var(--yellow); color:var(--navy); }
+#addpic { display:flex; align-items:center; justify-content:center; min-height:56px; margin-top:16px; border-radius:14px; background:#fff6dc; color:var(--navy); font-size:21px; cursor:pointer; position:relative; }
+#addpic[hidden] { display:none; }
+#photo { position:absolute; inset:0; opacity:0; width:100%; cursor:pointer; }
+#addpic:focus-within { outline:3px solid var(--yellow); outline-offset:3px; }
+#photonote,#photomsg { font-size:15px; color:#cdebe4; margin-top:8px; } #photomsg { color:var(--yellow); }
+#pics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:16px; }
+.pic { position:relative; }
+.pic > button:first-child { display:block; width:100%; background:#fff; color:var(--navy); padding:8px 8px 12px; border-radius:4px; box-shadow:0 3px 0 rgba(8,48,41,.45); text-align:left; }
+.pic:nth-child(odd) { transform:rotate(-1.2deg); } .pic:nth-child(even) { transform:rotate(1deg); }
+.pic canvas { position:static; display:block; width:100%; height:auto; aspect-ratio:3/4; background:#e7efe9; touch-action:auto; }
+.pic b { font-weight:400; font-size:20px; display:block; margin-top:8px; } .pic em { font-style:normal; font-size:15px; color:#6a7390; }
+.del { position:absolute; right:2px; top:2px; min-width:44px; min-height:44px; padding:0 12px; border-radius:22px; background:var(--navy); font-size:20px; } .del.sure { background:var(--red); font-size:16px; }
+
+/* 낙서장 */
+#desk { position:fixed; inset:0; overflow:auto; background:#d9a66c; color:#2b3a67; padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 24px); }
+#desk .in { max-width:440px; margin:auto; }
+#desk header { display:flex; align-items:center; gap:10px; }
+#desk h2 { font-weight:400; font-size:32px; flex:1; } #deskstars { font-size:20px; }
+#deskback { width:48px; height:48px; font-size:30px; margin-left:-10px; }
+#pages { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:12px; }
+#pages button { background:#f7f8f3; border-radius:6px; padding:8px 6px 10px; box-shadow:0 3px 0 #a87843; border:3px solid transparent; }
+#pages canvas { position:static; display:block; width:100%; height:auto; touch-action:auto; }
+#pages b { display:block; font-weight:400; font-size:18px; margin-top:4px; white-space:nowrap; }
+#pages i { display:flex; justify-content:center; gap:2px; margin-top:5px; }
+#pages u { display:block; width:15px; height:15px; background:#d5dade; clip-path:polygon(50% 0,62% 35%,100% 38%,71% 60%,81% 97%,50% 76%,19% 97%,29% 60%,0 38%,38% 35%); } #pages u.on { background:#f5a300; }
+#pages .now { border-color:var(--red); }
+#pages button:disabled { background:#e6bd8b; box-shadow:none; color:#7a5530; } #pages button:disabled i { visibility:hidden; }
 
 /* 게임 중 */
 #hud { position:fixed; left:0; right:0; top:0; pointer-events:none; display:flex; align-items:flex-start; gap:12px;
@@ -117,6 +154,14 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
       <span class="card" style="margin:0"><b>숙제 격추</b><span>밀어서 움직이기, 총알은 자동 발사</span><em id="best-fly"></em></span>
     </button>
     <div class="tastes" role="group" aria-label="숙제 격추 난이도"><button data-taste="mild">순한맛</button><button data-taste="normal">보통맛</button><button data-taste="hot">매운맛</button></div>
+    <button class="route" data-game="brick">
+      <span class="stop" style="margin:0"><svg viewBox="0 0 44 44"><path fill="#f7f8f3" d="M0 0h44v44H0z"/><g stroke="#2b3a67" stroke-width="1.8"><path fill="#f27d7d" d="M7 9h10v7H7z"/><path fill="#ffdf5e" d="M17 9h10v7H17z"/><path fill="#8fd9a8" d="M27 9h10v7H27z"/><path fill="#7fb2e5" d="M12 16h10v7H12z"/><path fill="#ffcf6b" d="M11 34h22v5H11z"/><circle cx="28" cy="27" r="3.6" fill="#ff9eb8"/></g></svg></span>
+      <span class="card" style="margin:0"><b>낙서 지우기</b><span>자를 밀어서 공 튕기기, 벽돌깨기</span><em id="best-brick"></em></span>
+    </button>
+    <button class="route" data-game="puzzle">
+      <span class="stop" style="margin:0"><svg viewBox="0 0 44 44"><path fill="#1f7a6b" d="M0 0h44v44H0z"/><path d="M11 0v44M22 0v44M33 0v44M0 11h44M0 22h44M0 33h44" stroke="#4b9a8c"/><path d="M12 14h7c-2-6 8-6 6 0h7v7c6-2 6 8 0 6v7H12z" fill="#ffd23e" stroke="#14264f" stroke-width="2.2" stroke-linejoin="round"/></svg></span>
+      <span class="card" style="margin:0"><b>직소 퍼즐</b><span>내 사진으로도 맞춰요</span><em id="best-puzzle"></em></span>
+    </button>
   </div>
   <div class="foot">
     <button id="sound"></button>
@@ -129,6 +174,20 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
   <div id="days"></div>
   <button id="endless"></button>
   <h4>옷장</h4><div id="fits"></div>
+</div></section>
+
+<section id="album" hidden><div class="in">
+  <header><button id="albumback" aria-label="뒤로">&lt;</button><h2>직소 퍼즐</h2></header>
+  <div class="seg" role="group" aria-label="방식"><button data-pzmode="jig">조각 맞추기</button><button data-pzmode="slide">빈칸 밀기</button></div>
+  <div class="seg" role="group" aria-label="조각 수"><button data-pzsize="0">12조각</button><button data-pzsize="1">20조각</button><button data-pzsize="2">30조각</button></div>
+  <label id="addpic">내 사진 넣기<input type="file" id="photo" accept="image/*"></label>
+  <p id="photonote">사진은 이 기기 안에만 저장돼요.</p><p id="photomsg" role="status"></p>
+  <div id="pics"></div>
+</div></section>
+
+<section id="desk" hidden><div class="in">
+  <header><button id="deskback" aria-label="뒤로">&lt;</button><h2>낙서장</h2><span id="deskstars"></span></header>
+  <div id="pages"></div>
 </div></section>
 
 <div id="hud" hidden><div class="l"><div id="score">0</div><div id="extra"></div></div><button id="pause" aria-label="잠깐 멈춤"></button></div>

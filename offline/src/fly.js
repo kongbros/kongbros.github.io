@@ -478,7 +478,13 @@ Games.fly = function (mode) {
     if (t < 4) pen('아무 데나 대고 밀어요', W / 2, Math.min(H - 40, H * 0.9), 25);
   }
   const go = (dx, dy) => { const slow = curse.gum ? 0.45 : 1; dx *= slow; dy *= slow; px = clamp(px + dx, X0 + 18, X0 + FIELD - 18); py = clamp(py + dy, 90, H - 40); };
-  return { update, draw, down(x, y) { last = [x, y]; }, up() { last = null; }, move(x, y) { if (last) { go((x - last[0]) * 1.35, (y - last[1]) * 1.35); last = [x, y]; } },
+  // 퍼즐 그림용 정지 장면: [적, x, y] 목록과 [아이템, x, y] 목록
+  function still(n, x, y, fs, its) {
+    stage = n; banner = 0; t = 9; safe = 0; px = x; py = y; shots = []; stars = []; foes = [];
+    for (const [k, a, b] of fs) { const f = add(k, a, b); f.t = 1 + a / 90; f.wait = 0; f.vx = f.vx || 1; }
+    items = (its || []).map(i => ({ k: i[0], x: i[1], y: i[2] })); return { draw };
+  }
+  return { update, draw, still, down(x, y) { last = [x, y]; }, up() { last = null; }, move(x, y) { if (last) { go((x - last[0]) * 1.35, (y - last[1]) * 1.35); last = [x, y]; } },
     keys(k, dt) { go(((k.ArrowRight ? 1 : 0) - (k.ArrowLeft ? 1 : 0)) * 380 * dt, ((k.ArrowDown ? 1 : 0) - (k.ArrowUp ? 1 : 0)) * 380 * dt); }, key() {},
     score: () => score, unit: '점', best: 'fly-' + mode, test: { go, drop, take, gamble,  begin, state: () => ({ px, py, lives, level, t, st, stage, foes, bad, items, boss, H, buff, shield, curse, stars }), put, give: k => items.push({ x: px, y: py, k }), god: () => { lives = 3; safe = 0.5; }, set: (n, lv) => { level = lv; begin(n); }, jump: s => { st = s; }, waveTime } };
 };
