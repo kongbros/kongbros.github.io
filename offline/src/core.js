@@ -141,5 +141,10 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   }).catch(() => { $('ready').textContent = '저장하지 못했어요. 인터넷이 될 때 다시 열어 주세요.'; });
 }
+// 첫 화면의 판 표시: 인터넷이 되면 올라가 있는 판과 견준다. 안 되면 날짜만 보인다
+if (location.protocol.startsWith('http')) fetch('sw.js', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(s => {
+  if (!s.includes('busgame-')) return; const same = s.includes($('ver').dataset.v);
+  $('fresh').textContent = same ? ', 최신이에요' : ', 새 판을 받는 중이에요. 잠시 뒤 다시 열어 주세요'; $('fresh').className = same ? '' : 'new';
+}).catch(() => {});
 if (document.fonts) for (const f of ["700 20px Gaegu", "20px 'Do Hyeon'"]) document.fonts.load(f, '가');
 menu();

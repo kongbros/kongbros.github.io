@@ -1,6 +1,6 @@
 """src/의 조각과 글꼴을 합쳐 ../index.html 한 파일로 만든다.  실행: python3 -I build.py
 글꼴은 화면에 쓰는 글자만 구글 글꼴(OFL)에서 받아 심는다. 글자가 바뀌지 않으면 받아 둔 것을 쓴다."""
-import base64, hashlib, pathlib, re, urllib.parse, urllib.request
+import base64, datetime, hashlib, pathlib, re, urllib.parse, urllib.request
 
 SRC = pathlib.Path(__file__).resolve().parent
 OUT = SRC.parent
@@ -31,7 +31,12 @@ def font(family, spec, weight):
 
 fonts = font("Do Hyeon", "Do+Hyeon", 400) + "\n" + font("Gaegu", "Gaegu:wght@700", 700)
 html = page.replace("/*FONTS*/", fonts).replace("/*SCRIPTS*/", code)
-(OUT / "index.html").write_text(html)
 version = hashlib.sha1(html.encode()).hexdigest()[:10]
+# 첫 화면에 적는 판 날짜. 내용이 그대로면 다시 만들어도 날짜를 바꾸지 않는다
+old = re.search(r'data-v="(\w+)">(.+?) 판<', (OUT / "index.html").read_text()) if (OUT / "index.html").exists() else None
+now = datetime.datetime.now()
+stamp = old[2] if old and old[1] == version else f"{now.month}월 {now.day}일 {now.hour}시 {now.minute}분"
+html = html.replace("__VERSION__", version, 1).replace("__STAMP__", stamp, 1)
+(OUT / "index.html").write_text(html)
 (OUT / "sw.js").write_text((SRC / "sw.js").read_text().replace("__VERSION__", version))
-print(f"index.html {len(html.encode()) / 1024:.0f}KB, 판 {version}")
+print(f"index.html {len(html.encode()) / 1024:.0f}KB, 판 {version}, {stamp}")

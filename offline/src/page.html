@@ -45,6 +45,7 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
 .tastes button { min-height:46px; border:2px solid #7fa0e0; border-radius:12px; font-size:18px; background:var(--blue); position:relative; }
 .tastes button[aria-pressed=true] { background:var(--yellow); border-color:var(--yellow); color:var(--navy); }
 .foot { margin-top:auto; display:flex; flex-direction:column; gap:12px; font-size:16px; color:#cfdcf7; line-height:1.45; }
+#ver { font-size:15px; color:#9db7ea; } #fresh.new { color:var(--yellow); }
 #sound { align-self:flex-start; min-height:44px; padding:0 18px; border:2px solid #7fa0e0; border-radius:22px; color:#fff; font-size:17px; }
 
 /* 등교 달력 */
@@ -166,6 +167,7 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
   <div class="foot">
     <button id="sound"></button>
     <p id="ready"></p>
+    <p id="ver" data-v="__VERSION__">__STAMP__ 판<span id="fresh"></span></p>
   </div>
 </div></main>
 
