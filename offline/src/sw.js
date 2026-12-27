@@ -19,6 +19,8 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   // 화면을 여는 요청은 주소 끝이 어떻든 게임방을 내준다
   const nav = e.request.mode === 'navigate', find = o => caches.match(nav ? './' : e.request, { ignoreSearch: true, ...o }).catch(() => null);
+  // 앱 정보(바로가기 목록 등)는 새것을 먼저 준다. 저장본만 주면 고친 것이 이미 저장한 폰에 전해지지 않는다
+  if (e.request.destination === 'manifest') return e.respondWith(fetch(e.request, { cache: 'no-cache' }).catch(() => find()));
   e.respondWith((async () => {
     const hit = await find({ cacheName: CACHE }) || await find(); if (hit) return hit;
     // 저장이 비었으면(기기가 지웠으면) 받아서 보여 주고 다시 채운다

@@ -1,4 +1,7 @@
 { "name": "버스 게임방", "short_name": "버스 게임방", "lang": "ko", "id": "./", "start_url": "./", "scope": "./",
   "display": "standalone", "background_color": "#1f4fa8", "theme_color": "#1f4fa8",
   "icons": [ { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-             { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" } ] }
+             { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" } ],
+  "shortcuts": [ { "name": "지각이다!", "url": "./?go=run", "icons": [ { "src": "go-run.png", "sizes": "192x192", "type": "image/png" } ] },
+                 { "name": "숙제 격추", "url": "./?go=fly", "icons": [ { "src": "go-fly.png", "sizes": "192x192", "type": "image/png" } ] },
+                 { "name": "낙서 지우기", "url": "./?go=brick", "icons": [ { "src": "go-brick.png", "sizes": "192x192", "type": "image/png" } ] } ] }
