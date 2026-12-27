@@ -1577,9 +1577,8 @@ Games.magic = function (no) {
         say: no === 11 ? '때르르릉! 눈을 뜨니 학원 앞이다. ...지각이다!' : N.who + ': ' + N.why,
         stars: [1, full, s.big >= need],
         tags: ['수업 끝', full ? '셋 다 쿨쿨' : '깬 친구 ' + (3 - s.bed.filter(q => q).length), '한 붓에 ' + s.big + (s.big < need ? '/' + need : '')],
-        next: no < 11 ? no + 1 : -1,
-        go: '다음 밤으로',
-        redo: '이 밤 다시'
+        // 졸업한 뒤의 노란 단추는 밤새기다(다른 게임도 마지막 판을 깨면 끝없는 판으로 간다)
+        ...(no < 11 ? { next: no + 1, go: '다음 밤으로', redo: '이 밤 다시' } : { next: -1, go: '밤새기', act: () => start('magic', -1), also: ['이 밤 다시', 11] })
       });
     const m = no < 11 && mercy('magic', no),
       by = s.by;

@@ -5,7 +5,7 @@ const H = require('./magic-hand.cjs'), B = require('./magic-bot.cjs'), R = requi
 const ok = (n, v, x) => { console.log(v ? '통과' : '실패', n, x === undefined ? '' : x); if (!v) process.exitCode = 1; };
 const NN = +process.argv[2] || 150, K = ['circle', 'line', 'zig', 'vee', 'spiral', 'tri', 'eight'];
 (async () => {
-  const b = await chromium.launch({ channel: 'chrome' }), err = [];
+  const b = await chromium.launch({ channel: 'chrome', args: ['--disable-frame-rate-limit', '--disable-gpu-vsync'] }), err = [];
   const mk = async (keep, vp, blocked) => {
     const c = await b.newContext({ ...devices['Galaxy S9+'], viewport: vp || { width: 360, height: 780 } }), p = await c.newPage();
     p.on('pageerror', e => err.push(e.message));
@@ -104,6 +104,7 @@ const NN = +process.argv[2] || 150, K = ['circle', 'line', 'zig', 'vee', 'spiral
     let r; for (let k = 0; k < 3; k++) { await p.evaluate(n => mgPlay(n, 160), no); await p.waitForTimeout(900); r = await p.evaluate(() => ({ title: $('ptitle').textContent, say: $('psay').textContent, go: $('go').textContent })); if (!/깨 버렸다/.test(r.title)) break; }
     told.push(r.title + ' | ' + r.say); if (no < 11) ok((no + 1) + '밤을 이긴다', /조용!$/.test(r.title) && await p.evaluate(n => mgBook().s[n] & 1, no), r.title); }
   ok('열둘째 밤은 졸업', /졸업했다!/.test(told[11]) && /지각이다/.test(told[11]), told[11]);
+  ok('졸업한 뒤 노란 단추는 밤새기', await p.evaluate(() => { const was = [$('go').textContent, $('again').hidden ? '' : $('again').textContent].join(' / '); goAct(); const r = was === '밤새기 / 이 밤 다시' && state === 'play' && name === 'magic' && arg === -1; cancelAnimationFrame(raf); return r; }));
   ok('못 잔 까닭이 결과창에 나온다', told[0].includes('우유갑: 내일이 유통 기한이라') && told[8].includes('상자: 자기 안에'), told[8]);
   ok('열두 밤이 모두 별 하나 이상', await p.evaluate(() => mgStars(mgBook()) >= 12 && mgBook().s.every(m => m & 1)));
   ok('끝나는 순간 저장: 손님이 잠든 직후 나가도 남는다', await (async () => {
@@ -126,7 +127,7 @@ const NN = +process.argv[2] || 150, K = ['circle', 'line', 'zig', 'vee', 'spiral
 
   // ---- 검수가 찾은 것: 깬 친구가 눈에 보인다, 본보기가 늘 화면에 있다, 첫 밤에 콕만 해도 30초는 기다린다, 하트
   p = await mk();
-  const wk = await p.evaluate(() => { start('magic', 1); cancelAnimationFrame(raf); const t = game.test; for (let i = 0; i < 240; i++) step(1 / 60); let n = 0; for (let k = 0; k < 4 && state === 'play'; k++) { t.g.s.wait = 99; t.cast('vee', { seen: new Set() }); for (let i = 0; i < 100; i++) step(1 / 60); n++; } const L = t.look(), s = t.s; return { n, bed: s.bed.join(''), look: L.map(v => v > 0 ? 1 : 0).join('') }; });
+  const wk = await p.evaluate(() => { start('magic', 1); cancelAnimationFrame(raf); const t = game.test; for (let i = 0; i < 240; i++) step(1 / 60); let n = 0; for (let k = 0; k < 4 && state === 'play'; k++) { t.g.s.wait = 99; t.g.cast('vee', { seen: new Set() }); for (let i = 0; i < 100; i++) step(1 / 60); n++; } const L = t.look(), s = t.s; return { n, bed: s.bed.join(''), look: L.map(v => v > 0 ? 1 : 0).join('') }; });
   ok('헛주문으로 깬 친구는 화면에서도 깬 모습으로 나온다', wk.bed.split('').every((b, i) => b === '1' || wk.look[i] === '1') && wk.bed !== '111', JSON.stringify(wk));
   const shown = await p.evaluate(() => { let bad = 0, first = 0, N = 30, frames = 0, none = 0; for (let sd = 1; sd <= N; sd++) { start('magic', 1); cancelAnimationFrame(raf); const g = game.test.g, s = g.s, m = g.L.m[0]; for (let i = 0; i < 60 * 10; i++) { step(1 / 60); if (i % 6) continue; const u = g.up(); if (!u.length) continue; frames++; if (!u.some(o => g.face(o) === m && o.k !== 'bell')) none++; if (!first && u.length) { first = 1; } } } return [none, frames]; });
   ok('둘째 밤: 본보기 무늬가 화면에 있는 때가 많다(10초 동안 없는 때 25% 이하)', shown[0] / shown[1] <= .25, (shown[0] / shown[1] * 100).toFixed(1) + '%');
@@ -134,7 +135,7 @@ const NN = +process.argv[2] || 150, K = ['circle', 'line', 'zig', 'vee', 'spiral
   ok('첫 밤: 콕만 눌러도 30초는 아무도 안 깬다', idle1.state === 'play' && idle1.bed === '111', JSON.stringify(idle1));
   const idle0 = await p.evaluate(() => { start('magic', 0); cancelAnimationFrame(raf); const s = game.test.s; for (let i = 0; i < 60 * 28; i++) step(1 / 60); return { state, bed: s.bed.join('') }; });
   ok('첫 밤: 가만히 있어도 28초까지는 아무도 안 깬다', idle0.state === 'play' && idle0.bed === '111', JSON.stringify(idle0));
-  const hush = await p.evaluate(() => { start('magic', 1); cancelAnimationFrame(raf); const t = game.test, s = t.s; for (let i = 0; i < 240; i++) step(1 / 60); s.wait = 99; const r = t.cast('heart', {}); const st = [s.hush > 11.9, s.bed.join('')]; for (let k = 0; k < 4; k++) { s.deaf = 0; s.z = 1; t.cast('vee', { seen: new Set() }); for (let i = 0; i < 60; i++) step(1 / 60); } const mid = s.bed.join(''); for (let i = 0; i < 60 * 12; i++) step(1 / 60); return { r: !!r && r.secret === 2, st, mid, after: s.hush }; });
+  const hush = await p.evaluate(() => { start('magic', 1); cancelAnimationFrame(raf); const t = game.test, s = t.s; for (let i = 0; i < 240; i++) step(1 / 60); s.wait = 99; const r = t.g.cast('heart', {}); const st = [s.hush > 11.9, s.bed.join('')]; for (let k = 0; k < 4; k++) { s.deaf = 0; s.z = 1; t.g.cast('vee', { seen: new Set() }); for (let i = 0; i < 60; i++) step(1 / 60); } const mid = s.bed.join(''); for (let i = 0; i < 60 * 12; i++) step(1 / 60); return { r: !!r && r.secret === 2, st, mid, after: s.hush }; });
   ok('하트: 12초 동안 아무도 안 깨고 다시 쓰지 못한다', hush.r && hush.st[0] && hush.mid === '111' && hush.after === 0, JSON.stringify(hush));
 
   // ---- 저장: 망가진 값 다섯 가지, 막힌 기기

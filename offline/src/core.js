@@ -102,7 +102,7 @@ function end(msg, x) {
   const got = busNews(); busPop.push(...got); if (got.length) x = Object.assign({}, x, { got, gotSay: busLine(got) });
   let go = x.win ? (x.next >= 0 || x.act ? x.go || '다음 날로' : '한 번 더') : name === 'run' && arg >= 0 ? '다시 뛰기' : '한 판 더';
   if (got.length && busN() >= BUS_GO && busN() - got.length < BUS_GO) { x.also = x.act ? null : [x.pass >= 0 ? x.passGo : go, x.pass >= 0 ? x.pass : nextArg]; x.act = () => busCrew(true); x.pass = -1; go = '소풍 보러 가기'; }   // 열두 명째: 게임방의 끝 장면으로
-  setTimeout(() => { if (state === 'over') { panel(msg, x.big || s + game.unit, x.big ? '' : s > b ? '최고 기록!' : '최고 ' + b + game.unit, go, x); $('go').focus({ preventScroll: true }); } }, 450);
+  setTimeout(() => { if (state === 'over') { panel(msg, x.big || s + game.unit, x.big ? '' : s > b ? '최고 기록!' : b ? '최고 ' + b + game.unit : '', go, x); $('go').focus({ preventScroll: true }); } }, 450);
 }
 function pause() { if (state !== 'play') return; state = 'pause'; finger = null; if (game.up) game.up(); panel('잠깐 멈춤', game.mid ? game.mid() : game.score() + game.unit, '', '이어서 하기'); }
 function resume() { $('panel').hidden = true; state = 'play'; prev = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
