@@ -113,8 +113,6 @@ $('days').onclick = e => { const b = e.target.closest('[data-day]'); if (b && !b
 $('fits').onclick = e => { const b = e.target.closest('[data-fit]'); if (b && !b.disabled) { const k = runBook(); k.fit = +b.dataset.fit; saveRunBook(k); map(); } };
 $('endless').onclick = () => start('run', -1);
 $('back').onclick = () => menu();
-// 게임 단추는 링크다. 코드가 돌면 여기서 열고, 멈춘 저장본에서는 링크를 따라 진짜 게임방으로 간다
-document.querySelectorAll('[data-game]').forEach(b => b.onclick = e => { e.preventDefault(); LOBBY[b.dataset.game] ? LOBBY[b.dataset.game][1]() : start(b.dataset.game); });
 document.querySelectorAll('[data-taste]').forEach(b => b.onclick = () => { taste = b.dataset.taste; save.set('taste', taste); menu(); });
 $('go').onclick = () => state === 'pause' ? resume() : ready() && start(name, nextArg);
 $('panel').addEventListener('pointerdown', () => { if (!ready()) shownAt = performance.now() - 250; }, true);   // 연타가 이어지면 단추는 0.5초씩 더 잠들어 있다
@@ -138,7 +136,7 @@ addEventListener('resize', () => { if (state === 'menu') return; pause(); fit();
 
 // 인터넷 없이 열리게 기기에 저장하고, 지금 상태를 첫 화면 맨 위 전광판(#ready)에 알린다. 파일로 직접 열면 이미 기기 안에 있으니 건너뛴다
 let newer = false;   // 새 판을 받아 두었다. 첫 화면에 있을 때 갈아 끼운다
-if (location.protocol.startsWith('http')) (() => {
+function settle() {
   const sw = navigator.serviceWorker, ua = navigator.userAgent, app = matchMedia('(display-mode:standalone)').matches || !!navigator.standalone;
   const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), inapp = /KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\/|; wv\)/i.test(ua);
   const kept = async () => { try { return !!(await caches.match('./')); } catch (e) { return false; } };
@@ -149,18 +147,18 @@ if (location.protocol.startsWith('http')) (() => {
     const by = inapp ? '다른 앱 속' : /SamsungBrowser/.test(ua) ? '삼성 인터넷' : /Chrome|CriOS/.test(ua) ? '크롬' : /Safari/.test(ua) ? '사파리' : '다른 브라우저';
     $('check').textContent = '점검: ' + [by + (app ? ' 앱' : ' 탭'), await kept() ? '저장 있음' : '저장 없음', sw && sw.controller ? '지킴이 있음' : '지킴이 없음', safe ? '보호됨' : '보호 안 됨', q && q.quota - q.usage < 2e7 ? '공간 부족' : '공간 있음', navigator.onLine ? '인터넷 됨' : '인터넷 없음'].join(', ');
   };
-  const sign = (s, t, more, add) => { $('ready').hidden = false; $('ready').className = s; $('ready').textContent = t; $('more').textContent = more || ''; $('add').hidden = !add; $('add').textContent = add || ''; look(); };
-  const good = () => sign('ok', navigator.onLine ? '저장 끝! 인터넷 없이도 열려요' : '인터넷 없이 하는 중이에요', app || invite ? '' : ios ? '공유 버튼에서 "홈 화면에 추가"를 누르고, 생긴 아이콘으로 한 번 열어 두세요.'
+  const tell = (s, t, more, add) => { sign(s, t, more); $('add').hidden = !add; $('add').textContent = add || ''; look(); };
+  const good = () => tell('ok', navigator.onLine ? '저장 끝! 인터넷 없이도 열려요' : '인터넷 없이 하는 중이에요', app || invite ? '' : ios ? '공유 버튼에서 "홈 화면에 추가"를 누르고, 생긴 아이콘으로 한 번 열어 두세요.'
     : '메뉴에서 "홈 화면에 추가"를 고르면 앱처럼 열려요.\n페이지를 다운로드하면 게임이 안 돌아가요.', !app && invite && '홈 화면에 추가');
   if (inapp || !sw || !window.caches) {   // 다른 앱 속(카톡 등)은 저장 자리가 따로라 인터넷 없이는 못 연다
     const here = 'https://kongbros.github.io/offline/', to = /Android/.test(ua) ? 'intent://' + here.slice(8) + '#Intent;scheme=https;package=com.android.chrome;end' : /KAKAOTALK/i.test(ua) ? 'kakaotalk://web/openExternal?url=' + encodeURIComponent(here) : '';
-    sign('bad', '여기서는 저장이 안 돼요', (ios ? '사파리' : '크롬') + '에서 열어야 인터넷 없이도 할 수 있어요.', to && (ios ? '사파리로 열기' : '크롬으로 열기'));
+    tell('bad', '여기서는 저장이 안 돼요', (ios ? '사파리' : '크롬') + '에서 열어야 인터넷 없이도 할 수 있어요.', to && (ios ? '사파리로 열기' : '크롬으로 열기'));
     $('add').onclick = () => { location.href = to; }; return;
   }
   const keep = async () => {
     if (busy) return; busy = true;
     try {
-      if (sw.controller && await kept()) good(); else sign('wait', '저장하는 중이에요. 이 화면을 닫지 마세요');
+      if (sw.controller && await kept()) good(); else tell('wait', '저장하는 중이에요. 이 화면을 닫지 마세요');
       const r = await sw.register('sw.js'), w = r.installing || r.waiting;
       if (r.active) r.update().catch(() => {});
       else if (w) await new Promise((ok, no) => { const see = () => w.state === 'activated' ? ok() : w.state === 'redundant' && no(Error('저장 실패')); w.addEventListener('statechange', see); see(); });
@@ -168,7 +166,7 @@ if (location.protocol.startsWith('http')) (() => {
       good();
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(look, () => {});
       if (location.pathname.endsWith('/offline/')) sw.register('../sw.js').catch(() => {});   // 대문과 /offline도 열리게
-    } catch (e) { if (await kept()) good(); else sign('bad', '아직 저장하지 못했어요', '인터넷이 되는 곳에서 위 글을 누르면 다시 저장해요.'); }
+    } catch (e) { if (await kept()) good(); else tell('bad', '아직 저장하지 못했어요', '인터넷이 되는 곳에서 위 글을 누르면 다시 저장해요.'); }
     busy = false;
   };
   const old = sw.controller, is = s => $('ready').className === s;
@@ -179,7 +177,7 @@ if (location.protocol.startsWith('http')) (() => {
   $('ready').onclick = () => { if (is('bad')) keep(); };
   addEventListener('online', () => is('ok') ? good() : keep()); addEventListener('offline', () => { if (is('ok')) good(); });
   keep();
-})();
+}
 // 첫 화면의 판 표시: 인터넷이 되면 올라가 있는 판과 견준다. 안 되면 날짜만 보인다
 if (location.protocol.startsWith('http')) fetch('sw.js', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(s => {
   if (!s.includes('busgame-')) return; const same = s.includes($('ver').dataset.v);
@@ -188,7 +186,10 @@ if (location.protocol.startsWith('http')) fetch('sw.js', { cache: 'no-store' }).
 if (document.fonts) for (const f of ["700 20px Gaegu", "20px 'Do Hyeon'"]) document.fonts.load(f, '가');
 // 모두 읽은 뒤 한 번 부른다(build.py). 저장본의 링크(?go=이름)나 #이름으로 왔으면 그 게임을 바로 연다
 function boot() {
-  hush = alive($('dead'), { visibility: 'hidden' }); alive($('live'), { visibility: 'visible', maxHeight: '600px' }); menu();
+  booted = true; hush = alive($('dead'), { visibility: 'hidden' }); sign('', '');
+  // 게임 단추는 링크다. 다 받은 뒤에는 여기서 바로 열고, 그 전이나 멈춘 저장본에서는 링크를 따라 진짜 게임방으로 간다
+  document.querySelectorAll('[data-game]').forEach(b => b.onclick = e => { e.preventDefault(); LOBBY[b.dataset.game] ? LOBBY[b.dataset.game][1]() : start(b.dataset.game); });
+  menu(); if (location.protocol.startsWith('http')) settle();
   const to = new URLSearchParams(location.search).get('go') || location.hash.slice(1), b = /^[a-z]+$/.test(to) && document.querySelector('[data-game=' + to + ']');
   if (location.search || location.hash) try { history.replaceState(null, '', location.pathname); } catch (e) {}
   if (b) b.click();

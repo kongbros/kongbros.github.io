@@ -236,7 +236,20 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
 <script>
 // 코드가 도는 동안에만 걸리는 모습. 브라우저의 "페이지 저장"은 이것을 담지 못하므로, 저장본에서는 저절로 풀려 #dead가 보인다. (hidden이나 class로 숨기면 저장본에서도 숨는다)
 function alive(el, css) { try { return el.animate([css, css], { duration: 1, fill: 'forwards' }); } catch (e) { Object.assign(el.style, css); return { cancel: function () { el.removeAttribute('style'); } }; } }
-var hush = alive(document.getElementById('dead'), { visibility: 'hidden' });
+var hush = alive(document.getElementById('dead'), { visibility: 'hidden' }), booted = false;
+// 첫 화면은 절반만 받아도 보인다. 게임까지 다 받으면 boot()가 이어받고, 그 전에는 받는 중인지 끊겼는지를 전광판에 알린다
+alive(document.getElementById('live'), { visibility: 'visible', maxHeight: '600px' });
+function sign(s, t, more) { var b = document.getElementById('ready'); b.hidden = !t; b.className = s; b.textContent = t; document.getElementById('more').textContent = more || ''; }
+(function () {
+  var seen = '', quiet = 0, again = function () { if (!booted) location.reload(); }, t = setInterval(function () {
+    if (booted) return clearInterval(t);
+    // 끊겨도 브라우저는 알려 주지 않는다. 받은 글이 3초 동안 늘지 않으면 끊긴 것으로 본다
+    var s = document.scripts, now = s.length + ':' + s[s.length - 1].text.length; quiet = now === seen ? quiet + 1 : 0; seen = now;
+    if (quiet > 5 || !navigator.onLine) sign('bad', '게임을 다 받지 못했어요', '인터넷이 약하거나 끊겼어요. 와이파이 되는 곳에서 위 글을 누르면 다시 받아요.');
+    else sign('wait', '게임을 받는 중이에요. 이 화면을 닫지 마세요');
+  }, 500);
+  addEventListener('online', again); document.getElementById('ready').onclick = again;
+})();
 // 읽다가 탈이 나면 말없이 멈추지 않고 알린다
 addEventListener('error', function (e) { if (!e.message || !e.lineno) return; hush.cancel(); document.getElementById('dead').textContent = '문제가 생겼어요. 이 화면을 찍어 보여 주세요: ' + e.message + ' (' + e.lineno + '). 여기를 누르면 다시 열려요.'; });
 </script>

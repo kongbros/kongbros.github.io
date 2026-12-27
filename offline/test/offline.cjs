@@ -1,23 +1,24 @@
 // 인터넷 없이 정말 되는지. "서버가 꺼진 PC 크롬"만 보면 놓치는 것이 많아, 폰에서 실제로 생기는 상황을 하나씩 만든다. 모두 "통과"여야 한다.
-//   1 들어오는 주소마다   2 페이지 저장본·파일 미리보기(코드가 멈춘 화면)   3 붙어만 있고 답이 없는 인터넷   4 느린 인터넷에서 금방 닫기   5 저장 실패·추가 단추·새 판   6 다른 앱 속
+//   1 들어오는 주소마다   2 페이지 저장본·파일 미리보기(코드가 멈춘 화면)   3 붙어만 있고 답이 없는 인터넷   4 느린 인터넷에서 금방 닫기   5 저장 실패·추가 단추·새 판   6 다른 앱 속   7 화면을 받다가 끊김
 // OLD=<옛 판 저장소 폴더>를 주면 거기서 올라오는 것도 본다. ONLY=2,4 처럼 고를 수 있고, SHOT=<폴더>를 주면 화면을 찍는다.
 const { chromium, devices } = require('./lib.cjs'), http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
-const NEW = path.join(__dirname, '../..'), REAL = 'https://kongbros.github.io/offline/', only = (process.env.ONLY || '1,2,3,4,5,6').split(',');
+const NEW = path.join(__dirname, '../..'), REAL = 'https://kongbros.github.io/offline/', only = (process.env.ONLY || '1,2,3,4,5,6,7').split(',');
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const { defaultBrowserType, ...PHONE } = devices['Galaxy S9+']; PHONE.viewport = { width: 360, height: 780 };
 const wait = ms => new Promise(r => setTimeout(r, ms)), tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'bus-'));
 const ok = (n, v, x) => { if (!v) process.exitCode = 1; console.log(v ? '통과' : '실패', n, x === undefined ? '' : x); };
 
 (async () => {
-  // net: 'ok' 정상, 'cut' 끊김, 'mute' 연결만 받고 답이 없음, 숫자는 초당 KB
-  let root = NEW, net = 'ok', B = '', sent = {}, broken = '';
+  // net: 'ok' 정상, 'cut' 끊김, 'mute' 연결만 받고 답이 없음, 숫자는 초당 KB. part: 화면을 그만큼(%)만 주고, drop이면 끊고 아니면 멈춘다
+  let root = NEW, net = 'ok', B = '', sent = {}, broken = '', part = 0, drop = false;
   const s = http.createServer(async (q, r) => {
     if (net === 'cut') return q.socket.destroy(); if (net === 'mute') return;
     let f = q.url.split('?')[0]; if (f === '/offline') { r.writeHead(301, { location: '/offline/' }); return r.end(); }
     if (f.endsWith('/')) f += 'index.html'; if (broken && f.endsWith(broken)) { r.writeHead(500); return r.end(); }
     let d; try { d = fs.readFileSync(root + f); } catch (e) { r.writeHead(404); return r.end(); }
     if (f.endsWith('.html')) d = Buffer.from(d.toString().replaceAll(REAL, B + '/offline/'));   // 저장본의 링크가 시험 서버로 오게
-    sent[f] = (sent[f] || 0) + d.length; r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream', 'cache-control': 'max-age=600' });
+    sent[f] = (sent[f] || 0) + d.length; r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream', 'cache-control': 'max-age=600', 'content-length': d.length });
+    if (part && f.endsWith('.html')) { r.write(d.subarray(0, d.length * part / 100 | 0)); if (drop) setTimeout(() => q.socket.destroy(), 200); return; }
     if (typeof net !== 'number') return r.end(d);
     for (let i = 0; i < d.length && !r.destroyed; i += net * 50) { r.write(d.subarray(i, i + net * 50)); await wait(50); } r.end();
   }).listen(0);
@@ -26,8 +27,8 @@ const ok = (n, v, x) => { if (!v) process.exitCode = 1; console.log(v ? '통과'
   const off = async dir => { const c = await open(dir); if (net === 'cut') await c.setOffline(true); return c; };
   const shot = (p, n) => process.env.SHOT && p.screenshot({ path: path.join(process.env.SHOT, n + '.png') });
   const visit = async (dir, u, ms) => { const c = await open(dir), p = await c.newPage(); await p.goto(B + u); await p.waitForTimeout(ms || 2500); const t = u === '/' ? '' : await p.textContent('#ready'); await c.close(); return t; };
-  // 게임방이 떠 있는 쪽에서 다섯 게임을 손가락으로 모두 눌러 본다
-  const SHOW = { run: '#map', fly: '#hud', brick: '#desk', clue: '#files', puzzle: '#album' }, ALLOK = '다섯 게임 열림';
+  // 게임방이 떠 있는 쪽에서 다섯 게임을 손가락으로 모두 눌러 본다. 빈 화면만 떠도 열린 것으로 세지 않게 그 안의 단추까지 본다
+  const SHOW = { run: '#days button', fly: '#hud', brick: '#pages button', clue: '#cases button', puzzle: '#pics button' }, ALLOK = '다섯 게임 열림';
   const play = async p => { for (const g in SHOW) { await p.evaluate(() => menu()); await p.tap('[data-game=' + g + ']'); await p.waitForTimeout(120); if (!(await p.isVisible(SHOW[g]))) return g + ' 안 열림'; } return ALLOK; };
   const tryAll = async (n, dir, urls) => { net = 'cut'; for (const u of urls) { const c = await off(dir), p = await c.newPage(); let m = ''; try { await p.goto(B + u, { timeout: 8000 }); await p.waitForTimeout(400); m = await p.evaluate(() => typeof Games) === 'undefined' ? await p.title() : await play(p); } catch (e) { m = e.message.split('\n')[0]; } ok(n + ' ' + u, u === '/' ? m && !/ERR|Error/.test(m) : m === ALLOK, m); await c.close(); } net = 'ok'; };
   const ALL = ['/offline/', '/offline', '/offline/index.html', '/offline/#puzzle', '/offline/?go=run', '/'];
@@ -93,6 +94,18 @@ const ok = (n, v, x) => { if (!v) process.exitCode = 1; console.log(v ? '통과'
   if (only.includes('6')) for (const [n, ua, has] of [['카톡 안드로이드', 'Mozilla/5.0 (Linux; Android 16; SM-S931N; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/150.0.0.0 Mobile Safari/537.36;KAKAOTALK 2610000', '크롬으로 열기'], ['카톡 아이폰', 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 KAKAOTALK 26.1.0', '사파리로 열기']]) {
     const c = await open(tmp(), { userAgent: ua }), p = await c.newPage(); await p.goto(B + '/offline/'); await p.waitForTimeout(600); await shot(p, 'inapp');
     ok(n + ' 속: 저장이 안 된다고 알리고 나가는 단추', await p.textContent('#add') === has && await p.getAttribute('#ready', 'class') === 'bad' && await play(p) === ALLOK, await p.textContent('#more')); await c.close();
+  }
+
+  // 첫 화면은 절반만 받아도 보인다. 그때 게임이 반쪽으로 열리지 않고, 다 못 받았다고 알리고, 인터넷이 돌아오면 제대로 열려야 한다
+  if (only.includes('7')) for (const [at, cut] of [[52, true], [60, true], [80, true], [95, true], [60, false]]) {
+    const n = at + '%까지 받고 ' + (cut ? '끊김' : '멈춤'), c = await open(tmp()), p = await c.newPage(); part = at; drop = cut; p.goto(B + '/offline/', { waitUntil: 'commit' }).catch(() => {}); await p.waitForTimeout(1500);
+    ok(n + ': 먼저 받는 중이라고 알림', await p.isVisible('#ready') && (await p.textContent('#ready')).startsWith('게임을 받는 중')); await p.waitForTimeout(3800);
+    ok(n + ': 다 못 받았다고 알림', await p.isVisible('#ready') && (await p.textContent('#ready')).startsWith('게임을 다 받지 못했'), await p.textContent('#ready')); await shot(p, 'half');
+    part = 0; await p.tap(at === 80 ? '#ready' : '[data-game=run]'); await p.waitForTimeout(1500); ok(n + ': 인터넷이 돌아온 뒤 ' + (at === 80 ? '전광판을' : '게임을') + ' 누르면 제대로 열림', at === 80 ? await p.getAttribute('#ready', 'class') === 'ok' : await p.isVisible(SHOW.run)); await c.close();
+  }
+  if (only.includes('7')) {   // 느려도 들어오는 중이면 끊겼다고 하지 않는다
+    net = 30; const c = await open(tmp()), p = await c.newPage(), said = []; p.goto(B + '/offline/', { waitUntil: 'commit' }).catch(() => {}); for (let i = 0; i < 80 && said[said.length - 1] !== 'ok'; i++) { await wait(250); const s = await p.evaluate(() => { const e = document.getElementById('ready'); return e ? e.className : ''; }).catch(() => ''); if (s && s !== said[said.length - 1]) said.push(s); }
+    ok('초당 30KB로 느리게 받기: 받는 중 → 저장 끝', said.join() === 'wait,ok', said.join(' → ')); net = 'ok'; await c.close();
   }
   s.closeAllConnections(); s.close();
 })().catch(e => { console.error(e); process.exit(1); });
