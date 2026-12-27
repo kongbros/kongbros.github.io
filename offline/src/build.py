@@ -8,7 +8,7 @@ UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit
 
 page = (SRC / "page.html").read_text()
 code = "\n</script>\n<script>\n".join((SRC / f).read_text() for f in ("core.js", "run.js", "fly.js", "puzzle.js", "brick.js", "clue.js"))
-code = code.replace("\nmenu();\n", "\n", 1) + "\n</script>\n<script>\nmenu();\n$('dead').hidden = true;\nif (location.hash === '#puzzle') album();\n"   # 첫 화면은 모두 읽은 뒤에
+code += "\n</script>\n<script>\nboot();\n"   # 첫 화면은 모두 읽은 뒤에
 chars = "".join(sorted(set(re.sub(r"[^가-힣]", "", page + code)) | set(map(chr, range(32, 127))) | set("♥♡×")))
 
 

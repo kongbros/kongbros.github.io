@@ -1,13 +1,28 @@
 // 한 번 열면 통째로 저장하고, 그 뒤로는 데이터를 쓰지 않고 저장본을 연다. (build.py가 만든다)
-const PREFIX = 'busgame-', CACHE = PREFIX + '__VERSION__';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
-self.addEventListener('install', e => e.waitUntil(
-  caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
+const PREFIX = 'busgame-', V = '__VERSION__', CACHE = PREFIX + V;
+const SMALL = ['manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+// 방금 연 화면이 브라우저에 남아 있으면 그것을 저장한다. 데이터를 두 번 쓰지 않고, 금방 닫아도 저장이 끝난다. 판이 다르면 새로 받는다
+async function room() {
+  let r;
+  for (const cache of ['force-cache', 'reload']) { r = await fetch('./', { cache }); if (r.ok && (await r.clone().text()).includes('data-v="' + V + '"')) return r; }
+  if (r.ok && !self.registration.active) return r;   // 처음이면 한 판 늦은 것이라도 저장해 둔다
+  throw Error('새 판이 아직 다 올라오지 않았다');
+}
+self.addEventListener('install', e => e.waitUntil((async () => {
+  const c = await caches.open(CACHE); await c.put('./', await room());
+  await c.addAll(SMALL.map(f => new Request(f, { cache: 'no-cache' }))).catch(() => {});   // 아이콘이 빠져도 게임은 된다
+  await self.skipWaiting();
+})()));
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   // 화면을 여는 요청은 주소 끝이 어떻든 게임방을 내준다
-  const key = e.request.mode === 'navigate' ? './' : e.request;
-  e.respondWith(caches.open(CACHE).then(c => c.match(key, { ignoreSearch: true })).then(r => r || caches.match(key, { ignoreSearch: true })).then(r => r || fetch(e.request)));
+  const nav = e.request.mode === 'navigate', find = o => caches.match(nav ? './' : e.request, { ignoreSearch: true, ...o }).catch(() => null);
+  e.respondWith((async () => {
+    const hit = await find({ cacheName: CACHE }) || await find(); if (hit) return hit;
+    // 저장이 비었으면(기기가 지웠으면) 받아서 보여 주고 다시 채운다
+    const r = await fetch(e.request); if (nav && r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put('./', copy))); }
+    return r;
+  })());
 });

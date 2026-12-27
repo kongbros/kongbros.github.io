@@ -20,7 +20,7 @@ html,body { height:100%; overflow:hidden; overscroll-behavior:none; background:v
   font-family:'Do Hyeon','Apple SD Gothic Neo','Malgun Gothic',sans-serif; color:#fff;
   -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
 button { font:inherit; color:inherit; border:0; background:none; cursor:pointer; touch-action:manipulation; }
-button:focus-visible { outline:3px solid var(--yellow); outline-offset:3px; }
+button:focus-visible,a:focus-visible { outline:3px solid var(--yellow); outline-offset:3px; }
 [hidden] { display:none !important; }
 canvas { position:fixed; inset:0; width:100%; height:100%; touch-action:none; }
 
@@ -30,10 +30,18 @@ canvas { position:fixed; inset:0; width:100%; height:100%; touch-action:none; }
 #menu .in { max-width:440px; min-height:100%; margin:auto; display:flex; flex-direction:column; }
 h1 { font-size:44px; font-weight:400; line-height:1.05; }
 .sub { font-size:18px; margin-top:8px; color:#cfdcf7; }
-#dead { margin-top:16px; padding:14px 16px; border-radius:12px; background:var(--yellow); color:var(--navy); font-size:18px; line-height:1.4; animation:late 1.5s; } @keyframes late { 0%,99% { opacity:0; } }
+/* 전광판: 인터넷 없이 열 준비가 됐는지. 코드가 살아 있을 때만 펼쳐진다 */
+#live { visibility:hidden; max-height:0; overflow:hidden; word-break:keep-all; }
+#ready { display:flex; align-items:center; gap:12px; width:100%; min-height:54px; margin-top:18px; padding:10px 16px; border-radius:12px; background:#0d1836; color:#ffe27a; font-size:19px; line-height:1.3; text-align:left; }
+#ready::before { content:''; flex:none; width:14px; height:14px; border-radius:50%; background:#ffd23e; }
+#ready.ok::before { background:#4fe08a; } #ready.bad::before { background:#ff6b6b; } #ready.wait::before { animation:blink 1s infinite; } @keyframes blink { 50% { opacity:.2; } }
+#more { margin-top:8px; font-size:16px; line-height:1.4; color:#cfdcf7; white-space:pre-line; }
+#add { width:100%; min-height:54px; margin-top:8px; border-radius:12px; background:var(--yellow); color:var(--navy); font-size:21px; }
+/* 코드가 멈춘 화면(페이지 저장본, 파일 미리보기)에서만 보이는 띠. 띠도 게임 이름도 진짜 게임방으로 가는 링크다 */
+#dead { position:fixed; z-index:9; left:12px; right:12px; bottom:calc(env(safe-area-inset-bottom) + 12px); max-width:440px; margin:auto; padding:14px 16px; border-radius:12px; background:var(--yellow); color:var(--navy); font-size:18px; line-height:1.4; word-break:keep-all; text-decoration:none; box-shadow:0 6px 24px rgba(0,0,0,.35); animation:late 1.5s; } @keyframes late { 0%,99% { opacity:0; } }
 .routes { margin:32px 0 24px; position:relative; }
 .routes::before { content:''; position:absolute; left:25px; top:80px; bottom:80px; width:6px; background:#fff; }
-.route { display:grid; grid-template-columns:56px 1fr; gap:16px; width:100%; text-align:left; padding:16px 0; align-items:center; position:relative; }
+.route { color:inherit; text-decoration:none; touch-action:manipulation; -webkit-user-drag:none; display:grid; grid-template-columns:56px 1fr; gap:16px; width:100%; text-align:left; padding:16px 0; align-items:center; position:relative; }
 .stop { width:56px; height:56px; border-radius:50%; background:#fff; border:6px solid var(--navy); position:relative; overflow:hidden; }
 .stop svg { width:100%; height:100%; display:block; }
 .route .card { background:var(--navy); border-radius:14px; padding:16px 18px; transition:transform .12s; }
@@ -161,34 +169,33 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
 <main id="menu"><div class="in">
   <h1>버스 게임방</h1>
   <p class="sub">인터넷 없이, 엄지 하나로</p>
-  <p id="dead">이 글이 계속 보이면 여기서는 게임이 안 돌아가요. 받은 파일이나 다른 앱 속에서 연 것이라면, 크롬이나 사파리에서 kongbros.github.io/offline/ 을 열어 주세요.</p>
+  <div id="live"><button id="ready" hidden></button><p id="more"></p><button id="add" hidden></button></div>
   <div class="routes">
-    <button class="route" data-game="run">
+    <a class="route" data-game="run" href="https://kongbros.github.io/offline/?go=run">
       <span class="stop" style="margin:0"><svg viewBox="0 0 44 44"><rect width="44" height="44" fill="#f6b26b"/><rect y="33" width="44" height="11" fill="#5c6480"/><path d="M22 10l8 21H14z" fill="#e8552f"/><path d="M18.5 19h7l1.6 5H17z" fill="#fff"/><rect x="11" y="30" width="22" height="4" fill="#e8552f"/></svg></span>
       <span class="card" style="margin:0"><b>지각이다!</b><span>톡 치면 점프, 아래로 쓱 슬라이드</span><em id="best-run"></em></span>
-    </button>
-    <button class="route" data-game="fly">
+    </a>
+    <a class="route" data-game="fly" href="https://kongbros.github.io/offline/?go=fly">
       <span class="stop" style="margin:0"><svg viewBox="0 0 44 44"><path d="M0 0h44v44H0z" fill="#f7f8f3"/><path d="M11 0v44M22 0v44M33 0v44M0 11h44M0 22h44M0 33h44" stroke="#bcd5e0"/><path d="M22 7l12 27-12-6-12 6z" fill="#fff" stroke="#2b3a67" stroke-width="2.4" stroke-linejoin="round"/><path d="M22 7v21" stroke="#2b3a67" stroke-width="2"/></svg></span>
       <span class="card" style="margin:0"><b>숙제 격추</b><span>밀어서 움직이기, 총알은 자동 발사</span><em id="best-fly"></em></span>
-    </button>
+    </a>
     <div class="tastes" role="group" aria-label="숙제 격추 난이도"><button data-taste="mild">순한맛</button><button data-taste="normal">보통맛</button><button data-taste="hot">매운맛</button></div>
-    <button class="route" data-game="brick">
+    <a class="route" data-game="brick" href="https://kongbros.github.io/offline/?go=brick">
       <span class="stop" style="margin:0"><svg viewBox="0 0 44 44"><path fill="#f7f8f3" d="M0 0h44v44H0z"/><g stroke="#2b3a67" stroke-width="1.8"><path fill="#f27d7d" d="M7 9h10v7H7z"/><path fill="#ffdf5e" d="M17 9h10v7H17z"/><path fill="#8fd9a8" d="M27 9h10v7H27z"/><path fill="#7fb2e5" d="M12 16h10v7H12z"/><path fill="#ffcf6b" d="M11 34h22v5H11z"/><circle cx="28" cy="27" r="3.6" fill="#ff9eb8"/></g></svg></span>
       <span class="card" style="margin:0"><b>낙서 지우기</b><span>자를 밀어서 공 튕기기, 벽돌깨기</span><em id="best-brick"></em></span>
-    </button>
-    <button class="route" data-game="clue">
+    </a>
+    <a class="route" data-game="clue" href="https://kongbros.github.io/offline/?go=clue">
       <span class="stop" style="margin:0"><svg viewBox="0 0 44 44"><path fill="#2e2145" d="M0 0h44v44H0z"/><circle cx="19" cy="19" r="10" fill="#ffe27a" stroke="#fff" stroke-width="3"/><path d="M27 27l9 9" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="15.5" cy="18" r="1.8" fill="#2e2145"/><circle cx="22.5" cy="18" r="1.8" fill="#2e2145"/><path d="M15 23q4 3 8 0" fill="none" stroke="#2e2145" stroke-width="2"/></svg></span>
       <span class="card" style="margin:0"><b>범인은 이 안에</b><span>단서를 읽고 범인 찾기, 추리 게임</span><em id="best-clue"></em></span>
-    </button>
-    <button class="route" data-game="puzzle">
+    </a>
+    <a class="route" data-game="puzzle" href="https://kongbros.github.io/offline/?go=puzzle">
       <span class="stop" style="margin:0"><svg viewBox="0 0 44 44"><path fill="#1f7a6b" d="M0 0h44v44H0z"/><path d="M11 0v44M22 0v44M33 0v44M0 11h44M0 22h44M0 33h44" stroke="#4b9a8c"/><path d="M12 14h7c-2-6 8-6 6 0h7v7c6-2 6 8 0 6v7H12z" fill="#ffd23e" stroke="#14264f" stroke-width="2.2" stroke-linejoin="round"/></svg></span>
       <span class="card" style="margin:0"><b>직소 퍼즐</b><span>내 사진으로도 맞춰요</span><em id="best-puzzle"></em></span>
-    </button>
+    </a>
   </div>
   <div class="foot">
     <button id="sound"></button>
-    <p id="ready"></p>
-    <p id="ver" data-v="__VERSION__">__STAMP__ 판<span id="fresh"></span></p>
+    <p id="ver" data-v="__VERSION__">__STAMP__ 판<span id="fresh"></span><br><span id="check"></span></p>
   </div>
 </div></main>
 
@@ -225,9 +232,13 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
   <button id="go"></button><button id="again" hidden>이 날 다시</button><button id="home">처음으로</button>
 </div></div>
 
+<a id="dead" href="https://kongbros.github.io/offline/?go">멈춰 있는 저장 화면이에요. 여기나 게임을 누르면 진짜 게임방이 열려요. 안 열리면 와이파이 되는 곳에서 눌러 주세요.</a>
 <script>
-// 읽다가 탈이 나면 말없이 멈추지 않고 첫 화면에 알린다
-addEventListener('error', function (e) { var d = document.getElementById('dead'); if (e.message && d) { d.hidden = false; d.textContent = '문제가 생겼어요. 이 화면을 찍어 보여 주세요: ' + e.message + ' (' + e.lineno + ')'; } });
+// 코드가 도는 동안에만 걸리는 모습. 브라우저의 "페이지 저장"은 이것을 담지 못하므로, 저장본에서는 저절로 풀려 #dead가 보인다. (hidden이나 class로 숨기면 저장본에서도 숨는다)
+function alive(el, css) { try { return el.animate([css, css], { duration: 1, fill: 'forwards' }); } catch (e) { Object.assign(el.style, css); return { cancel: function () { el.removeAttribute('style'); } }; } }
+var hush = alive(document.getElementById('dead'), { visibility: 'hidden' });
+// 읽다가 탈이 나면 말없이 멈추지 않고 알린다
+addEventListener('error', function (e) { if (!e.message || !e.lineno) return; hush.cancel(); document.getElementById('dead').textContent = '문제가 생겼어요. 이 화면을 찍어 보여 주세요: ' + e.message + ' (' + e.lineno + '). 여기를 누르면 다시 열려요.'; });
 </script>
 <script>
 /*SCRIPTS*/
