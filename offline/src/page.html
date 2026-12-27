@@ -39,19 +39,19 @@ h1 { font-size:28px; font-weight:400; line-height:1.05; }
 /* 코드가 멈춘 화면(페이지 저장본, 파일 미리보기)에서만 보이는 띠. 띠도 게임 이름도 진짜 게임방으로 가는 링크다. 아래에 두면 맨 끝 게임을 가린다 */
 #dead { position:fixed; z-index:9; left:12px; right:12px; top:calc(env(safe-area-inset-top) + 12px); max-width:440px; margin:auto; padding:14px 16px; border-radius:12px; background:var(--yellow); color:var(--navy); font-size:18px; line-height:1.4; word-break:keep-all; text-decoration:none; box-shadow:0 6px 24px rgba(0,0,0,.35); animation:late 1.5s; } @keyframes late { 0%,99% { opacity:0; } }
 /* 우리 반 버스 */
-#busgo { display:block; width:100%; margin-top:6px; text-align:left; } #busgo .busart { width:84%; margin:auto; } .busart { position:static; display:block; width:100%; height:auto; aspect-ratio:390/132; touch-action:auto; }
+#busgo { display:block; width:100%; margin-top:6px; text-align:left; } #busgo .busart { width:74%; margin:auto; } .busart { position:static; display:block; width:100%; height:auto; aspect-ratio:390/132; touch-action:auto; }
 #busgo span { display:flex; justify-content:space-between; font-size:16px; color:#cfdcf7; margin-top:1px; } #bussay { font-style:normal; } #busn { color:var(--yellow); font-variant-numeric:tabular-nums; }
 /* 노선: 학교의 하루 */
 .routes { margin:4px 0 14px; position:relative; }
 .routes::before { content:''; position:absolute; left:21px; top:34px; bottom:34px; width:6px; background:#fff; }
-.route { color:inherit; text-decoration:none; touch-action:manipulation; -webkit-user-drag:none; display:grid; grid-template-columns:48px 1fr; gap:12px; width:100%; text-align:left; padding:2px 0; align-items:center; position:relative; }
-.stop { width:44px; height:44px; border-radius:50%; background:#fff; border:5px solid var(--navy); position:relative; overflow:hidden; }
+.route { color:inherit; text-decoration:none; touch-action:manipulation; -webkit-user-drag:none; display:grid; grid-template-columns:48px 1fr; gap:12px; width:100%; text-align:left; padding:1.5px 0; align-items:center; position:relative; }
+.stop { width:42px; height:42px; border-radius:50%; background:#fff; border:5px solid var(--navy); position:relative; overflow:hidden; }
 .stop svg { width:100%; height:100%; display:block; }
-.card { display:grid; grid-template-columns:auto 1fr; column-gap:8px; align-items:baseline; background:var(--navy); border-radius:14px; padding:5px 14px 6px; transition:transform .12s; }
+.card { display:grid; grid-template-columns:auto 1fr; column-gap:8px; align-items:baseline; background:var(--navy); border-radius:14px; padding:4px 14px 5px; transition:transform .12s; }
 .route:active .card { transform:scale(.98); }
 .card b { font-weight:400; font-size:24px; line-height:1.15; white-space:nowrap; }
 .card em { font-style:normal; font-size:16px; color:var(--yellow); text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; } .card em.new { justify-self:end; background:var(--red); color:#fff; border-radius:9px; padding:1px 8px; }
-.card span { grid-column:1/-1; font-size:15px; line-height:1.3; color:#cfdcf7; margin-top:3px; } .card i { font-style:normal; color:#8fb0ef; margin-right:7px; }
+.card span { grid-column:1/-1; font-size:15px; line-height:1.25; color:#cfdcf7; margin-top:1px; } .card i { font-style:normal; color:#8fb0ef; margin-right:7px; }
 .foot { margin-top:auto; display:flex; flex-direction:column; gap:12px; font-size:16px; color:#cfdcf7; line-height:1.45; }
 #ver { font-size:15px; color:#9db7ea; } #fresh.new { color:var(--yellow); }
 .tog { display:flex; gap:8px; } .tog button { min-height:44px; padding:0 18px; border:2px solid #7fa0e0; border-radius:22px; color:#fff; font-size:17px; }
@@ -97,6 +97,15 @@ h1 { font-size:28px; font-weight:400; line-height:1.05; }
 #moves [aria-pressed=true] { background:var(--yellow); } #moves button:disabled { background:transparent; border:2px dashed #6ea893; color:#a9d0c0; }
 
 /* ── 지우개똥 대왕: 지도 ── */
+/* 달그락 마법학교 */
+#night { background:#241a3c; color:#fff1d2; word-break:keep-all; } #night header button { color:inherit; } #night header h2 { color:#fff1d2; }
+#ojol { display:flex; align-items:center; gap:10px; margin:10px 0 2px; } #ojol canvas { width:58px; height:58px; flex:none; } #ojolsay { flex:1; font:700 21px/1.2 Gaegu; color:#fff1d2; } #nightrec { font:700 17px Gaegu; color:#cdbfe8; text-align:right; white-space:nowrap; }
+#windows { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:12px 0; } #windows p { grid-column:1/-1; font:700 21px Gaegu; text-align:center; padding:8px 0 2px; border-top:3px dashed #8a7db0; margin-top:6px; color:#e3d8f7; }
+#windows button { background:none; border:3px solid #6d5f94; border-radius:12px; overflow:hidden; padding:0 0 6px; color:#fff1d2; font-size:17px; display:flex; flex-direction:column; align-items:center; gap:3px; } #windows button.lit { border-color:#fff1d2; } #windows button.now { border-color:#ffe14d; box-shadow:0 0 0 3px #ffe14d66; } #windows button:disabled { opacity:.6; }
+#windows canvas { width:100%; height:auto; display:block; } #windows b { font-weight:400; } #windows i { display:flex; gap:4px; } #windows u { width:11px; height:11px; background:#5b4f80; clip-path:polygon(50% 0,63% 36%,100% 38%,70% 60%,80% 97%,50% 75%,20% 97%,30% 60%,0 38%,37% 36%); } #windows u.on { background:#ffe14d; }
+#night h3 { font-weight:400; font-size:21px; margin:14px 0 4px; color:#fff1d2; }
+#sticks { display:flex; flex-wrap:wrap; gap:7px; margin:8px 0; } #sticks button { background:#34284f; color:#fff1d2; border:2px solid #6d5f94; border-radius:18px; padding:7px 12px; font-size:16px; } #sticks button[aria-pressed=true] { border-color:#ffe14d; } #sticks button:disabled { opacity:.55; }
+#walls { font:700 18px/1.5 Gaegu; white-space:pre-line; color:#d8ccf0; margin:10px 0; } #allnight { width:100%; background:#fff1d2; color:#2c2140; border-radius:14px; padding:13px; font-size:20px; margin-bottom:6px; }
 #places { background:#f0e2c8; color:var(--navy); } #placestars { color:#a8590a; }
 #spots button { display:block; position:relative; width:100%; margin-top:10px; padding:0; border-radius:14px; border:3px solid #2b3a67; overflow:hidden; box-shadow:0 3px 0 rgba(43,58,103,.35); text-align:left; }
 #spots canvas { display:block; width:100%; height:auto; aspect-ratio:324/96; } #spots .now { border-color:var(--red); box-shadow:0 0 0 3px var(--red); }
@@ -288,6 +297,10 @@ h1 { font-size:28px; font-weight:400; line-height:1.05; }
       <span class="stop"><svg viewBox="0 0 44 44"><path fill="#1f7a6b" d="M0 0h44v44H0z"/><path d="M11 0v44M22 0v44M33 0v44M0 11h44M0 22h44M0 33h44" stroke="#4b9a8c"/><path d="M12 14h7c-2-6 8-6 6 0h7v7c6-2 6 8 0 6v7H12z" fill="#ffd23e" stroke="#14264f" stroke-width="2.2" stroke-linejoin="round"/></svg></span>
       <span class="card"><b>직소 퍼즐</b><em id="best-puzzle"></em><span><i>저녁</i>오늘의 장면, 내 사진도</span></span>
     </a>
+    <a class="route" data-game="magic" href="https://kongbros.github.io/offline/?go=magic">
+      <span class="stop"><svg viewBox="0 0 44 44"><path fill="#241a3c" d="M0 0h44v44H0z"/><g fill="#fff1d2"><circle cx="8" cy="9" r="1.3"/><circle cx="37" cy="12" r="1.6"/><circle cx="35" cy="36" r="1.2"/></g><circle cx="22" cy="25" r="12" fill="#ffe9a8" stroke="#fff1d2" stroke-width="2"/><path d="M12 20q2-13 14-13 8 0 11 8-8-5-25 5z" fill="#6f8fe0" stroke="#fff1d2" stroke-width="1.8" stroke-linejoin="round"/><circle cx="37" cy="14" r="3" fill="#fff"/><path d="M16 26q3 3 6 0M23 26q3 3 6 0" fill="none" stroke="#2c2140" stroke-width="2" stroke-linecap="round"/></svg></span>
+      <span class="card"><b>달그락 마법학교</b><em id="best-magic"></em><span><i>한밤중</i>그리면 마법이 된다</span></span>
+    </a>
   </div>
   <div class="foot">
     <div class="tog"><button id="sound"></button><button id="buzz"></button></div><p id="more2"></p>
@@ -331,6 +344,11 @@ h1 { font-size:28px; font-weight:400; line-height:1.05; }
 </div></section>
 
 <!-- 우리 반 버스: 명단 -->
+<section id="night" class="scr" hidden><div class="in">
+  <header><button id="nightback" aria-label="뒤로">&lt;</button><h2>달그락 마법학교</h2><span id="nightstars"></span></header>
+  <div id="ojol"><canvas id="ojolface" width="116" height="116"></canvas><p id="ojolsay"></p><span id="nightrec"></span></div>
+  <div id="windows"></div><button id="allnight">밤새기</button><h3>꼬챙이</h3><div id="sticks"></div><p id="walls"></p>
+</div></section>
 <section id="bus" class="scr" hidden><div class="in">
   <header><button id="busback" aria-label="뒤로">&lt;</button><h2>우리 반 버스</h2><span id="crewn"></span></header>
   <p id="crewsay"></p><canvas id="crewart" class="busart"></canvas>

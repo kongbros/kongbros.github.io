@@ -28,6 +28,7 @@
 | 지우개똥 대왕 | 굴려 키우기 | `src/roll.js` | `docs/games/roll.md` |
 | 범인은 이 안에 | 추리 | `src/clue.js` | `docs/games/clue.md` |
 | 직소 퍼즐 | 퍼즐 | `src/puzzle.js` | `docs/games/puzzle.md` |
+| 달그락 마법학교 | 그리기 주문 | `src/magic.js` | `docs/games/magic.md` |
 
 - 고칠 때는 `src/`만 고치고 `python3 -I src/build.py`를 돌린다. `index.html`과 `sw.js`는 만들어지는 파일이다.
 - 새 게임은 `src/<이름>.js`에 `Games.<이름>`으로 짓고 아래 자리에 잇는다.

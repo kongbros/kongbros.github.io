@@ -27,8 +27,8 @@ const ok = (n, v, x) => { if (!v) process.exitCode = 1; console.log(v ? '통과'
   const off = async dir => { const c = await open(dir); if (net === 'cut') await c.setOffline(true); return c; };
   const shot = (p, n) => process.env.SHOT && p.screenshot({ path: path.join(process.env.SHOT, n + '.png') });
   const visit = async (dir, u, ms) => { const c = await open(dir), p = await c.newPage(); await p.goto(B + u); await p.waitForTimeout(ms || 2500); const t = u === '/' ? '' : await p.textContent('#ready'); await c.close(); return t; };
-  // 게임방이 떠 있는 쪽에서 일곱 게임을 손가락으로 모두 눌러 본다. 빈 화면만 떠도 열린 것으로 세지 않게 그 안의 단추까지 본다
-  const SHOW = { run: '#days button', fly: '#plango', brick: '#pages button', dance: '#lessons button', roll: '#spots button', clue: '#cases button', puzzle: '#pics button' }, ALLOK = '일곱 게임 열림';
+  // 게임방이 떠 있는 쪽에서 여덟 게임을 손가락으로 모두 눌러 본다. 빈 화면만 떠도 열린 것으로 세지 않게 그 안의 단추까지 본다
+  const SHOW = { run: '#days button', fly: '#plango', brick: '#pages button', dance: '#lessons button', roll: '#spots button', clue: '#cases button', puzzle: '#pics button', magic: '#windows button:not([disabled])' }, ALLOK = '여덟 게임 열림';
   const play = async p => { for (const g in SHOW) { await p.evaluate(() => menu()); await p.tap('[data-game=' + g + ']'); await p.waitForTimeout(120); if (!(await p.isVisible(SHOW[g]))) return g + ' 안 열림'; } return ALLOK; };
   const tryAll = async (n, dir, urls) => { net = 'cut'; for (const u of urls) { const c = await off(dir), p = await c.newPage(); let m = ''; try { await p.goto(B + u, { timeout: 8000 }); await p.waitForTimeout(400); m = await p.evaluate(() => typeof Games) === 'undefined' ? await p.title() : await play(p); } catch (e) { m = e.message.split('\n')[0]; } ok(n + ' ' + u, u === '/' ? m && !/ERR|Error/.test(m) : m === ALLOK, m); await c.close(); } net = 'ok'; };
   const ALL = ['/offline/', '/offline', '/offline/index.html', '/offline/#puzzle', '/offline/?go=run', '/'];

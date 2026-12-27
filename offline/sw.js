@@ -1,5 +1,5 @@
 // 한 번 열면 통째로 저장하고, 그 뒤로는 데이터를 쓰지 않고 저장본을 연다. (build.py가 만든다)
-const PREFIX = 'busgame-', V = '8ff4051e8a', CACHE = PREFIX + V;
+const PREFIX = 'busgame-', V = 'b11095e8cf', CACHE = PREFIX + V;
 const SMALL = ['manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 // 방금 연 화면이 브라우저에 남아 있으면 그것을 저장한다. 데이터를 두 번 쓰지 않고, 금방 닫아도 저장이 끝난다. 판이 다르면 새로 받는다
 async function room() {

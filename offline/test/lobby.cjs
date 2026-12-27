@@ -7,7 +7,7 @@ const ok = (n, v, x) => { console.log(v ? '통과' : '실패', n, x === undefine
   const count = p => p.evaluate(() => $('busn').textContent);
   // 게임 단추: 링크이고, 누르면 저마다의 화면이 열린다
   let p = await mk(); const go = await p.evaluate(() => [...document.querySelectorAll('.route')].map(a => [a.tagName, a.dataset.game, a.getAttribute('href')]));
-  ok('노선 단추는 모두 바깥 주소 링크', go.length === 7 && go.every(g => g[0] === 'A' && g[2] === 'https://kongbros.github.io/offline/?go=' + g[1]), go.length + '줄');
+  ok('노선 단추는 모두 바깥 주소 링크', go.length === 8 && go.every(g => g[0] === 'A' && g[2] === 'https://kongbros.github.io/offline/?go=' + g[1]), go.length + '줄');
   for (const g of go) { await p.evaluate(() => menu()); await p.tap('[data-game=' + g[1] + ']'); await p.waitForTimeout(150); const at = await p.evaluate(() => SCREENS.filter(s => !$(s).hidden)); ok(g[1] + ' 고르는 화면', at.length === 1 && at[0] !== 'menu', at.join()); await p.evaluate(() => history.back()); await p.waitForTimeout(150); ok(g[1] + ' 뒤로 가면 첫 화면', await p.evaluate(() => !$('menu').hidden)); }
   ok('처음에는 빈 버스', await count(p) === '0/16', await count(p));
   // 옛 기록으로 바로 탄다
