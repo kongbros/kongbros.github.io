@@ -26,36 +26,89 @@ canvas { position:fixed; inset:0; width:100%; height:100%; touch-action:none; }
 
 /* 첫 화면: 버스 정류장 노선판 */
 #menu { position:fixed; inset:0; overflow:auto; background:var(--blue);
-  padding:calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 20px); }
+  padding:calc(env(safe-area-inset-top) + 10px) 18px calc(env(safe-area-inset-bottom) + 20px); }
 #menu .in { max-width:440px; min-height:100%; margin:auto; display:flex; flex-direction:column; }
-h1 { font-size:44px; font-weight:400; line-height:1.05; }
-.sub { font-size:18px; margin-top:8px; color:#cfdcf7; }
+h1 { font-size:28px; font-weight:400; line-height:1.05; }
 /* 전광판: 인터넷 없이 열 준비가 됐는지. 코드가 살아 있을 때만 펼쳐진다 */
 #live { visibility:hidden; max-height:0; overflow:hidden; word-break:keep-all; }
-#ready { display:flex; align-items:center; gap:12px; width:100%; min-height:54px; margin-top:18px; padding:10px 16px; border-radius:12px; background:#0d1836; color:#ffe27a; font-size:19px; line-height:1.3; text-align:left; }
+#ready { display:flex; align-items:center; gap:12px; width:100%; min-height:0; margin-top:8px; padding:6px 12px; border-radius:10px; background:#0d1836; color:#ffe27a; font-size:16px; line-height:1.3; text-align:left; }
 #ready::before { content:''; flex:none; width:14px; height:14px; border-radius:50%; background:#ffd23e; }
 #ready.ok::before { background:#4fe08a; } #ready.bad::before { background:#ff6b6b; } #ready.wait::before { animation:blink 1s infinite; } @keyframes blink { 50% { opacity:.2; } }
-#more { margin-top:8px; font-size:16px; line-height:1.4; color:#cfdcf7; white-space:pre-line; }
+#more { margin-top:8px; font-size:16px; line-height:1.4; color:#cfdcf7; white-space:pre-line; } #ready.ok + #more { display:none; }   /* 다 됐을 때의 안내는 맨 아래(#more2)로 */
 #add { width:100%; min-height:54px; margin-top:8px; border-radius:12px; background:var(--yellow); color:var(--navy); font-size:21px; }
-/* 코드가 멈춘 화면(페이지 저장본, 파일 미리보기)에서만 보이는 띠. 띠도 게임 이름도 진짜 게임방으로 가는 링크다 */
-#dead { position:fixed; z-index:9; left:12px; right:12px; bottom:calc(env(safe-area-inset-bottom) + 12px); max-width:440px; margin:auto; padding:14px 16px; border-radius:12px; background:var(--yellow); color:var(--navy); font-size:18px; line-height:1.4; word-break:keep-all; text-decoration:none; box-shadow:0 6px 24px rgba(0,0,0,.35); animation:late 1.5s; } @keyframes late { 0%,99% { opacity:0; } }
-.routes { margin:32px 0 24px; position:relative; }
-.routes::before { content:''; position:absolute; left:25px; top:80px; bottom:80px; width:6px; background:#fff; }
-.route { color:inherit; text-decoration:none; touch-action:manipulation; -webkit-user-drag:none; display:grid; grid-template-columns:56px 1fr; gap:16px; width:100%; text-align:left; padding:16px 0; align-items:center; position:relative; }
-.stop { width:56px; height:56px; border-radius:50%; background:#fff; border:6px solid var(--navy); position:relative; overflow:hidden; }
+/* 코드가 멈춘 화면(페이지 저장본, 파일 미리보기)에서만 보이는 띠. 띠도 게임 이름도 진짜 게임방으로 가는 링크다. 아래에 두면 맨 끝 게임을 가린다 */
+#dead { position:fixed; z-index:9; left:12px; right:12px; top:calc(env(safe-area-inset-top) + 12px); max-width:440px; margin:auto; padding:14px 16px; border-radius:12px; background:var(--yellow); color:var(--navy); font-size:18px; line-height:1.4; word-break:keep-all; text-decoration:none; box-shadow:0 6px 24px rgba(0,0,0,.35); animation:late 1.5s; } @keyframes late { 0%,99% { opacity:0; } }
+/* 우리 반 버스 */
+#busgo { display:block; width:100%; margin-top:6px; text-align:left; } #busgo .busart { width:84%; margin:auto; } .busart { position:static; display:block; width:100%; height:auto; aspect-ratio:390/132; touch-action:auto; }
+#busgo span { display:flex; justify-content:space-between; font-size:16px; color:#cfdcf7; margin-top:1px; } #bussay { font-style:normal; } #busn { color:var(--yellow); font-variant-numeric:tabular-nums; }
+/* 노선: 학교의 하루 */
+.routes { margin:4px 0 14px; position:relative; }
+.routes::before { content:''; position:absolute; left:21px; top:34px; bottom:34px; width:6px; background:#fff; }
+.route { color:inherit; text-decoration:none; touch-action:manipulation; -webkit-user-drag:none; display:grid; grid-template-columns:48px 1fr; gap:12px; width:100%; text-align:left; padding:2px 0; align-items:center; position:relative; }
+.stop { width:44px; height:44px; border-radius:50%; background:#fff; border:5px solid var(--navy); position:relative; overflow:hidden; }
 .stop svg { width:100%; height:100%; display:block; }
-.route .card { background:var(--navy); border-radius:14px; padding:16px 18px; transition:transform .12s; }
+.card { display:grid; grid-template-columns:auto 1fr; column-gap:8px; align-items:baseline; background:var(--navy); border-radius:14px; padding:5px 14px 6px; transition:transform .12s; }
 .route:active .card { transform:scale(.98); }
-.route b { font-weight:400; font-size:28px; display:block; }
-.route span { font-size:16px; color:#cfdcf7; display:block; margin-top:4px; }
-.route em { font-style:normal; font-size:17px; color:var(--yellow); display:block; margin-top:10px; font-variant-numeric:tabular-nums; }
-/* 맛 고르기 */
-.tastes { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:-4px 0 0 72px; }
-.tastes button { min-height:46px; border:2px solid #7fa0e0; border-radius:12px; font-size:18px; background:var(--blue); position:relative; }
-.tastes button[aria-pressed=true] { background:var(--yellow); border-color:var(--yellow); color:var(--navy); }
+.card b { font-weight:400; font-size:24px; line-height:1.15; white-space:nowrap; }
+.card em { font-style:normal; font-size:16px; color:var(--yellow); text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; } .card em.new { justify-self:end; background:var(--red); color:#fff; border-radius:9px; padding:1px 8px; }
+.card span { grid-column:1/-1; font-size:15px; line-height:1.3; color:#cfdcf7; margin-top:3px; } .card i { font-style:normal; color:#8fb0ef; margin-right:7px; }
 .foot { margin-top:auto; display:flex; flex-direction:column; gap:12px; font-size:16px; color:#cfdcf7; line-height:1.45; }
 #ver { font-size:15px; color:#9db7ea; } #fresh.new { color:var(--yellow); }
-#sound { align-self:flex-start; min-height:44px; padding:0 18px; border:2px solid #7fa0e0; border-radius:22px; color:#fff; font-size:17px; }
+.tog { display:flex; gap:8px; } .tog button { min-height:44px; padding:0 18px; border:2px solid #7fa0e0; border-radius:22px; color:#fff; font-size:17px; }
+
+/* 고르는 화면 공통: 새 화면은 class="scr"로 짓고 바탕색만 바꾼다 */
+.scr { position:fixed; inset:0; overflow:auto; padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 24px); }
+.scr .in { max-width:440px; margin:auto; } .scr header { display:flex; align-items:center; gap:10px; } .scr h2 { font-weight:400; font-size:32px; flex:1; } .scr header span { font-size:20px; }
+.scr header button { width:48px; height:48px; font-size:30px; margin-left:-10px; } .scr canvas { position:static; touch-action:auto; }
+
+/* 우리 반 버스: 명단 */
+#bus { background:#bfe6f5; color:var(--navy); } #crewsay { font-size:18px; margin:2px 0 6px; word-break:keep-all; } #crewsay.go { font-family:'Gaegu','Do Hyeon',sans-serif; font-weight:700; font-size:30px; line-height:1.15; }
+#crew { list-style:none; padding:0; margin-top:14px; display:grid; gap:8px; } #crew li { display:grid; grid-template-columns:56px 1fr auto; gap:12px; align-items:center; padding:8px 14px 8px 10px; border-radius:14px; background:rgba(255,255,255,.45); }
+#crew li.on { background:#fff; } #crew canvas { width:56px; height:56px; } #crew b { font-weight:400; font-size:22px; display:block; } #crew span { font-size:16px; line-height:1.3; color:#4a5d8c; } #crew li:not(.on) b { color:#6f83ad; } #crew em { font-style:normal; font-size:18px; color:#c2410c; font-variant-numeric:tabular-nums; }
+
+/* ── 숙제 격추: 시간표 ── */
+#plan { background:#f7f8f3; color:#2b3a67; }
+.tastes { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; } .tastes button { min-height:46px; border:2px solid #9db4c9; border-radius:12px; font-size:18px; }
+.tastes button[aria-pressed=true] { background:var(--yellow); border-color:var(--yellow); color:var(--navy); }
+#planbest { margin:6px 0 0; min-height:22px; text-align:center; font-size:16px; color:#4a5d8c; }
+#plango { width:100%; min-height:60px; margin-top:12px; padding:6px 12px; border-radius:14px; background:var(--navy); color:#fff; font-size:22px; line-height:1.25; }
+#plannew { display:block; width:100%; min-height:44px; margin-top:6px; border:2px solid #9db4c9; border-radius:12px; font-size:17px; color:#4a5d8c; }
+#plannew.ask { background:var(--red); border-color:var(--red); color:#fff; }
+#periods { display:grid; gap:8px; margin-top:14px; }
+.per { display:grid; grid-template-columns:48px 1fr auto; gap:10px; align-items:center; width:100%; min-height:68px; padding:6px 10px; border:2px solid #cbd7e6; border-radius:14px; background:#fff; text-align:left; }
+.per canvas { width:48px; height:56px; } .per .pn b { display:block; font-weight:400; font-size:21px; line-height:1.15; } .per .pn i { display:block; font-style:normal; font-size:16px; color:#6b7ea8; margin-top:2px; }
+.per.ask { background:var(--red); border-color:var(--red); color:#fff; } .per.ask .pn i { color:#fff; }
+.per.lock { background:transparent; border-style:dashed; color:#9aa8c3; } .per.lock .pn i { color:#aab5cc; }
+.sts { display:flex; gap:4px; } .st { display:grid; place-items:center; width:32px; height:32px; border-radius:50%; border:2px dashed #cbd7e6; color:#b6c2d8; font-size:15px; text-decoration:none; }
+.st.on { border:3px double #d9363e; color:#d9363e; background:#fff0f0; transform:rotate(-9deg); } .st.on:nth-child(2) { transform:rotate(7deg); } .st.on.gold { border-color:#d99a00; color:#b97900; background:#fff4c9; }
+.per.lock .st { visibility:hidden; }
+
+/* ── 쌤 몰래 댄스: 연습장 ── */
+#practice { background:#2f6b55; } #practicesub { margin:6px 2px 0; font-size:17px; color:#cfe8dc; } #dancefirst { width:100%; min-height:64px; margin-top:12px; border-radius:14px; background:var(--yellow); color:#2c2140; font-size:26px; } #danceday small { font-size:15px; color:#cfdcf7; } #practicestars { color:#ffe27a; }
+#lessons { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:10px; }
+#lessons button { padding:6px 4px 9px; border-radius:12px; background:#fff8e6; color:#2c2140; border:3px solid transparent; }
+#lessons canvas { display:block; width:84px; height:58px; margin:auto; } #lessons b { display:block; font-weight:400; font-size:20px; line-height:1.1; margin-top:2px; }
+#lessons i { display:flex; justify-content:center; gap:2px; margin-top:5px; } #lessons u { display:block; width:16px; height:16px; background:#d9d0ba; clip-path:polygon(50% 0,62% 35%,100% 38%,71% 60%,81% 97%,50% 76%,19% 97%,29% 60%,0 38%,38% 35%); } #lessons u.on { background:#f5a300; }
+#lessons .now { border-color:var(--yellow); background:#fff; box-shadow:0 0 0 3px var(--red); } #lessons button:disabled { background:transparent; border:2px dashed #6ea893; color:#a9d0c0; } #lessons button:disabled i { visibility:hidden; }
+#danceday { width:100%; min-height:56px; margin-top:14px; border-radius:14px; background:var(--navy); color:#fff; font-size:21px; white-space:pre; } #danceday:disabled { background:transparent; border:2px dashed #6ea893; color:#cfe8dc; font-size:17px; }
+#movesn { font-weight:400; font-size:22px; margin-top:22px; color:#ffe27a; }
+#mirror { display:block; width:100%; height:auto; aspect-ratio:340/200; border-radius:12px; margin-top:8px; }
+#moves { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:10px; } #moves button { min-height:48px; border-radius:12px; background:#fff8e6; color:#2c2140; font-size:18px; }
+#moves [aria-pressed=true] { background:var(--yellow); } #moves button:disabled { background:transparent; border:2px dashed #6ea893; color:#a9d0c0; }
+
+/* ── 지우개똥 대왕: 지도 ── */
+#places { background:#f0e2c8; color:var(--navy); } #placestars { color:#a8590a; }
+#spots button { display:block; position:relative; width:100%; margin-top:10px; padding:0; border-radius:14px; border:3px solid #2b3a67; overflow:hidden; box-shadow:0 3px 0 rgba(43,58,103,.35); text-align:left; }
+#spots canvas { display:block; width:100%; height:auto; aspect-ratio:324/96; } #spots .now { border-color:var(--red); box-shadow:0 0 0 3px var(--red); }
+#spots span { position:absolute; left:8px; top:8px; bottom:8px; width:54%; padding:6px 10px; border-radius:9px; background:rgba(255,253,246,.93); display:flex; flex-direction:column; justify-content:center; }
+#spots b { font-weight:400; font-size:23px; line-height:1.1; } #spots em { font-style:normal; font-size:14px; line-height:1.25; color:#5a678f; margin-top:2px; white-space:nowrap; } #spots i { display:flex; gap:3px; margin-top:5px; }
+#spots u { display:block; width:18px; height:18px; background:#d3d3cb; clip-path:polygon(50% 0,62% 35%,100% 38%,71% 60%,81% 97%,50% 76%,19% 97%,29% 60%,0 38%,38% 35%); } #spots u.on { background:#f5a300; }
+#spots button:disabled { border-style:dashed; border-color:#a9a08c; box-shadow:none; } #spots button:disabled canvas { filter:grayscale(.85) opacity(.5); } #spots button:disabled b { color:#7d7a6e; } #spots button:disabled i { display:none; }
+#rollfar { width:100%; min-height:62px; margin-top:16px; padding:8px 14px; border-radius:14px; background:var(--navy); color:#fff; } #rollfar b { display:block; font-weight:400; font-size:22px; } #rollfar span { font-size:15px; color:#cfdcf7; } #rollfar:disabled { background:#8f93a5; }
+#places h3 { font-weight:400; font-size:21px; margin-top:22px; } #skins { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px; margin-top:6px; }
+#skins button { min-height:78px; padding:4px 0; border-radius:12px; border:2px solid transparent; font-size:15px; } #skins canvas { display:block; width:48px; height:52px; margin:0 auto; } #skins [aria-pressed=true] { border-color:var(--navy); background:#fff9ea; } #skins button:disabled { color:#7d7058; }
+#dex h4 { display:flex; justify-content:space-between; font-weight:400; font-size:17px; color:#7d6338; margin-top:14px; } #dex em { font-style:normal; font-variant-numeric:tabular-nums; }
+#dex ul { list-style:none; padding:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin-top:6px; } #dex li { min-height:80px; padding:4px 1px 6px; border-radius:10px; background:rgba(255,255,255,.35); text-align:center; font-size:13px; line-height:1.15; color:#8a7a5c; word-break:keep-all; } #dex li.on { background:#fffdf6; color:var(--navy); } #dex canvas { display:block; width:56px; height:56px; margin:0 auto; }
 
 /* 등교 달력 */
 #map { position:fixed; inset:0; overflow:auto; background:#fff6dc; color:var(--navy); padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 20px); }
@@ -70,14 +123,18 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
 #days b { font-weight:400; font-size:28px; }
 #days i { display:flex; gap:2px; }
 #days u,#pstars u { display:block; width:15px; height:15px; background:#dcd2b4; clip-path:polygon(50% 0,62% 35%,100% 38%,71% 60%,81% 97%,50% 76%,19% 97%,29% 60%,0 38%,38% 35%); }
-#days u.on,#pstars u.on { background:#f5a300; }
+#days u.on { background:#f5a300; }
 #days button:disabled { background:transparent; border-style:dashed; color:#c4b88f; }
 #days button:disabled i { visibility:hidden; }
 #days .now { background:var(--red); border-color:var(--red); color:#fff; }
 #days .now u { background:rgba(255,255,255,.4); } #days .now u.on { background:var(--yellow); }
-#endless { width:100%; min-height:58px; margin-top:20px; border-radius:14px; background:var(--navy); color:#fff; font-size:21px; white-space:pre; }
+#endless { width:100%; min-height:58px; margin-top:20px; border-radius:14px; background:var(--navy); color:#fff; font-size:21px; white-space:pre-wrap; }
+#endnote { font-size:16px; line-height:1.35; color:#8a7a52; text-align:center; margin-top:6px; white-space:pre-line; } #endnote:empty { display:none; }
+#belt { display:flex; flex-wrap:wrap; align-items:center; gap:7px 8px; margin-top:12px; } #belt b { font-weight:400; font-size:20px; display:flex; align-items:center; gap:8px; width:100%; }
+#belt s { width:44px; height:13px; border:2px solid var(--navy); border-radius:4px; } #belt em { font-style:normal; font-size:16px; color:#8a7a52; margin-left:auto; }
+#belt span { font-size:16px; line-height:1.2; padding:6px 11px; border-radius:9px; background:#fff; } #belt .on { color:#a3946a; background:#f6ecca; text-decoration:line-through; text-decoration-color:var(--red); text-decoration-thickness:2px; }
 #map h4 { font-weight:400; font-size:18px; color:#8a7a52; margin-top:20px; }
-#fits { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px; margin-top:8px; }
+#fits { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; margin-top:8px; }
 #fits button { min-height:66px; font-size:15px; border-radius:10px; border:2px solid transparent; padding:6px 0; }
 #fits s { display:block; width:30px; height:30px; border-radius:9px; border:6px solid; margin:0 auto 4px; }
 #fits button:disabled { opacity:.45; } #fits [aria-pressed=true] { border-color:var(--navy); background:#fff; }
@@ -91,6 +148,9 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
 .seg { display:flex; gap:8px; margin-top:10px; }
 .seg button { flex:1; min-height:48px; border:2px solid #5fb0a1; border-radius:12px; font-size:19px; }
 .seg [aria-pressed=true] { background:var(--yellow); border-color:var(--yellow); color:var(--navy); }
+.seg.m3 button { font-size:16px; padding:0 2px; }
+#pznow { display:block; width:100%; min-height:56px; margin-top:14px; border-radius:14px; background:var(--yellow); color:var(--navy); font-size:21px; }
+#pznow[hidden] { display:none; }
 #addpic { display:flex; align-items:center; justify-content:center; min-height:56px; margin-top:16px; border-radius:14px; background:#fff6dc; color:var(--navy); font-size:21px; cursor:pointer; position:relative; }
 #addpic[hidden] { display:none; }
 #photo { position:absolute; inset:0; opacity:0; width:100%; cursor:pointer; }
@@ -102,6 +162,8 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
 .pic:nth-child(odd) { transform:rotate(-1.2deg); } .pic:nth-child(even) { transform:rotate(1deg); }
 .pic canvas { position:static; display:block; width:100%; height:auto; aspect-ratio:3/4; background:#e7efe9; touch-action:auto; }
 .pic b { font-weight:400; font-size:20px; display:block; margin-top:8px; } .pic em { font-style:normal; font-size:15px; color:#6a7390; }
+.pic em.ing { display:block; color:#b25a00; font-size:14px; } .pic .st { display:flex; gap:3px; margin:2px 0 3px; width:auto; height:auto; border:0; border-radius:0; } .pic .st u { display:block; width:15px; height:15px; background:#d5dade; clip-path:polygon(50% 0,62% 35%,100% 38%,71% 60%,81% 97%,50% 76%,19% 97%,29% 60%,0 38%,38% 35%); } .pic .st u.on { background:#f5a300; }
+.pic.framed > button:first-child { border:7px solid #a9702f; padding:3px 3px 10px; background:#fff6dc; border-radius:3px; box-shadow:inset 0 0 0 2px #6b3f14, 0 3px 0 rgba(8,48,41,.45); } .pic.framed canvas { box-shadow:0 0 0 2px #6b3f14; } .pic.framed b,.pic.framed .st,.pic.framed em { margin-left:4px; }
 .del { position:absolute; right:2px; top:2px; min-width:44px; min-height:44px; padding:0 12px; border-radius:22px; background:var(--navy); font-size:20px; } .del.sure { background:var(--red); font-size:16px; }
 
 /* 낙서장 */
@@ -118,6 +180,23 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
 #pages u { display:block; width:15px; height:15px; background:#d5dade; clip-path:polygon(50% 0,62% 35%,100% 38%,71% 60%,81% 97%,50% 76%,19% 97%,29% 60%,0 38%,38% 35%); } #pages u.on { background:#f5a300; }
 #pages .now { border-color:var(--red); }
 #pages button:disabled { background:#e6bd8b; box-shadow:none; color:#7a5530; } #pages button:disabled i { visibility:hidden; }
+#deskhint { font-size:19px; margin-top:8px; line-height:1.3; }
+#minen { font-weight:400; font-size:22px; margin-top:12px; } #pages { margin-top:14px; }
+#mine { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:8px; }
+#mine .my { position:relative; } #mine .my > button:first-child { width:100%; background:#f7f8f3; border-radius:6px; padding:8px 6px 8px; box-shadow:0 3px 0 #a87843; }
+#mine canvas { position:static; display:block; width:100%; height:auto; touch-action:auto; } #mine b { display:block; font-weight:400; font-size:18px; margin-top:4px; white-space:nowrap; } #mine em { display:block; font-style:normal; font-size:14px; color:#8a6a3c; min-height:17px; }
+#mine .pen { position:absolute; right:-4px; top:-8px; width:44px; height:44px; border-radius:50%; background:#fff; box-shadow:0 2px 0 #a87843; display:grid; place-items:center; } #mine .pen svg { width:26px; height:26px; }
+
+/* 내 낙서 그리기 */
+#sketch { background:#d9a66c; color:#2b3a67; }
+#sketchsay { display:flex; align-items:center; gap:10px; margin-top:6px; } #sketchface { width:64px; height:64px; flex:none; }
+#sketchsay p { flex:1; font-family:'Gaegu','Do Hyeon',sans-serif; font-weight:700; font-size:24px; line-height:1.15; background:#fff; border:3px solid #2b3a67; border-radius:14px; padding:6px 12px; word-break:keep-all; }
+#sketchgrid { display:block; width:100%; max-width:440px; aspect-ratio:11/8; height:auto; margin:8px auto 0; background:#f7f8f3; border-radius:6px; box-shadow:0 3px 0 #a87843; touch-action:none; }
+#inks { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-top:12px; }
+#inks button { min-height:44px; border-radius:12px; border:3px solid #a87843; font-size:17px; color:#2b3a67; background:#f7f8f3; } #inks button[aria-pressed=true] { border-color:#2b3a67; box-shadow:0 0 0 3px #fff; }
+#inks .tool { grid-column:span 1; } #inks small { font-size:14px; }
+#sketchmsg { min-height:22px; margin-top:8px; font-size:18px; color:#b3262e; }
+#sketchrow { display:flex; gap:10px; margin-top:6px; } #sketchrow button { flex:1; min-height:52px; border-radius:14px; background:#f7f8f3; font-size:19px; box-shadow:0 3px 0 #a87843; color:#2b3a67; } #sketchrow #sketchgo { flex:1.6; background:#ffd23e; font-size:22px; }
 
 /* 사건 수첩 */
 #files { position:fixed; inset:0; overflow:auto; background:#2e2145; padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 24px); }
@@ -131,7 +210,11 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
 #cases i { display:flex; gap:2px; }
 #cases u { display:block; width:17px; height:17px; background:#6d5a99; clip-path:polygon(50% 0,62% 35%,100% 38%,71% 60%,81% 97%,50% 76%,19% 97%,29% 60%,0 38%,38% 35%); } #cases u.on { background:#ffe27a; }
 #cases .now { border-color:#ffe27a; } #cases button:disabled { background:#382a57; color:#8d79bd; } #cases button:disabled em { color:#8d79bd; } #cases button:disabled i { visibility:hidden; }
-#gotn { font-weight:400; font-size:21px; margin-top:24px; color:#ffe27a; }
+#gotn,#notehd { font-weight:400; font-size:21px; margin-top:24px; color:#ffe27a; } #notehd { margin-top:10px; } #cases { margin-top:14px; }
+#ace { font-size:17px; color:#fff; background:#e5484d; border:2px solid #fff8; padding:1px 8px; border-radius:6px; transform:rotate(-6deg); } #ace[hidden] { display:none; }
+#scrap { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-top:8px; }
+#scrap span { display:flex; align-items:center; justify-content:center; text-align:center; min-height:46px; padding:4px 3px; border:2px dashed #6d5a99; border-radius:6px; font-size:16px; line-height:1.15; }
+#scrap span.on { border:0; background:#fff8e6; color:#2c2140; font-family:'Gaegu','Do Hyeon',sans-serif; font-weight:700; font-size:17px; word-break:keep-all; transform:rotate(var(--r)); clip-path:polygon(0 8%,8% 0,20% 8%,35% 0,50% 7%,66% 0,82% 8%,100% 0,100% 92%,90% 100%,75% 92%,58% 100%,42% 93%,25% 100%,10% 92%,0 100%); }
 #caught { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:10px; } #caught canvas { position:static; display:block; width:100%; height:auto; touch-action:auto; }
 
 /* 게임 중 */
@@ -144,6 +227,8 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
 #pause::before { content:''; width:16px; height:18px; border:solid #fff; border-width:0 5px; }
 #hud.ink { color:#2b3a67; font-family:'Gaegu','Do Hyeon',sans-serif; font-weight:700; text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff,0 0 5px #fff,0 0 7px #fff; }
 
+#hud.ink.dim { color:#fff; text-shadow:0 0 3px #0a102a,0 0 6px #0a102a; }
+
 #panel { position:fixed; inset:0; display:flex; align-items:flex-end; justify-content:center; background:rgba(12,20,44,.5); }
 #panel .box { width:100%; max-width:480px; background:var(--navy); border-radius:24px 24px 0 0;
   max-height:100%; overflow:auto; padding:26px 22px calc(env(safe-area-inset-bottom) + 22px); animation:up .22s ease-out; }
@@ -151,16 +236,20 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
 @keyframes wake { 0%,85% { opacity:.35; } }
 @keyframes up { from { transform:translateY(60px); opacity:0; } }
 #ptitle { font-size:22px; color:#cfdcf7; font-weight:400; }
-#pscore { font-size:60px; line-height:1.1; font-variant-numeric:tabular-nums; }
-#pbest { font-size:19px; color:var(--yellow); min-height:26px; }
-#pstars { display:flex; gap:10px; margin:10px 0 6px; } #pstars u { width:44px; height:44px; background:#33477a; } #pstars u.on { background:var(--yellow); }
-#pnote { font-size:18px; line-height:1.4; color:#cfdcf7; white-space:pre-line; }
-#again { width:100%; min-height:48px; margin-top:8px; font-size:19px; color:#fff; border:2px solid #5871ad; border-radius:14px; }
-#go { width:100%; min-height:68px; margin-top:18px; border-radius:16px; background:var(--yellow); color:var(--navy); font-size:27px; }
+#psay { font-family:'Gaegu','Do Hyeon',sans-serif; font-weight:700; font-size:28px; line-height:1.2; margin-top:4px; white-space:pre-line; word-break:keep-all; } #psay:empty { display:none; }
+.prow { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-top:2px; } #pscore { font-size:50px; line-height:1.15; font-variant-numeric:tabular-nums; } #pbest { font-size:19px; color:var(--yellow); }
+#pstars { display:flex; gap:6px; margin:10px 0 2px; } #pstars div { width:76px; text-align:center; } #pstars u { width:44px; height:44px; margin:auto; background:#33477a; } #pstars .on u { background:var(--yellow); }
+#pstars small { display:block; font-size:14px; line-height:1.2; margin-top:4px; color:#8fa3d3; } #pstars .on small { color:var(--yellow); }
+#pgot { display:flex; align-items:center; gap:10px; margin:8px 0 2px; font-size:18px; color:var(--yellow); word-break:keep-all; } #pgot canvas { position:static; height:58px; flex:none; animation:hop .5s 3; } @keyframes hop { 50% { transform:translateY(-9px); } }
+#gothi { font-family:'Gaegu','Do Hyeon',sans-serif; font-weight:700; font-size:21px; color:#fff; } #gothi:empty { display:none; }
+#pnote { font-size:17px; line-height:1.35; color:#cfdcf7; white-space:pre-line; word-break:keep-all; }
+.pbtn { display:flex; gap:8px; margin-top:8px; } .pbtn button { flex:1; width:auto; } #again { min-height:50px; font-size:19px; color:#fff; border:2px solid #5871ad; border-radius:14px; }
+#go { width:100%; min-height:64px; margin-top:14px; border-radius:16px; background:var(--yellow); color:var(--navy); font-size:27px; }
 #go:active { transform:scale(.98); }
-#home { width:100%; min-height:52px; margin-top:6px; font-size:19px; color:#cfdcf7; }
+#home { min-height:50px; font-size:19px; color:#cfdcf7; }
 @media (min-width:700px) { #panel { align-items:center; } #panel .box { border-radius:24px; } }
-@media (prefers-reduced-motion:reduce) { #panel .box { animation:none; } }
+@media (prefers-reduced-motion:reduce) { #panel .box, #pgot canvas { animation:none; } }
+@media (max-height:480px) { #panel .box { max-width:640px; padding:12px 22px; } #psay { font-size:22px; } #pstars u { width:30px; height:30px; } #pscore { font-size:34px; } #pgot canvas { height:40px; } #go { min-height:48px; margin-top:8px; font-size:22px; } .pbtn { margin-top:5px; } .pbtn button { min-height:40px; } }
 </style>
 </head>
 <body>
@@ -168,33 +257,41 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
 
 <main id="menu"><div class="in">
   <h1>버스 게임방</h1>
-  <p class="sub">인터넷 없이, 엄지 하나로</p>
   <div id="live"><button id="ready" hidden></button><p id="more"></p><button id="add" hidden></button></div>
+  <button id="busgo" aria-label="우리 반 버스 명단"><canvas id="busart" class="busart"></canvas><span><i id="bussay"></i><b id="busn"></b></span></button>
   <div class="routes">
     <a class="route" data-game="run" href="https://kongbros.github.io/offline/?go=run">
-      <span class="stop" style="margin:0"><svg viewBox="0 0 44 44"><rect width="44" height="44" fill="#f6b26b"/><rect y="33" width="44" height="11" fill="#5c6480"/><path d="M22 10l8 21H14z" fill="#e8552f"/><path d="M18.5 19h7l1.6 5H17z" fill="#fff"/><rect x="11" y="30" width="22" height="4" fill="#e8552f"/></svg></span>
-      <span class="card" style="margin:0"><b>지각이다!</b><span>톡 치면 점프, 아래로 쓱 슬라이드</span><em id="best-run"></em></span>
+      <span class="stop"><svg viewBox="0 0 44 44"><rect width="44" height="44" fill="#f6b26b"/><rect y="33" width="44" height="11" fill="#5c6480"/><path d="M22 10l8 21H14z" fill="#e8552f"/><path d="M18.5 19h7l1.6 5H17z" fill="#fff"/><rect x="11" y="30" width="22" height="4" fill="#e8552f"/></svg></span>
+      <span class="card"><b>지각이다!</b><em id="best-run"></em><span><i>아침</i>톡 점프, 아래로 쓱 슬라이드</span></span>
     </a>
     <a class="route" data-game="fly" href="https://kongbros.github.io/offline/?go=fly">
-      <span class="stop" style="margin:0"><svg viewBox="0 0 44 44"><path d="M0 0h44v44H0z" fill="#f7f8f3"/><path d="M11 0v44M22 0v44M33 0v44M0 11h44M0 22h44M0 33h44" stroke="#bcd5e0"/><path d="M22 7l12 27-12-6-12 6z" fill="#fff" stroke="#2b3a67" stroke-width="2.4" stroke-linejoin="round"/><path d="M22 7v21" stroke="#2b3a67" stroke-width="2"/></svg></span>
-      <span class="card" style="margin:0"><b>숙제 격추</b><span>밀어서 움직이기, 총알은 자동 발사</span><em id="best-fly"></em></span>
+      <span class="stop"><svg viewBox="0 0 44 44"><path d="M0 0h44v44H0z" fill="#f7f8f3"/><path d="M11 0v44M22 0v44M33 0v44M0 11h44M0 22h44M0 33h44" stroke="#bcd5e0"/><path d="M22 7l12 27-12-6-12 6z" fill="#fff" stroke="#2b3a67" stroke-width="2.4" stroke-linejoin="round"/><path d="M22 7v21" stroke="#2b3a67" stroke-width="2"/></svg></span>
+      <span class="card"><b>숙제 격추</b><em id="best-fly"></em><span><i>수업</i>밀어서 움직이기, 발사는 자동</span></span>
     </a>
-    <div class="tastes" role="group" aria-label="숙제 격추 난이도"><button data-taste="mild">순한맛</button><button data-taste="normal">보통맛</button><button data-taste="hot">매운맛</button></div>
     <a class="route" data-game="brick" href="https://kongbros.github.io/offline/?go=brick">
-      <span class="stop" style="margin:0"><svg viewBox="0 0 44 44"><path fill="#f7f8f3" d="M0 0h44v44H0z"/><g stroke="#2b3a67" stroke-width="1.8"><path fill="#f27d7d" d="M7 9h10v7H7z"/><path fill="#ffdf5e" d="M17 9h10v7H17z"/><path fill="#8fd9a8" d="M27 9h10v7H27z"/><path fill="#7fb2e5" d="M12 16h10v7H12z"/><path fill="#ffcf6b" d="M11 34h22v5H11z"/><circle cx="28" cy="27" r="3.6" fill="#ff9eb8"/></g></svg></span>
-      <span class="card" style="margin:0"><b>낙서 지우기</b><span>자를 밀어서 공 튕기기, 벽돌깨기</span><em id="best-brick"></em></span>
+      <span class="stop"><svg viewBox="0 0 44 44"><path fill="#f7f8f3" d="M0 0h44v44H0z"/><g stroke="#2b3a67" stroke-width="1.8"><path fill="#f27d7d" d="M7 9h10v7H7z"/><path fill="#ffdf5e" d="M17 9h10v7H17z"/><path fill="#8fd9a8" d="M27 9h10v7H27z"/><path fill="#7fb2e5" d="M12 16h10v7H12z"/><path fill="#ffcf6b" d="M11 34h22v5H11z"/><circle cx="28" cy="27" r="3.6" fill="#ff9eb8"/></g></svg></span>
+      <span class="card"><b>낙서 지우기</b><em id="best-brick"></em><span><i>쉬는 시간</i>자를 밀어 공 튕기기</span></span>
+    </a>
+    <a class="route" data-game="dance" href="https://kongbros.github.io/offline/?go=dance">
+      <span class="stop"><svg viewBox="0 0 44 44"><path fill="#2f6b55" d="M0 0h44v44H0z"/><path d="M6 8h11M6 13h7" stroke="#cfe8dc" stroke-width="2" stroke-linecap="round"/><path d="M24 22v9M24 24l-8-7M24 24l9-5 2-7M24 31l-7 7M24 31l8 5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="15" r="6" fill="#ffdfc0" stroke="#fff" stroke-width="2.4"/></svg></span>
+      <span class="card"><b>쌤 몰래 댄스</b><em id="best-dance"></em><span><i>음악 시간</i>누르면 춤, 떼면 얼음</span></span>
+    </a>
+    <a class="route" data-game="roll" href="https://kongbros.github.io/offline/?go=roll">
+      <span class="stop"><svg viewBox="0 0 44 44"><path fill="#f7f8f3" d="M0 0h44v44H0z"/><path d="M0 14h44M0 30h44" stroke="#bcd5e0"/><g stroke="#2b3a67" stroke-width="2.4" stroke-linecap="round"><path d="M12 13l4 4M32 11l-4 5M37 26h-5M10 33l4-3" /><path d="M22 11c8 0 13 5 13 12s-5 12-13 12S9 30 9 23s5-12 13-12z" fill="#d8b9c4"/></g><circle cx="18" cy="21" r="2" fill="#2b3a67"/><circle cx="27" cy="21" r="2" fill="#2b3a67"/><path d="M19 27q3.5 3.5 7 0" fill="none" stroke="#2b3a67" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+      <span class="card"><b>지우개똥 대왕</b><em id="best-roll"></em><span><i>청소 시간</i>밀어서 굴리면 커진다</span></span>
     </a>
     <a class="route" data-game="clue" href="https://kongbros.github.io/offline/?go=clue">
-      <span class="stop" style="margin:0"><svg viewBox="0 0 44 44"><path fill="#2e2145" d="M0 0h44v44H0z"/><circle cx="19" cy="19" r="10" fill="#ffe27a" stroke="#fff" stroke-width="3"/><path d="M27 27l9 9" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="15.5" cy="18" r="1.8" fill="#2e2145"/><circle cx="22.5" cy="18" r="1.8" fill="#2e2145"/><path d="M15 23q4 3 8 0" fill="none" stroke="#2e2145" stroke-width="2"/></svg></span>
-      <span class="card" style="margin:0"><b>범인은 이 안에</b><span>단서를 읽고 범인 찾기, 추리 게임</span><em id="best-clue"></em></span>
+      <span class="stop"><svg viewBox="0 0 44 44"><path fill="#2e2145" d="M0 0h44v44H0z"/><circle cx="19" cy="19" r="10" fill="#ffe27a" stroke="#fff" stroke-width="3"/><path d="M27 27l9 9" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="15.5" cy="18" r="1.8" fill="#2e2145"/><circle cx="22.5" cy="18" r="1.8" fill="#2e2145"/><path d="M15 23q4 3 8 0" fill="none" stroke="#2e2145" stroke-width="2"/></svg></span>
+      <span class="card"><b>범인은 이 안에</b><em id="best-clue"></em><span><i>방과 후</i>단서 읽고 범인 찾기</span></span>
     </a>
     <a class="route" data-game="puzzle" href="https://kongbros.github.io/offline/?go=puzzle">
-      <span class="stop" style="margin:0"><svg viewBox="0 0 44 44"><path fill="#1f7a6b" d="M0 0h44v44H0z"/><path d="M11 0v44M22 0v44M33 0v44M0 11h44M0 22h44M0 33h44" stroke="#4b9a8c"/><path d="M12 14h7c-2-6 8-6 6 0h7v7c6-2 6 8 0 6v7H12z" fill="#ffd23e" stroke="#14264f" stroke-width="2.2" stroke-linejoin="round"/></svg></span>
-      <span class="card" style="margin:0"><b>직소 퍼즐</b><span>내 사진으로도 맞춰요</span><em id="best-puzzle"></em></span>
+      <span class="stop"><svg viewBox="0 0 44 44"><path fill="#1f7a6b" d="M0 0h44v44H0z"/><path d="M11 0v44M22 0v44M33 0v44M0 11h44M0 22h44M0 33h44" stroke="#4b9a8c"/><path d="M12 14h7c-2-6 8-6 6 0h7v7c6-2 6 8 0 6v7H12z" fill="#ffd23e" stroke="#14264f" stroke-width="2.2" stroke-linejoin="round"/></svg></span>
+      <span class="card"><b>직소 퍼즐</b><em id="best-puzzle"></em><span><i>저녁</i>오늘의 장면, 내 사진도</span></span>
     </a>
   </div>
   <div class="foot">
-    <button id="sound"></button>
+    <div class="tog"><button id="sound"></button><button id="buzz"></button></div><p id="more2"></p>
+    <p id="buzznote" hidden>폰이 무음이면 안 떨려요. 진동으로 바꿔 주세요.</p>
     <p id="ver" data-v="__VERSION__">__STAMP__ 판<span id="fresh"></span><br><span id="check"></span></p>
   </div>
 </div></main>
@@ -202,13 +299,48 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
 <section id="map" hidden><div class="in">
   <header><button id="back" aria-label="뒤로">&lt;</button><h2>등교 달력</h2><span id="mapstars"></span></header>
   <div id="days"></div>
-  <button id="endless"></button>
+  <button id="endless"></button><p id="endnote"></p>
+  <div id="belt"></div>
   <h4>옷장</h4><div id="fits"></div>
+</div></section>
+
+<!-- 숙제 격추: 시간표 -->
+<section id="plan" class="scr" hidden><div class="in">
+  <header><button id="planback" aria-label="뒤로">&lt;</button><h2>시간표</h2><span id="planstars"></span></header>
+  <div class="tastes" role="group" aria-label="난이도"><button data-taste="mild">순한맛</button><button data-taste="normal">보통맛</button><button data-taste="hot">매운맛</button></div>
+  <p id="planbest"></p>
+  <button id="plango"></button><button id="plannew" hidden>새로 시작</button>
+  <div id="periods"></div>
+</div></section>
+
+<!-- 쌤 몰래 댄스: 연습장 -->
+<section id="practice" class="scr" hidden><div class="in">
+  <header><button id="practiceback" aria-label="뒤로">&lt;</button><h2>쌤 몰래 댄스</h2><span id="practicestars"></span></header>
+  <p id="practicesub">학예회까지 몰래 연습하자</p><button id="dancefirst" hidden>첫 수업 시작</button>
+  <div id="lessons"></div>
+  <button id="danceday"></button>
+  <h3 id="movesn"></h3><canvas id="mirror"></canvas><div id="moves"></div>
+</div></section>
+
+<!-- 지우개똥 대왕: 지도 -->
+<section id="places" class="scr" hidden><div class="in">
+  <header><button id="placesback" aria-label="뒤로">&lt;</button><h2>굴러갈 곳</h2><span id="placestars"></span></header>
+  <div id="spots"></div><button id="rollfar"></button>
+  <h3>지우개 색</h3><div id="skins"></div>
+  <h3 id="dexn"></h3><div id="dex"></div>
+</div></section>
+
+<!-- 우리 반 버스: 명단 -->
+<section id="bus" class="scr" hidden><div class="in">
+  <header><button id="busback" aria-label="뒤로">&lt;</button><h2>우리 반 버스</h2><span id="crewn"></span></header>
+  <p id="crewsay"></p><canvas id="crewart" class="busart"></canvas>
+  <ul id="crew"></ul>
 </div></section>
 
 <section id="album" hidden><div class="in">
   <header><button id="albumback" aria-label="뒤로">&lt;</button><h2>직소 퍼즐</h2></header>
-  <div class="seg" role="group" aria-label="방식"><button data-pzmode="jig">조각 맞추기</button><button data-pzmode="slide">빈칸 밀기</button></div>
+  <button id="pznow" hidden></button>
+  <div class="seg m3" role="group" aria-label="방식"><button data-pzmode="turn">돌려 맞추기</button><button data-pzmode="jig">조각 맞추기</button><button data-pzmode="slide">빈칸 밀기</button></div>
   <div class="seg" role="group" aria-label="조각 수"><button data-pzsize="0">12조각</button><button data-pzsize="1">20조각</button><button data-pzsize="2">30조각</button></div>
   <label id="addpic">내 사진 넣기<input type="file" id="photo" accept="image/*"></label>
   <p id="photonote">사진은 이 기기 안에만 저장돼요.</p><p id="photomsg" role="status"></p>
@@ -217,19 +349,33 @@ h1 { font-size:44px; font-weight:400; line-height:1.05; }
 
 <section id="desk" hidden><div class="in">
   <header><button id="deskback" aria-label="뒤로">&lt;</button><h2>낙서장</h2><span id="deskstars"></span></header>
+  <p id="deskhint">내일은 공책 검사 날. 친구들 낙서를 대신 지워 주자.</p>
+  <h3 id="minen">내 낙서</h3><div id="mine"></div>
   <div id="pages"></div>
 </div></section>
 
+<!-- 낙서 지우기: 내 낙서 그리기 -->
+<section id="sketch" class="scr" hidden><div class="in">
+  <header><button id="sketchback" aria-label="뒤로">&lt;</button><h2>내 낙서</h2><span id="sketchn"></span></header>
+  <div id="sketchsay"><canvas id="sketchface" width="140" height="140"></canvas><p>모눈 한 칸도 삐져나오면 안 돼.</p></div>
+  <canvas id="sketchgrid" aria-label="낙서 그리는 모눈"></canvas>
+  <div id="inks" role="group" aria-label="색과 도구"></div>
+  <p id="sketchmsg" role="status"></p>
+  <div id="sketchrow"><button id="sketchclear">다 지우기</button><button id="sketchgo">저장하고 깨기</button></div>
+</div></section>
+
 <section id="files" hidden><div class="in">
-  <header><button id="filesback" aria-label="뒤로">&lt;</button><h2>사건 수첩</h2><span id="filestars"></span></header>
+  <header><button id="filesback" aria-label="뒤로">&lt;</button><h2>사건 수첩</h2><span id="ace" hidden>명탐정</span><span id="filestars"></span></header>
+  <h3 id="notehd"></h3><div id="scrap"></div>
   <div id="cases"></div>
   <h3 id="gotn"></h3><div id="caught"></div>
 </div></section>
 
 <div id="hud" hidden><div class="l"><div id="score">0</div><div id="extra"></div></div><button id="pause" aria-label="잠깐 멈춤"></button></div>
 <div id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="ptitle"><div class="box">
-  <h2 id="ptitle"></h2><div id="pstars" hidden><u></u><u></u><u></u></div><div id="pscore"></div><div id="pbest"></div><div id="pnote"></div>
-  <button id="go"></button><button id="again" hidden>이 날 다시</button><button id="home">처음으로</button>
+  <h2 id="ptitle"></h2><p id="psay"></p><div id="pstars" hidden><div><u></u><small></small></div><div><u></u><small></small></div><div><u></u><small></small></div></div>
+  <div class="prow"><div id="pscore"></div><div id="pbest"></div></div><div id="pgot" hidden><canvas></canvas><div><p id="gotsay"></p><p id="gothi"></p></div></div><div id="pnote"></div>
+  <button id="go"></button><div class="pbtn"><button id="again" hidden>이 날 다시</button><button id="home">처음으로</button></div>
 </div></div>
 
 <a id="dead" href="https://kongbros.github.io/offline/?go">멈춰 있는 저장 화면이에요. 여기나 게임을 누르면 진짜 게임방이 열려요. 안 열리면 와이파이 되는 곳에서 눌러 주세요.</a>
@@ -239,7 +385,7 @@ function alive(el, css) { try { return el.animate([css, css], { duration: 1, fil
 var hush = alive(document.getElementById('dead'), { visibility: 'hidden' }), booted = false;
 // 첫 화면은 절반만 받아도 보인다. 게임까지 다 받으면 boot()가 이어받고, 그 전에는 받는 중인지 끊겼는지를 전광판에 알린다
 alive(document.getElementById('live'), { visibility: 'visible', maxHeight: '600px' });
-function sign(s, t, more) { var b = document.getElementById('ready'); b.hidden = !t; b.className = s; b.textContent = t; document.getElementById('more').textContent = more || ''; }
+function sign(s, t, more) { var b = document.getElementById('ready'); b.hidden = !t; b.className = s; b.textContent = t; document.getElementById('more').textContent = more || ''; var m = document.getElementById('more2'); if (m) m.textContent = s === 'ok' && more || ''; }
 (function () {
   var seen = '', quiet = 0, again = function () { if (!booted) location.reload(); }, t = setInterval(function () {
     if (booted) return clearInterval(t);

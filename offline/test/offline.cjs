@@ -27,8 +27,8 @@ const ok = (n, v, x) => { if (!v) process.exitCode = 1; console.log(v ? '통과'
   const off = async dir => { const c = await open(dir); if (net === 'cut') await c.setOffline(true); return c; };
   const shot = (p, n) => process.env.SHOT && p.screenshot({ path: path.join(process.env.SHOT, n + '.png') });
   const visit = async (dir, u, ms) => { const c = await open(dir), p = await c.newPage(); await p.goto(B + u); await p.waitForTimeout(ms || 2500); const t = u === '/' ? '' : await p.textContent('#ready'); await c.close(); return t; };
-  // 게임방이 떠 있는 쪽에서 다섯 게임을 손가락으로 모두 눌러 본다. 빈 화면만 떠도 열린 것으로 세지 않게 그 안의 단추까지 본다
-  const SHOW = { run: '#days button', fly: '#hud', brick: '#pages button', clue: '#cases button', puzzle: '#pics button' }, ALLOK = '다섯 게임 열림';
+  // 게임방이 떠 있는 쪽에서 일곱 게임을 손가락으로 모두 눌러 본다. 빈 화면만 떠도 열린 것으로 세지 않게 그 안의 단추까지 본다
+  const SHOW = { run: '#days button', fly: '#plango', brick: '#pages button', dance: '#lessons button', roll: '#spots button', clue: '#cases button', puzzle: '#pics button' }, ALLOK = '일곱 게임 열림';
   const play = async p => { for (const g in SHOW) { await p.evaluate(() => menu()); await p.tap('[data-game=' + g + ']'); await p.waitForTimeout(120); if (!(await p.isVisible(SHOW[g]))) return g + ' 안 열림'; } return ALLOK; };
   const tryAll = async (n, dir, urls) => { net = 'cut'; for (const u of urls) { const c = await off(dir), p = await c.newPage(); let m = ''; try { await p.goto(B + u, { timeout: 8000 }); await p.waitForTimeout(400); m = await p.evaluate(() => typeof Games) === 'undefined' ? await p.title() : await play(p); } catch (e) { m = e.message.split('\n')[0]; } ok(n + ' ' + u, u === '/' ? m && !/ERR|Error/.test(m) : m === ALLOK, m); await c.close(); } net = 'ok'; };
   const ALL = ['/offline/', '/offline', '/offline/index.html', '/offline/#puzzle', '/offline/?go=run', '/'];
@@ -82,7 +82,7 @@ const ok = (n, v, x) => { if (!v) process.exitCode = 1; console.log(v ? '통과'
     // 홈 화면에 추가 단추는 브라우저가 권할 수 있다고 알려 줄 때만 나온다
     await p.evaluate(() => { const e = new Event('beforeinstallprompt', { cancelable: true }); e.prompt = () => { window.asked = true; }; dispatchEvent(e); }); ok('추가 단추가 나옴', await p.isVisible('#add') && await p.textContent('#add') === '홈 화면에 추가'); await shot(p, 'add');
     await p.tap('#add'); ok('추가 단추가 설치 창을 부름', await p.evaluate(() => window.asked === true) && !(await p.isVisible('#add')));
-    ok('평소엔 띠가 안 보이고 손가락도 안 막음', !(await p.isVisible('#dead')) && await p.evaluate(() => { const e = document.elementFromPoint(180, innerHeight - 30); return !e || e.id !== 'dead'; })); ok('화면 오류 없음', !err.length, err.join());
+    ok('평소엔 띠가 안 보이고 손가락도 안 막음', !(await p.isVisible('#dead')) && await p.evaluate(() => { const r = document.getElementById('dead').getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return r.width > 100 && (!e || e.id !== 'dead'); })); ok('화면 오류 없음', !err.length, err.join());
     await p.evaluate(() => { const t = document.createElement('script'); t.textContent = '\nsetTimeout(() => { throw new Error("시험"); })'; document.body.append(t); }); await p.waitForTimeout(200); ok('탈이 나면 알림', await p.isVisible('#dead') && (await p.textContent('#dead')).includes('시험')); await c.close();
     // 새 판이 올라왔을 때: 달력을 보는 중이면 가만히 두고 첫 화면으로 돌아올 때 바꾼다
     const two = path.join(tmp(), 'site'), was = fs.readFileSync(path.join(NEW, 'offline/sw.js'), 'utf8').match(/V = '(\w+)'/)[1]; fs.cpSync(NEW, two, { recursive: true, filter: f => path.basename(f) !== '.git' });
@@ -104,7 +104,8 @@ const ok = (n, v, x) => { if (!v) process.exitCode = 1; console.log(v ? '통과'
     part = 0; await p.tap(at === 80 ? '#ready' : '[data-game=run]'); await p.waitForTimeout(1500); ok(n + ': 인터넷이 돌아온 뒤 ' + (at === 80 ? '전광판을' : '게임을') + ' 누르면 제대로 열림', at === 80 ? await p.getAttribute('#ready', 'class') === 'ok' : await p.isVisible(SHOW.run)); await c.close();
   }
   if (only.includes('7')) {   // 느려도 들어오는 중이면 끊겼다고 하지 않는다
-    net = 30; const c = await open(tmp()), p = await c.newPage(), said = []; p.goto(B + '/offline/', { waitUntil: 'commit' }).catch(() => {}); for (let i = 0; i < 80 && said[said.length - 1] !== 'ok'; i++) { await wait(250); const s = await p.evaluate(() => { const e = document.getElementById('ready'); return e ? e.className : ''; }).catch(() => ''); if (s && s !== said[said.length - 1]) said.push(s); }
+    net = 30; const c = await open(tmp()), p = await c.newPage(), said = []; p.goto(B + '/offline/', { waitUntil: 'commit' }).catch(() => {}); const most = Math.ceil(fs.statSync(path.join(__dirname, '../index.html')).size / 30e3 * 4) + 60;   // 판이 커지면 그만큼 더 기다린다
+    for (let i = 0; i < most && said[said.length - 1] !== 'ok'; i++) { await wait(250); const s = await p.evaluate(() => { const e = document.getElementById('ready'); return e ? e.className : ''; }).catch(() => ''); if (s && s !== said[said.length - 1]) said.push(s); }
     ok('초당 30KB로 느리게 받기: 받는 중 → 저장 끝', said.join() === 'wait,ok', said.join(' → ')); net = 'ok'; await c.close();
   }
   s.closeAllConnections(); s.close();

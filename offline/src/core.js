@@ -39,6 +39,9 @@ function beep(f, d, type, vol, slide) {
     g.gain.setValueAtTime(vol, n); g.gain.exponentialRampToValueAtTime(0.0001, n + d); o.connect(g).connect(ac.destination); o.start(n); o.stop(n + d);
   } catch (e) {}
 }
+// 떨림: 소리를 끄고 하니 손에 오는 느낌을 준다. 안드로이드 크롬에서만 된다
+let buzzOn = save.get('buzz') !== '0'; const canBuzz = !!navigator.vibrate && navigator.maxTouchPoints > 0;
+function buzz(p) { if (buzzOn && canBuzz) try { navigator.vibrate(p); } catch (e) {} }
 let hudA = '', hudB = '';
 function hud(a, b) { if (a !== hudA) $('score').textContent = hudA = a; if (b !== hudB) $('extra').textContent = hudB = b; }
 
@@ -61,70 +64,102 @@ function step(dt) {
 function paint() { cx.save(); if (shook && state === 'play') cx.translate(rnd(-shook, shook), rnd(-shook, shook)); game.draw(); cx.restore(); }
 
 // 게임을 더하면 여기에 잇는다. SCREENS는 게임 밖 화면, LOBBY는 게임마다 [나가는 단추 글자, 고르는 화면]
-const SCREENS = ['menu', 'map', 'album', 'desk', 'files'], hideScreens = () => { for (const s of SCREENS) $(s).hidden = true; };
-const LOBBY = { run: ['달력으로', () => map()], puzzle: ['사진첩으로', () => album()], brick: ['낙서장으로', () => desk()], clue: ['수첩으로', () => files()] };
+const SCREENS = ['menu', 'map', 'plan', 'album', 'desk', 'sketch', 'files', 'practice', 'places', 'bus'], hideScreens = () => { for (const s of SCREENS) $(s).hidden = true; };
+const LOBBY = { run: ['달력으로', () => map()], puzzle: ['사진첩으로', () => album()], brick: ['낙서장으로', () => desk()], clue: ['수첩으로', () => files()], fly: ['시간표로', () => plan()], dance: ['연습장으로', () => danceBook()], roll: ['지도로', () => rollMap()] };
+const BACK = { sketch: () => desk() };   // 뒤로 가기로 첫 화면이 아닌 곳에 가는 화면
+const DRAG = { brick: 1, fly: 1, dance: 1, roll: 1, puzzle: 1, magic: 1 };   // 대고 있는 게임. 다른 손가락이나 손바닥이 스쳐도 엄지를 놓치지 않는다
+const INKY = { fly: 1, brick: 1, roll: 1 };   // 종이 위의 게임은 점수를 손글씨로
+// 하던 아이에게 달라진 것을 한 번 알린다. 그 게임을 열면 사라진다. 저장 news는 본 것의 비트(이 차례대로)
+const NEWS = { run: '4주차가 있다!', fly: '친구가 돕는다!', brick: '낙서가 움직인다!', clue: '쪽지가 나온다!', puzzle: '돌려 맞추기!' };
+const newsSeen = id => { const i = Object.keys(NEWS).indexOf(id); if (i >= 0) save.set('news', record('news') | 1 << i); };
+// 첫 화면의 기록 한 줄: [처음일 때, 모으는 것, 모두 몇 개]. 지금 몇 개인지는 bus.js의 BUS_GAMES가 센다
+const HOME = { run: ['첫 등교 날', '별', () => RUN_DAYS.length * 3], fly: ['첫 비행', '도장', () => 24], brick: ['첫 낙서', '별', () => BK_ART.length * 3], dance: ['새 게임', '별', () => DC_LESSONS.length * 3],
+  roll: ['새 게임', '별', () => RO_PLACES.length * 3], clue: ['첫 사건', '별', () => CL_CASES.length * 3], puzzle: ['첫 그림', '별', () => PZ_PICS.length * 3] };
 const lobby = () => LOBBY[name] ? LOBBY[name][1]() : menu();
 let arg, nextArg;
 function start(n, a) {
-  name = n; arg = a; guard(); fit(); puffs = []; shook = 0; hudA = hudB = ''; for (const k in keys) keys[k] = false; game = Games[n](n === 'fly' ? taste : a); state = 'play';
-  hideScreens(); $('panel').hidden = true; cv.hidden = $('hud').hidden = false; $('hud').className = n === 'fly' || n === 'brick' ? 'ink' : '';
+  finger = null; name = n; arg = a; guard(); fit(); puffs = []; shook = 0; hudA = hudB = ''; for (const k in keys) keys[k] = false; game = n === 'fly' ? Games.fly(taste, a) : Games[n](a); state = 'play';
+  hideScreens(); $('panel').hidden = true; cv.hidden = $('hud').hidden = false; $('hud').className = INKY[n] ? 'ink' : '';
   prev = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
 }
 function panel(title, big, best, go, x) {
-  x = x || {}; $('pnote').textContent = x.note || ''; $('pstars').hidden = !x.stars; if (x.stars) x.stars.forEach((g, i) => { $('pstars').children[i].className = g ? 'on' : ''; });
-  $('home').textContent = LOBBY[name] ? LOBBY[name][0] : '처음으로'; $('again').hidden = !(x.win && x.next >= 0); $('again').textContent = x.redo || '이 날 다시'; $('ptitle').textContent = title; $('pscore').textContent = big; $('pbest').textContent = best; $('go').textContent = go; $('panel').hidden = false; shownAt = performance.now(); $('panel').classList.toggle('late', state === 'over'); }
-let shownAt = 0;
+  x = x || {}; $('pnote').textContent = x.note || ''; $('psay').textContent = x.say || ''; $('pstars').hidden = !x.stars; if (x.stars) x.stars.forEach((g, i) => { const s = $('pstars').children[i]; s.className = g ? 'on' : ''; s.lastChild.textContent = x.tags ? x.tags[i] : ''; });
+  $('pgot').hidden = !x.got; if (x.got) {
+    const c = $('pgot').firstChild, g = c.getContext('2d'), L = x.got.slice(0, 4), one = L.length === 1, w = one ? 58 : 42; c.width = L.length * w * 2; c.height = 116; c.style.width = L.length * w + 'px'; g.scale(2, 2);
+    L.forEach((id, i) => castHead(g, CAST[id], w * (i + 0.5), one ? 32 : 34, one ? 1.05 : 0.76, 7)); $('gotsay').textContent = x.gotSay; $('gothi').textContent = one ? CAST[L[0]].hi : '';
+  }
+  // 노란 단추(go)와 작은 단추(again). 봐줄 때는 넘어가기가 노란 단추다. act가 있으면 노란 단추가 그 일을 한다
+  const skip = x.pass >= 0, onward = x.win && x.next >= 0; goAct = x.act || null; if (skip) { nextArg = x.pass; go = x.passGo || '다음 판으로'; }
+  $('home').textContent = LOBBY[name] ? LOBBY[name][0] : '처음으로'; $('again').hidden = !(onward || skip || x.also); $('again').textContent = skip ? '한 판 더' : x.also ? x.also[0] : x.redo || '이 날 다시'; againArg = x.also ? x.also[1] : arg; $('ptitle').textContent = title; $('pscore').textContent = big; $('pbest').textContent = best; $('go').textContent = go; $('panel').hidden = false; shownAt = performance.now(); $('panel').classList.toggle('late', state === 'over'); }
+let shownAt = 0, againArg, goAct = null; const busPop = [];   // busPop: 방금 탄 친구. 첫 화면의 버스에서 한 번 폴짝 뛴다
 const ready = () => state === 'pause' || (!$('panel').hidden && performance.now() - shownAt > 750);   // 연타하던 손가락이 결과를 넘기지 않게
 function end(msg, x) {
   x = x || {}; nextArg = x.win && x.next >= 0 ? x.next : arg;
   state = 'over';
   const s = game.score(), b = record(game.best);
   if (s > b) save.set(game.best, s);
-  setTimeout(() => { if (state === 'over') { panel(msg, x.big || s + game.unit, x.big ? '' : s > b ? '최고 기록!' : '최고 ' + b + game.unit, x.win ? (x.next >= 0 ? x.go || '다음 날로' : '한 번 더') : name === 'run' && arg >= 0 ? '다시 뛰기' : '한 판 더', x); $('go').focus({ preventScroll: true }); } }, 450);
+  buzz(x.win ? [25, 60, 25, 60, 45] : 60);
+  const got = busNews(); busPop.push(...got); if (got.length) x = Object.assign({}, x, { got, gotSay: busLine(got) });
+  let go = x.win ? (x.next >= 0 || x.act ? x.go || '다음 날로' : '한 번 더') : name === 'run' && arg >= 0 ? '다시 뛰기' : '한 판 더';
+  if (got.length && busN() >= BUS_GO && busN() - got.length < BUS_GO) { x.also = x.act ? null : [x.pass >= 0 ? x.passGo : go, x.pass >= 0 ? x.pass : nextArg]; x.act = () => busCrew(true); x.pass = -1; go = '소풍 보러 가기'; }   // 열두 명째: 게임방의 끝 장면으로
+  setTimeout(() => { if (state === 'over') { panel(msg, x.big || s + game.unit, x.big ? '' : s > b ? '최고 기록!' : '최고 ' + b + game.unit, go, x); $('go').focus({ preventScroll: true }); } }, 450);
 }
-function pause() { if (state !== 'play') return; state = 'pause'; if (game.up) game.up(); panel('잠깐 멈춤', game.score() + game.unit, '', '이어서 하기'); }
+function pause() { if (state !== 'play') return; state = 'pause'; finger = null; if (game.up) game.up(); panel('잠깐 멈춤', game.mid ? game.mid() : game.score() + game.unit, '', '이어서 하기'); }
 function resume() { $('panel').hidden = true; state = 'play'; prev = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
 function menu() {
   if (newer) return location.reload();
   state = 'menu'; cancelAnimationFrame(raf); hideScreens(); cv.hidden = $('hud').hidden = $('panel').hidden = true; $('menu').hidden = false;
-  const tell = (id, f) => { try { $('best-' + id).textContent = f(); } catch (e) { $('best-' + id).textContent = '지금은 열 수 없어요'; } };
-  tell('fly', () => { const b = record('fly-' + taste); return TASTES[taste] + ' ' + (b ? '최고 ' + b + '점' : '아직 기록 없음'); });
-  tell('puzzle', () => '그림 ' + PZ_PICS.length + '장' + (pzPhotos().length ? ' + 내 사진 ' + pzPhotos().length + '장' : ' + 내 사진'));
-  tell('clue', () => { const n = clBook().s.reduce((a, m) => a + clStars(m), 0); return n ? '별 ' + n + '/' + CL_CASES.length * 3 : '첫 사건'; });
-  tell('brick', () => { const n = bkBook().reduce((a, b) => a + b, 0); return n ? '별 ' + n + '/' + BK_ART.length * 3 : '첫 낙서'; });
-  tell('run', () => { const b = runBook(); return b.stars.some(m => m & 1) ? '별 ' + runStars(b) + '/' + RUN_DAYS.length * 3 : '첫 등교 날'; });
-  document.querySelectorAll('[data-taste]').forEach(b => b.setAttribute('aria-pressed', b.dataset.taste === taste));
+  for (const id in HOME) { const e = $('best-' + id), h = HOME[id]; let s = '지금은 열 수 없어요'; try { const n = BUS_GAMES[id]()[1]; s = n ? h[1] + ' ' + n + '/' + h[2]() : h[0]; } catch (x) {} const news = /\d/.test(s) && NEWS[id] && !(record('news') >> Object.keys(NEWS).indexOf(id) & 1); e.textContent = news ? NEWS[id] : s; e.className = news || s === '새 게임' ? 'new' : ''; }
+  const fresh = busTry(() => busNews().concat(busPop.splice(0))) || [], n = busTry(() => busShow('busart', fresh)) || 0;
+  $('busn').textContent = n + '/' + BUS.length; $('bussay').textContent = fresh.length ? busLine(fresh, true) : n ? '우리 반 버스 >' : '누가 탈까? >';
+  $('buzz').hidden = !canBuzz; $('buzz').textContent = buzzOn ? '떨림 켜짐' : '떨림 꺼짐';
   $('sound').textContent = sound ? '소리 켜짐' : '소리 꺼짐';
 }
 
+// 같은 판을 세 번 지면 별 없이 다음 판이 열린다. 새것이 못 깨는 판 뒤에 갇히지 않게. 저장 mercy는 게임마다 [진 판, 진 횟수, 열어 준 판]
+const mercyBook = () => { let m = null; try { m = JSON.parse(save.get('mercy')); } catch (e) {} return m && typeof m === 'object' ? m : {}; };
+const mercyAt = id => { const m = mercyBook()[id]; return Array.isArray(m) ? m.map(v => Math.max(0, Math.floor(+v) || 0)) : [0, 0, 0]; };
+// 지는 순간 부른다. 다음 판으로 넘어갈 수 있으면 참(세 번째부터는 질 때마다)
+function mercy(id, no) { const b = mercyBook(), [was, n, open] = mercyAt(id), k = was === no ? n + 1 : 1, now = k >= 3 ? Math.max(open, no + 1) : open; b[id] = [no, k, now]; save.set('mercy', JSON.stringify(b)); return now > no; }
+// 판마다 열렸는지: 처음, 깬 판, 앞을 깬 판, 봐준 판. done은 판마다 깼는지
+const opened = (id, done) => { const m = mercyAt(id)[2]; return done.map((d, i) => !i || !!d || !!done[i - 1] || i <= m); };
+
+// 게임 밖 화면 하나를 연다(고르는 화면, 명단)
+function openPage(id) { guard(); state = 'menu'; cancelAnimationFrame(raf); hideScreens(); cv.hidden = $('hud').hidden = $('panel').hidden = true; $(id).hidden = false; }
+
 // 등교 달력
 function map() {
-  guard();
-  state = 'menu'; cancelAnimationFrame(raf); cv.hidden = $('hud').hidden = $('panel').hidden = $('menu').hidden = true; $('map').hidden = false;
-  const b = runBook(), total = runStars(b), open = b.stars.findIndex((m, i) => !(m & 1)), upto = open < 0 ? b.stars.length : open;
+  openPage('map');
+  const b = runBook(), total = runStars(b), done = RUN_DAYS.map((d, i) => b.stars[i] & 1), ok = opened('run', done), upto = ok.reduce((a, v, i) => v && !done[i] ? i : a, -1);   // 지금 뛸 날: 열린 날 가운데 아직 못 간 마지막 날
   $('mapstars').textContent = '별 ' + total + '/' + RUN_DAYS.length * 3;
-  $('days').innerHTML = RUN_DAYS.map((d, i) => { const m = b.stars[i] || 0, ok = i <= upto;
-    return (i % 5 ? '' : '<h3>' + d.week + '주차</h3>') + '<button data-day="' + i + '"' + (ok ? '' : ' disabled') + (i === upto ? ' class="now"' : '') + ' aria-label="' + d.week + '주차 ' + d.name + '"><b>' + d.name[0] + '</b><i>' + [0, 1, 2].map(k => '<u' + (m >> k & 1 ? ' class="on"' : '') + '></u>').join('') + '</i></button>'; }).join('');
+  $('days').innerHTML = RUN_DAYS.map((d, i) => { const m = b.stars[i] || 0;
+    return (i % 5 ? '' : '<h3>' + d.week + '주차' + (d.bus ? ' 학원 버스' : '') + '</h3>') + '<button data-day="' + i + '"' + (ok[i] ? '' : ' disabled') + (i === upto ? ' class="now"' : '') + ' aria-label="' + d.week + '주차 ' + d.name + '"><b>' + d.name[0] + '</b><i>' + [0, 1, 2].map(k => '<u' + (m >> k & 1 ? ' class="on"' : '') + '></u>').join('') + '</i></button>'; }).join('');
   $('fits').innerHTML = RUN_FITS.map((f, i) => '<button data-fit="' + i + '"' + (total >= f[0] ? '' : ' disabled') + ' aria-pressed="' + (b.fit === i) + '" aria-label="' + f[1] + ' 옷"><s style="background:' + f[2] + ';border-color:' + f[4] + '"></s>' + (total >= f[0] ? f[1] : '별 ' + f[0]) + '</button>').join('');
-  $('endless').textContent = '무한 달리기' + (record('run3') ? '  최고 ' + record('run3') + '점' : '') + (nosave ? '\n이 기기에는 기록이 저장되지 않아요' : '');
+  const best = record('run4'), old = record('run3'), belt = runBelt(), B = RUN_BELTS[belt.n];
+  $('endless').textContent = '무한 달리기' + (best ? '  최고 ' + best + '점' : ''); $('endnote').textContent = (old ? '예전 최고 ' + old + '점' : '') + (nosave ? (old ? '\n' : '') + '이 기기에는 기록이 저장되지 않아요' : '');
+  $('belt').innerHTML = '<b><s style="background:linear-gradient(' + B[1] + ' 50%,' + (B[3] || B[1]) + ' 50%)"></s>' + B[0] + (B[2].length ? '<em>' + RUN_BELTS[belt.n + 1][0] + '까지</em>' : '') + '</b>' + (B[2].length ? B[2].map((g, i) => '<span' + (belt.d >> i & 1 ? ' class="on"' : '') + '>' + g[2] + '</span>').join('') : '<span>끝까지 다 맸다!</span>');
   const now = $('days').querySelector('.now'); if (now) now.scrollIntoView({ block: 'nearest' });
 }
 $('days').onclick = e => { const b = e.target.closest('[data-day]'); if (b && !b.disabled) start('run', +b.dataset.day); };
 $('fits').onclick = e => { const b = e.target.closest('[data-fit]'); if (b && !b.disabled) { const k = runBook(); k.fit = +b.dataset.fit; saveRunBook(k); map(); } };
 $('endless').onclick = () => start('run', -1);
 $('back').onclick = () => menu();
-document.querySelectorAll('[data-taste]').forEach(b => b.onclick = () => { taste = b.dataset.taste; save.set('taste', taste); menu(); });
-$('go').onclick = () => state === 'pause' ? resume() : ready() && start(name, nextArg);
+$('busgo').onclick = () => busCrew(); $('busback').onclick = () => menu();
+$('go').onclick = () => state === 'pause' ? resume() : ready() && (goAct ? goAct() : start(name, nextArg));
+// 놀던 손가락을 떼는 것이 밑에 뜬 결과창 단추를 누르지 않게, 결과창 안에서 새로 누른 것만 받는다(자판의 눌림은 detail이 0이다)
+let pressedOn = null; addEventListener('pointerdown', e => { pressedOn = e.target; }, true);
+$('panel').addEventListener('click', e => { if (e.detail && !$('panel').contains(pressedOn)) { e.stopPropagation(); e.preventDefault(); } }, true);
 $('panel').addEventListener('pointerdown', () => { if (!ready()) shownAt = performance.now() - 250; }, true);   // 연타가 이어지면 단추는 0.5초씩 더 잠들어 있다
-$('again').onclick = () => ready() && start(name, arg);
+$('again').onclick = () => ready() && start(name, againArg);
 $('home').onclick = () => { if (!ready()) return; if (state === 'pause') { const s = game.score(); if (s > record(game.best)) save.set(game.best, s); } lobby(); };
 $('pause').onclick = pause; $('pause').addEventListener('pointerdown', pause);
 // 뒤로 가기: 게임 중이면 멈춤, 멈춤·결과면 나가기, 달력이면 첫 화면
 function guard() { try { if (!history.state || !history.state.g) history.pushState({ g: 1 }, ''); } catch (e) {} }
-addEventListener('popstate', () => { if (state === 'play') { pause(); guard(); } else if (!cv.hidden) { if (state === 'over' && $('panel').hidden) return guard(); shownAt = 0; $('home').click(); } else if ($('menu').hidden) menu(); });
+addEventListener('popstate', () => { if (state === 'play') { pause(); guard(); } else if (!cv.hidden) { if (state === 'over' && $('panel').hidden) return guard(); shownAt = 0; $('home').click(); } else if ($('menu').hidden) (BACK[SCREENS.find(s => !$(s).hidden)] || menu)(); });
+$('buzz').onclick = () => { buzzOn = !buzzOn; $('buzznote').hidden = !buzzOn; save.set('buzz', buzzOn ? '1' : '0'); buzz(40); menu(); };
 $('sound').onclick = () => { sound = !sound; save.set('sound', sound ? '1' : '0'); beep(600, 0.15, 'triangle', 0.08, 1.5); menu(); };
 let finger = null;
-cv.addEventListener('pointerdown', e => { e.preventDefault(); if (state !== 'play') return; finger = e.pointerId; try { cv.setPointerCapture(finger); } catch (x) {} game.down(e.clientX / scale, e.clientY / scale); });
+cv.addEventListener('pointerdown', e => { e.preventDefault(); if (state !== 'play' || finger !== null && DRAG[name]) return; finger = e.pointerId; try { cv.setPointerCapture(finger); } catch (x) {} game.down(e.clientX / scale, e.clientY / scale); });
 cv.addEventListener('pointermove', e => { if (state === 'play' && e.pointerId === finger) game.move(e.clientX / scale, e.clientY / scale); });
 for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, e => { if (e.pointerId === finger) { finger = null; if (game) game.up(); } });
 addEventListener('keydown', e => { if (state !== 'play') return; if (e.key === 'Escape') return pause(); if (/^( |Arrow)/.test(e.key)) e.preventDefault(); if (!e.repeat) { keys[e.key] = true; game.key(e.key, true); } });
@@ -183,12 +218,12 @@ if (location.protocol.startsWith('http')) fetch('sw.js', { cache: 'no-store' }).
   if (!s.includes('busgame-')) return; const same = s.includes($('ver').dataset.v);
   $('fresh').textContent = same ? ', 최신이에요' : ', 새 판을 받는 중이에요. 잠시 뒤 다시 열어 주세요'; $('fresh').className = same ? '' : 'new';
 }).catch(() => {});
-if (document.fonts) for (const f of ["700 20px Gaegu", "20px 'Do Hyeon'"]) document.fonts.load(f, '가');
+const fontsReady = document.fonts ? Promise.all([...document.fonts].map(f => f.load())).catch(() => {}) : Promise.resolve();   // 미리 그려 두는 글이 딴 글꼴로 굳지 않게 처음에 모두 읽는다
 // 모두 읽은 뒤 한 번 부른다(build.py). 저장본의 링크(?go=이름)나 #이름으로 왔으면 그 게임을 바로 연다
 function boot() {
   booted = true; hush = alive($('dead'), { visibility: 'hidden' }); sign('', '');
   // 게임 단추는 링크다. 다 받은 뒤에는 여기서 바로 열고, 그 전이나 멈춘 저장본에서는 링크를 따라 진짜 게임방으로 간다
-  document.querySelectorAll('[data-game]').forEach(b => b.onclick = e => { e.preventDefault(); LOBBY[b.dataset.game] ? LOBBY[b.dataset.game][1]() : start(b.dataset.game); });
+  document.querySelectorAll('[data-game]').forEach(b => b.onclick = e => { e.preventDefault(); newsSeen(b.dataset.game); LOBBY[b.dataset.game] ? LOBBY[b.dataset.game][1]() : start(b.dataset.game); });
   menu(); if (location.protocol.startsWith('http')) settle();
   const to = new URLSearchParams(location.search).get('go') || location.hash.slice(1), b = /^[a-z]+$/.test(to) && document.querySelector('[data-game=' + to + ']');
   if (location.search || location.hash) try { history.replaceState(null, '', location.pathname); } catch (e) {}

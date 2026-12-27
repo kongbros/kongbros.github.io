@@ -7,7 +7,8 @@ OUT = SRC.parent
 UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"}
 
 page = (SRC / "page.html").read_text()
-code = "\n</script>\n<script>\n".join((SRC / f).read_text() for f in ("core.js", "run.js", "fly.js", "puzzle.js", "brick.js", "clue.js"))
+FILES = ("core.js", "cast.js", "run.js", "fly.js", "puzzle.js", "brick.js", "clue.js", "dance.js", "roll.js", "bus.js")
+code = "\n</script>\n<script>\n".join((SRC / f).read_text() for f in FILES)
 code += "\n</script>\n<script>\nboot();\n"   # 첫 화면은 모두 읽은 뒤에
 chars = "".join(sorted(set(re.sub(r"[^가-힣]", "", page + code)) | set(map(chr, range(32, 127))) | set("♥♡×")))
 
@@ -16,17 +17,27 @@ def get(url):
     return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30).read()
 
 
+CHUNK = 500   # 한 번에 800자를 넘게 청하면 구글이 고른 글자를 무시하고 엉뚱한 조각을 준다. 나눠 받아 unicode-range로 잇는다
+
+
 def font(family, spec, weight):
-    key = hashlib.sha1((spec + chars).encode()).hexdigest()[:10]
-    cache = SRC / "fonts" / f"{family.replace(' ', '')}-{key}.woff2"
-    if not cache.exists():
-        cache.parent.mkdir(exist_ok=True)
-        sheet = get(f"https://fonts.googleapis.com/css2?family={spec}&text={urllib.parse.quote(chars)}").decode()
-        for old in cache.parent.glob(family.replace(" ", "") + "-*"):
+    name, faces, keep = family.replace(" ", ""), [], set()
+    for i in range(0, len(chars), CHUNK):
+        part = chars[i:i + CHUNK]
+        cache = SRC / "fonts" / f"{name}-{hashlib.sha1((spec + part).encode()).hexdigest()[:10]}.woff2"
+        keep.add(cache.name)
+        if not cache.exists():
+            cache.parent.mkdir(exist_ok=True)
+            urls = re.findall(r"url\((https://[^)]+)\)", get(f"https://fonts.googleapis.com/css2?family={spec}&text={urllib.parse.quote(part)}").decode())
+            if len(urls) != 1:
+                raise SystemExit(f"{family}: 고른 글자만 담긴 글꼴을 받지 못했다(조각 {len(urls)}개). CHUNK를 줄인다")
+            cache.write_bytes(get(urls[0]))
+        data, span = base64.b64encode(cache.read_bytes()).decode(), ",".join(f"U+{ord(c):x}" for c in part)
+        faces.append(f"@font-face{{font-family:'{family}';font-weight:{weight};src:url(data:font/woff2;base64,{data}) format('woff2');unicode-range:{span}}}")
+    for old in (SRC / "fonts").glob(name + "-*"):
+        if old.name not in keep:
             old.unlink()
-        cache.write_bytes(get(re.search(r"url\((https://[^)]+)\)", sheet)[1]))
-    data = base64.b64encode(cache.read_bytes()).decode()
-    return f"@font-face{{font-family:'{family}';font-weight:{weight};src:url(data:font/woff2;base64,{data}) format('woff2')}}"
+    return "\n".join(faces)
 
 
 fonts = font("Do Hyeon", "Do+Hyeon", 400) + "\n" + font("Gaegu", "Gaegu:wght@700", 700)
