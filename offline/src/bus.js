@@ -5,6 +5,7 @@ const BUS_GAMES = {   // 게임마다 [성공한 적이 있나, 모은 별]
   brick: () => { const b = bkBook(); return [b.some(n => n), b.reduce((a, n) => a + n, 0)]; },
   dance: () => { const s = dcBook().s; return [s.some(m => m & 1), s.reduce((a, m) => a + clStars(m), 0)]; },
   roll: () => { const s = roBook().s; return [s.some(m => m & 1), s.reduce((a, m) => a + clStars(m), 0)]; },
+  dash: () => { const b = dhBook(); return [b.lap > 0, 0, b.got.length - 1]; },
   clue: () => { const s = clBook().s; return [s.some(m => m & 1), s.reduce((a, m) => a + clStars(m), 0)]; },
   magic: () => { const b = mgBook(); return [b.s.some(m => m & 1), mgStars(b)]; },
   puzzle: () => { const n = pzStars(); return [n > 0, n]; },

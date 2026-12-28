@@ -96,6 +96,26 @@ h1 { font-size:28px; font-weight:400; line-height:1.05; }
 #moves { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:10px; } #moves button { min-height:48px; border-radius:12px; background:#fff8e6; color:#2c2140; font-size:18px; }
 #moves [aria-pressed=true] { background:var(--yellow); } #moves button:disabled { background:transparent; border:2px dashed #6ea893; color:#a9d0c0; }
 
+
+/* ── 런: 아지트 ── */
+#den { background:#b94a37; color:#fff; word-break:keep-all; background-image:linear-gradient(90deg,transparent calc(50% - 1.5px),rgba(255,255,255,.14) 0 calc(50% + 1.5px),transparent 0); }
+#dencoin { color:var(--yellow); font-size:21px; font-variant-numeric:tabular-nums; }
+#denpick { display:flex; gap:10px; align-items:center; margin-top:8px; } #denme { flex:none; width:132px; height:160px; background:rgba(0,0,0,.16); border-radius:16px; cursor:pointer; }
+#denwho { flex:1; min-width:0; } #denname { font-weight:400; font-size:30px; line-height:1.1; }
+#denstat { margin-top:4px; display:grid; gap:1px; } #denstat div { display:flex; align-items:center; gap:8px; font-size:16px; } #denstat em { font-style:normal; width:60px; color:#ffe2d6; } #denstat i { display:flex; gap:5px; } #denstat u { width:15px; height:15px; border-radius:50%; border:2.4px solid #ffe2d6; } #denstat u.on { background:var(--yellow); border-color:var(--yellow); }
+#densp { margin-top:6px; font-size:16px; line-height:1.3; color:#ffe2d6; } #densp b { display:block; font-weight:400; font-size:19px; color:#fff; }
+#denbuy { width:100%; min-height:48px; margin-top:8px; border-radius:14px; background:rgba(0,0,0,.22); border:2px solid #ffc9b8; font-size:20px; color:#ffe2d6; } #denbuy.ok { background:var(--yellow); color:var(--navy); border-color:var(--yellow); } #denbuy.arm { background:#fff; color:#b94a37; border-color:#fff; } #denbuy:disabled:not(.ok) { opacity:.75; }
+#densay { min-height:22px; margin-top:6px; font:700 22px/1.2 Gaegu,'Do Hyeon',sans-serif; color:#fff; }
+#denrun { width:100%; min-height:62px; margin-top:8px; border-radius:16px; background:var(--yellow); color:var(--navy); font-size:27px; } #denrun:active { transform:scale(.98); }
+#denmap { position:relative; margin-top:12px; background:#fff8e6; border-radius:12px; padding:6px; color:var(--navy); } #denmapc { display:block; width:100%; height:auto; aspect-ratio:324/116; border-radius:8px; } #denmapsay { font:700 19px/1.25 Gaegu,'Do Hyeon',sans-serif; margin:4px 4px 2px; } #denlap { position:absolute; right:14px; top:10px; font-weight:400; font-size:17px; color:#c2410c; text-shadow:0 0 3px #fff8e6,0 0 3px #fff8e6; }
+#den h4 { font-weight:400; font-size:20px; margin:16px 0 6px; color:#ffe2d6; }
+.dengrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }
+.dengrid button { display:flex; flex-direction:column; align-items:center; padding:4px 2px 6px; border-radius:12px; background:rgba(255,255,255,.14); border:3px solid transparent; color:#fff; }
+.dengrid canvas { position:static; width:100%; max-width:60px; height:auto; aspect-ratio:1; touch-action:auto; } .dengrid b { font-weight:400; font-size:16px; line-height:1.1; margin-top:2px; } .dengrid span { font-size:14px; color:#ffe2d6; line-height:1.2; font-variant-numeric:tabular-nums; }
+.dengrid button.has { background:rgba(255,255,255,.9); color:var(--navy); } .dengrid button.has span { color:#6b7ea8; } .dengrid button.aff { border-color:var(--yellow); background:rgba(255,236,150,.4); } .dengrid button.sel { border-color:#fff; box-shadow:0 0 0 3px var(--navy); } .dengrid button.me::after { content:'타는 중'; font-size:12px; color:#fff; background:var(--red); border-radius:7px; padding:0 5px; margin-top:2px; }
+#denrec { list-style:none; padding:0; display:grid; gap:4px; } #denrec li { display:flex; justify-content:space-between; padding:6px 12px; border-radius:10px; background:rgba(0,0,0,.18); font-size:18px; } #denrec li b { font-weight:400; } #denrec li span { color:var(--yellow); font-variant-numeric:tabular-nums; } #denrec li.none { color:#ffe2d6; }
+#hud.ink.dim #extra { color:#fff; }
+
 /* ── 지우개똥 대왕: 지도 ── */
 /* 달그락 마법학교 */
 #night { background:#241a3c; color:#fff1d2; word-break:keep-all; } #night header button { color:inherit; } #night header h2 { color:#fff1d2; }
@@ -281,6 +301,10 @@ h1 { font-size:28px; font-weight:400; line-height:1.05; }
       <span class="stop"><svg viewBox="0 0 44 44"><path fill="#f7f8f3" d="M0 0h44v44H0z"/><g stroke="#2b3a67" stroke-width="1.8"><path fill="#f27d7d" d="M7 9h10v7H7z"/><path fill="#ffdf5e" d="M17 9h10v7H17z"/><path fill="#8fd9a8" d="M27 9h10v7H27z"/><path fill="#7fb2e5" d="M12 16h10v7H12z"/><path fill="#ffcf6b" d="M11 34h22v5H11z"/><circle cx="28" cy="27" r="3.6" fill="#ff9eb8"/></g></svg></span>
       <span class="card"><b>낙서 지우기</b><em id="best-brick"></em><span><i>쉬는 시간</i>자를 밀어 공 튕기기</span></span>
     </a>
+    <a class="route" data-game="dash" href="https://kongbros.github.io/offline/?go=dash">
+      <span class="stop"><svg viewBox="0 0 44 44"><rect width="44" height="44" fill="#b94a37"/><path d="M18 44L21 18M26 44L23 18M11 44L19 18M33 44L25 18" stroke="#fff" stroke-width="1.6" fill="none"/><path d="M0 18h44" stroke="#fff" stroke-width="1.4"/><circle cx="22" cy="22" r="6" fill="#ffdfc0" stroke="#2c2140" stroke-width="2"/><path d="M16 22q6-9 12 0" fill="#3d3753" stroke="#2c2140" stroke-width="1.6"/><path d="M15 30h14l3 8H12z" fill="#ffd23e" stroke="#2c2140" stroke-width="2" stroke-linejoin="round"/></svg></span>
+      <span class="card"><b>런</b><em id="best-dash"></em><span><i>체육 시간</i>옆으로 쓱, 톡 점프</span></span>
+    </a>
     <a class="route" data-game="dance" href="https://kongbros.github.io/offline/?go=dance">
       <span class="stop"><svg viewBox="0 0 44 44"><path fill="#2f6b55" d="M0 0h44v44H0z"/><path d="M6 8h11M6 13h7" stroke="#cfe8dc" stroke-width="2" stroke-linecap="round"/><path d="M24 22v9M24 24l-8-7M24 24l9-5 2-7M24 31l-7 7M24 31l8 5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="15" r="6" fill="#ffdfc0" stroke="#fff" stroke-width="2.4"/></svg></span>
       <span class="card"><b>쌤 몰래 댄스</b><em id="best-dance"></em><span><i>음악 시간</i>누르면 춤, 떼면 얼음</span></span>
@@ -341,6 +365,18 @@ h1 { font-size:28px; font-weight:400; line-height:1.05; }
   <div id="spots"></div><button id="rollfar"></button>
   <h3>지우개 색</h3><div id="skins"></div>
   <h3 id="dexn"></h3><div id="dex"></div>
+</div></section>
+
+<!-- 런: 아지트 -->
+<section id="den" class="scr" hidden><div class="in">
+  <header><button id="denback" aria-label="뒤로">&lt;</button><h2>런</h2><span id="dencoin"></span></header>
+  <div id="denpick"><canvas id="denme" aria-label="고른 친구. 누르면 돌아선다"></canvas><div id="denwho"><h3 id="denname"></h3><div id="denstat"></div><p id="densp"></p></div></div>
+  <button id="denbuy" hidden></button><p id="densay"></p>
+  <button id="denrun"></button>
+  <div id="denmap"><canvas id="denmapc"></canvas><b id="denlap"></b><p id="denmapsay"></p></div>
+  <h4 id="denclass"></h4><div id="denpals" class="dengrid"></div>
+  <h4 id="denanin"></h4><div id="denani" class="dengrid"></div>
+  <h4>멀리 간 기록</h4><ol id="denrec"></ol>
 </div></section>
 
 <!-- 우리 반 버스: 명단 -->

@@ -26,6 +26,7 @@
 | 낙서 지우기 | 벽돌깨기 | `src/brick.js` | `docs/games/brick.md` |
 | 쌤 몰래 댄스 | 눈치 | `src/dance.js` | `docs/games/dance.md` |
 | 지우개똥 대왕 | 굴려 키우기 | `src/roll.js` | `docs/games/roll.md` |
+| 런 | 세 갈래 달리기 | `src/dash.js` | `docs/games/dash.md` |
 | 범인은 이 안에 | 추리 | `src/clue.js` | `docs/games/clue.md` |
 | 직소 퍼즐 | 퍼즐 | `src/puzzle.js` | `docs/games/puzzle.md` |
 | 달그락 마법학교 | 그리기 주문 | `src/magic.js` | `docs/games/magic.md` |
@@ -35,7 +36,7 @@
   - `build.py`: `FILES`
   - `page.html`: 첫 화면 단추(아래 약속대로 링크로), 고르는 화면(`class="scr"`)과 꾸밈
   - `core.js`: `SCREENS`(화면 이름), `LOBBY`(나가는 단추 글자와 고르는 화면), `HOME`(첫 화면 기록 한 줄), 종이 위 게임이면 `INKY`, 두 겹으로 들어가는 화면이면 `BACK`
-  - `bus.js`: `BUS_GAMES`(성공했나, 별 몇 개)
+  - `bus.js`: `BUS_GAMES`(성공했나, 별 몇 개). 별 말고 다른 것을 세는 게임은 셋째 값을 더하면 첫 화면 한 줄이 그 값을 센다(런의 친구 수)
   - `test/offline.cjs`의 `SHOW`(누르면 보여야 할 화면 안의 단추) 한 줄
   - `test/<이름>.cjs`와 `docs/games/<이름>.md`, 위 게임 표 한 줄. **게임의 설계는 이 문서에 적지 않는다.**
 - 첫 화면 맨 아래에 판 날짜가 나온다. 인터넷이 되면 올라가 있는 `sw.js`의 판 번호와 견주어 최신인지 알린다. 날짜와 번호는 `build.py`가 넣고, 내용이 그대로면 날짜도 그대로다.
