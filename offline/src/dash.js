@@ -11,7 +11,7 @@ const DH_KIND = [   // 가로줄의 모양과 T에 따른 비중
   ['low', [[0, 10], [12, 17], [40, 17], [90, 15]]], ['hang', [[0, 0], [12, 15], [40, 15], [90, 13]]], ['mix', [[0, 0], [20, 0], [40, 14], [90, 26]]]];
 const DH_LINE = [[35, 1], [90, 0]];   // 분필 줄의 진하기
 const DH_SPD = [0, 0.92, 1, 1.08], DH_JT = [0, 0.58, 0.62, 0.68], DH_JA = [0, 80, 90, 104], DH_LT = [0, 0.23, 0.17, 0.12], DH_HT = [0, 0.42, 0.38, 0.34], DH_CN = [0, 0, 10, 5];   // 기본능력 한~세 칸
-const DH_SEE = 3.2, DH_LOW = 26, DH_TALL = 112, DH_DEEP = 0.04, DH_DUCK = 0.65, DH_PLACE_M = 300, DH_HOLE_M = 140, DH_DIG_S = 13, DH_BACK = 12;
+const DH_SEE = 3.2, DH_LOW = 26, DH_TALL = 112, DH_DEEP = 0.04, DH_TUTG = 2.0, DH_DUCK = 0.65, DH_PLACE_M = 300, DH_HOLE_M = 140, DH_DIG_S = 13, DH_BACK = 12;
 const DH_PLACES = {   // 장소: 이름, 문, 하늘·땅·모눈, 분필, 부류마다 놓이는 것(low 뛰어넘기, hang 숙이기, tall 비켜가기, mov 다가오는 것)
   yard: { name: '운동장', gate: '교문', sky: '#cfe9f5', gr: '#ead0a0', ln: '#cfae77', chalk: '#ffffff', low: ['cones', 'hurdle'], hang: ['flags'], tall: ['hoop', 'vault'], mov: 'soccer', movLow: 1, side: ['tree', 'swing', 'slide', 'seesaw', 'bench'], far: ['school'] },
   town: { name: '동네', gate: '동네 문', sky: '#ffe9d2', gr: '#c6ccd9', ln: '#a3adc2', chalk: '#ffffff', low: ['pots', 'box'], hang: ['awn'], tall: ['pole', 'mailbox'], mov: 'bike', movLow: 0, side: ['store', 'house', 'lamp', 'bunsik'], far: ['apart', 'office'] },
@@ -53,18 +53,18 @@ const DH_PALS = [
   { n: '신나라', st: [2, 3, 1, 2], price: 480, cast: 5, ab: { on: 'band', fx: 'coin', v: 8, rate: 1.5 }, sp: '오히려 좋아: 반창고를 붙이면 그때부터 코인 1.5배', say: '넘어져도 신난다!' },
   { n: '도레미', st: [2, 2, 1, 3], price: 1440, cast: 6, ab: { on: 'chain', n: 8, gap: 1.5, fx: 'coin', v: 5 }, sp: '도레미파솔: 코인 여덟 개를 이어 먹으면 다섯 개 더', say: '발소리도~ 박자 맞춰~' },
   { n: '나또박', st: [1, 2, 3, 2], price: 1797, cast: 7, ab: { on: 'near', fx: 'coin', v: 5 }, sp: '0.1초 차이: 아슬하게 피할 때마다 코인 다섯 개', say: '1797개 맞네. 반올림은 안 해.' },
-  { n: '왕눈이', st: [2, 1, 3, 2], price: 2400, cast: 8, ab: { on: 'always', keep: 1, line: 0.59 }, sp: '다 보여: 숨은 코인이 보인다. 분필 줄도 안 지워진다', say: '저기 저 끝까지 다 보여.' },
-  { n: '방방이', st: [1, 3, 3, 1], price: 320, cast: 9, ab: { on: 'air', fx: 'hop', dy: 80 }, sp: '방방: 공중에서 한 번 더 톡! 나무도 넘는다', say: '서 있는 건 못 해. 뛰는 건 잘해!' },
+  { n: '왕눈이', st: [2, 1, 3, 2], price: 2400, cast: 8, ab: { on: 'always', keep: 1, line: 0.68 }, sp: '다 보여: 숨은 코인이 보인다. 분필 줄도 안 지워진다', say: '저기 저 끝까지 다 보여.' },
+  { n: '방방이', st: [1, 3, 3, 1], price: 320, cast: 9, ab: { on: 'air', fx: 'hop', dy: 80, v: 8, low: 2 }, sp: '방방: 공중에서 한 번 더 톡! 나무도 넘는다', say: '서 있는 건 못 해. 뛰는 건 잘해!' },
   { n: '이리와', st: [2, 1, 2, 3], price: 0, cast: 10, ab: { on: 'time', first: 14, every: 14, fx: 'pull', len: 7, reach: 40 }, sp: '이리 와!: 14초마다 코인이 다 날아온다', say: '이리 와! 아니, 이제 내가 갈게.' },
   { n: '한입만', st: [1, 3, 1, 3], price: 1920, cast: 11, ab: { on: 'bite', again: 14, fx: 'coin', v: 8 }, sp: '한 입만: 낮은 것은 먹어 버린다', say: '저 통나무 한 입만.' },
   { n: '구르미', st: [1, 3, 2, 2], price: 2080, cast: 12, ab: { on: 'jump', again: 18, fx: 'fly', len: 2.2, v: 8 }, sp: '구름 타기: 구름이 뜨면 다음 점프로 올라탄다', say: '구름은 안 부딪혀.' },
-  { n: '배고파', st: [3, 1, 1, 3], price: 1120, cast: 13, ab: { on: 'always', pick: 0.5 }, sp: '맛있는 냄새: 줍는 것이 두 배 자주 나온다', say: '저쪽에서 떡볶이 냄새 나.' },
+  { n: '배고파', st: [3, 1, 1, 3], price: 1120, cast: 13, ab: { on: 'always', pick: 0.46 }, sp: '맛있는 냄새: 줍는 것이 두 배 자주 나온다', say: '저쪽에서 떡볶이 냄새 나.' },
   { n: '하하하', st: [3, 2, 2, 1], price: 1600, cast: 14, ab: { on: 'time', first: 14, every: 14, fx: 'swap', len: 5, v: 4 }, sp: '웃음보: 14초마다 높은 것이 웃다가 주저앉는다', say: '하하하! 달리기래! 하하하!' },
-  { n: '차분해', st: [2, 2, 2, 2], price: 2560, cast: 15, ab: { on: 'pre', again: 60, grow: 1.5, fx: 'slow', len: 0.8, k: 0.45 }, sp: '침착: 부딪히기 직전에 시간이 느려진다', say: '부딪혀도 괜찮아. 안 부딪히면 더 괜찮고.' },
-  { n: '반가워', st: [3, 1, 2, 2], price: 240, an: 'dog', ab: { on: 'time', first: 10, every: 10, fx: 'bone', v: 10 }, sp: '킁킁: 10초마다 뼈다귀를 찾아낸다', say: '반가워! 또 반가워! 계속 반가워!' },
+  { n: '차분해', st: [2, 2, 2, 2], price: 2560, cast: 15, ab: { on: 'pre', again: 30, grow: 1.25, fx: 'slow', v: 12, len: 0.8, k: 0.45 }, sp: '침착: 부딪히기 직전에 시간이 느려진다', say: '부딪혀도 괜찮아. 안 부딪히면 더 괜찮고.' },
+  { n: '반가워', st: [3, 1, 2, 2], price: 240, an: 'dog', ab: { on: 'time', first: 10, every: 10, fx: 'bone', v: 14 }, sp: '킁킁: 10초마다 뼈다귀를 찾아낸다', say: '반가워! 또 반가워! 계속 반가워!' },
   { n: '왜불러', st: [2, 3, 2, 1], price: 1280, an: 'cat', ab: { on: 'land', again: 5, fx: 'thru', len: 1.2, short: 1 }, sp: '사뿐: 뛰었다 내려앉으면 잠깐 안 부딪힌다', say: '왜 불러. ...간식은 두고 가.' },
   { n: '또뛰어', st: [3, 3, 1, 1], price: 800, an: 'rabbit', ab: { on: 'jump', every: 3, fx: 'leap', apex: 170, dur: 1, v: 5 }, sp: '셋째는 높이: 세 번째 점프마다 나무보다 높이 뛴다', say: '한 번 뛰었으면 또 뛰어.' },
-  { n: '안바빠', st: [1, 2, 2, 3], price: 1600, an: 'turtle', ab: { on: 'always', clock: 0.75 }, sp: '안 바빠: 길이 남들보다 천천히 어려워진다', say: '천천히 가자. 어차피 끝이 없대.' },
+  { n: '안바빠', st: [1, 2, 2, 3], price: 1600, an: 'turtle', ab: { on: 'always', clock: 0.75, line: 0.42 }, sp: '안 바빠: 길이 남들보다 천천히 어려워진다', say: '천천히 가자. 어차피 끝이 없대.' },
   { n: '다모아', st: [2, 1, 3, 2], price: 1760, an: 'squirrel', ab: { on: 'place', fx: 'cheek' }, sp: '볼주머니: 새 장소에 닿으면 모은 코인의 4할을 더', say: '볼에 아직 자리 있어.' },
   { n: '지하실', st: [1, 3, 3, 1], price: 640, an: 'mole', ab: { on: 'always', home: 1 }, sp: '우리 집: 두더지 굴이 빠짐없이 나온다', say: '위에는 처음 와 봐. 너무 밝다.' },
   { n: '꿀단지', st: [2, 2, 1, 3], price: 2080, an: 'bear', ab: { on: 'coin', n: 70, fx: 'big', len: 4 }, sp: '꿀 힘: 코인 일흔 개마다 커져서 다 밀고 간다', say: '꿀 먹고 하자. 하나, 둘, 꿀!' },
@@ -96,10 +96,10 @@ function dhRun(o) {
   const rnd = (a, b) => a + R() * (b - a), pick = L => L[Math.floor(R() * L.length)], gauss = () => { let u = 0; for (let i = 0; i < 6; i++) u += R(); return (u - 3) / 0.7071; };
   const M0 = o.at ? o.at[1] : 0, I0 = o.at ? Math.max(0, DH_PNAME.indexOf(o.at[0])) : 0, PN0 = (o.lap || 0) * 4 + I0;
   const S = {
-    P, pal: o.pal || 0, t: 0, T: o.T || 0, dist: 0, over: null, ev: [], pn: PN0, at: M0, lap: o.lap || 0, rows: [], coinsL: [], things: [], segs: [], lastZ: 0, path: 0, id: 0,
+    P, pal: o.pal || 0, t: 0, T: o.T !== undefined ? o.T : (o.runs >= 3 ? 12 : 0), dist: 0, over: null, ev: [], pn: PN0, at: M0, lap: o.lap || 0, rows: [], coinsL: [], things: [], segs: [], lastZ: 0, path: 0, id: 0,
     lane: 0, lx: 0, y: 0, vy: 0, g: 0, duck: 0, jumpBig: false, arc: null, hov: 0, safe: 0, hurt: 0, tilt: 0, idle: 0, airUsed: false, buf: -9, landT: 9,
     fx: { rush: 0, big: 0, thru: 0, pull: 0, twice: 0, slow: 0, swap: 0, sleep: 0 }, thruShort: false, band: true, guard: 0, dig: null,
-    coin: 0, coinF: 0, eatN: 0, carry: 0, extra: 0, pc: 0, rate: 1, mult: o.first ? 2 : 1, near: 0, used: 0, digs: 0, jumps: 0, unjumps: 0, ducks: 0, moves: 0, items: 0, digCoin: 0, digTotal: 0, bigs: 0, pops: 0, puds: 0, hits: 0, bounces: 0,
+    coin: 0, coinF: 0, eatN: 0, carry: 0, extra: 0, pc: 0, rate: 1, mult: o.first ? 2 : 1, near: 0, used: 0, digs: 0, jumps: 0, unjumps: 0, ducks: 0, moves: 0, items: 0, digCoin: 0, digTotal: 0, bigs: 0, pops: 0, puds: 0, hits: 0,
     leftAt: -9, leftLane: 9, chain: 0, chainT: 9, ab: { cd: 0, n: 0, next: 0, scale: 1 }, runs: o.runs || 0, tut: null, fin: null, said: {}, meterMax: 1,
   };
   const ev = (k, x) => { S.ev.push(Object.assign({ k }, x)); };
@@ -145,7 +145,7 @@ function dhRun(o) {
   let run = 0, sinceRest = 0, sinceBig = 0, noLane = -9, prevKind = '';
   S.lastZ = 2.4 * vq();
   S.tutDone = () => !S.tut || S.tut.done;
-  // 처음 배우기: 저장 tip에 없는 것만 한 가지씩, 2.6초 간격으로
+  // 처음 배우기: 저장 tip에 없는 것만 한 가지씩, 2.0초 간격으로. 사이마다 코인 다섯
   const TUT = [[1, 'side', '옆으로 쓱'], [2, 'low', '톡! 뛰어넘기'], [4, 'hang', '아래로 쓱! 숙이기']];
   S.tut = { list: o.noTut ? [] : TUT.filter(t => !((o.tip || 0) & t[0])), i: 0, tries: 0, row: null, done: false };
   S.tut.done = !S.tut.list.length;
@@ -155,11 +155,13 @@ function dhRun(o) {
     const T = S.tut;
     if (T.row) return 'wait';
     if (T.i >= T.list.length) { T.done = true; return false; }
-    const [bit, kind, text] = T.list[T.i], v = vq(), z = Math.max(S.lastZ, S.dist) + 2.6 * v, r = mk(z, 2.6);
+    const [bit, kind, text] = T.list[T.i], v = vq(), z = Math.max(S.lastZ, S.dist) + DH_TUTG * v, r = mk(z, DH_TUTG);
     r.kind = 'tut-' + kind; r.tut = bit; S.path = S.path;
     if (kind === 'side') { const bl = S.lane; r.cells[bl + 1] = 'X'; r.keys[bl + 1] = pick(dhPlaceOf(r.pn).tall); r.was = bl; r.p = bl === 0 ? (R() < 0.5 ? -1 : 1) : 0; }
     else { const c = kind === 'low' ? 'J' : 'D'; r.cells = [c, c, c]; r.act = c; r.p = S.path; r.keys = [0, 1, 2].map(() => pick(dhPlaceOf(r.pn)[kind])); r.was = S.path; }
-    S.path = r.p; S.lastZ = z; r.z0 = z - 2.6 * v; r.v = v; S.rows.push(r); T.row = r; note(text, { dur: 2.2, hint: 1 }); S.hintText = text; return true;
+    S.path = r.p; S.lastZ = z; r.z0 = z - DH_TUTG * v; r.v = v; S.rows.push(r); T.row = r;
+    for (let i = 0; i < 5; i++) { const q = 0.45 + i * 0.14; addCoin(r.z0 + q * v, lineLane(r.was, r.p, q), 1); }   // 손동작을 가리지 않게 앞쪽에
+    note(text, { dur: 2.2, hint: 1 }); S.hintText = text; S.hintAt = S.t; return true;
   }
   // 새 가로줄 하나를 lastZ 뒤에 놓는다. 만들었으면 참
   function spawn() {
@@ -176,7 +178,8 @@ function dhRun(o) {
       }
     }
     if (z >= seg.end && seg.dig) { S.lastZ = seg.end; return true; }
-    const was = S.path, qz = quiet(z, v); let kind = qz ? 'rest' : pickKind();
+    let was = S.path; const qz = quiet(z, v); let kind = qz ? 'rest' : pickKind();
+    const lesson = S.tut.after && !qz && !(seg.zone && seg.zone.on && seg.zone.left > 0); if (lesson) { kind = 'one'; was = S.path = S.lane; }   // 셋을 배운 직후엔 멈춰 주지 않는 진짜 장애물 하나: 내 갈래가 막힌다
     const zn = seg.zone;
     let cells = ['.', '.', '.'], act = '.', special = null;
     // 푸딩, 굴
@@ -187,13 +190,13 @@ function dhRun(o) {
     const zon = zn && zn.on && zn.left > 0 && !special ? zn : null;
     if (zon && zon.type === 'bridge') { const L = [['rest', 45], ['low', 30], ['hang', 25]]; let q = R() * 100; kind = 'rest'; for (const k of L) if ((q -= k[1]) <= 0) { kind = k[0]; break; } if (qz) kind = 'rest'; }
     if (prevKind === kind && (kind === 'low' || kind === 'hang') && run >= 1) kind = 'rest';
-    if (sinceRest >= 10 && !special && kind !== 'rest') kind = 'rest';
+    if (sinceRest >= 10 && !special && !lesson && kind !== 'rest') kind = 'rest';
     run = prevKind === kind ? run + 1 : 0; prevKind = kind; sinceRest = kind === 'rest' ? 0 : sinceRest + 1;
     const mvLow = DH_PLACES[seg.dig ? 'dig' : seg.id].movLow;
     const move = () => { if (zon && zon.type === 'works') S.path = S.path === 0 ? -zon.lane : 0; else if (zon && zon.type === 'bridge') S.path = 0; else S.path = S.path === 0 ? (R() < 0.5 ? -1 : 1) : 0; };
     const side = () => { const q = R(); return q < 0.5 ? 'X' : q < 0.72 ? 'J' : q < 0.9 ? 'D' : mvLow ? 'L' : 'H'; };
     const mov = () => mvLow ? 'L' : 'H';
-    if (kind === 'one') { move(); cells[was + 1] = R() < 0.75 ? 'X' : mov(); }
+    if (kind === 'one') { move(); cells[was + 1] = lesson || R() < 0.75 ? 'X' : mov(); }
     if (kind === 'two') { if (R() < 0.75) move(); for (const k of [-1, 0, 1]) if (k !== S.path) cells[k + 1] = k === was ? 'X' : side(); }
     if (kind === 'low') { cells = ['J', 'J', 'J']; act = 'J'; }
     if (kind === 'hang') { cells = ['D', 'D', 'D']; act = 'D'; }
@@ -215,7 +218,7 @@ function dhRun(o) {
     if (special === 'pud') { const L = [was - 1, was + 1].filter(k => Math.abs(k) <= 1); r.pud = pick(L); S.quietZ = Math.max(S.quietZ, z + 2.3 * v); }
     if (zon) { zon.left--; if (!zon.left) { zon.z1 = z; } }
     if (zon && zon.type === 'bridge') r.bridge = true;
-    S.lastZ = z; S.rows.push(r);
+    S.lastZ = z; S.rows.push(r); if (lesson && cells[was + 1] === 'X') S.tut.after = false;
     // 코인: 앞 가로줄과 이 가로줄 사이. on 줄 위, side 옆 갈래(욕심), arc 뛰는 길
     const dg = !!r.dig, u = R(), onP = dg ? 0.64 : 0.34 + (A.line ? A.line - 0.34 : 0), sideP = 0.3;
     if (r.bridge) { for (let i = 0; i < 4; i++) addCoin(r.z0 + (0.3 + i * 0.13) * v, 0, 1); r.pat = 'bridge'; }
@@ -238,15 +241,17 @@ function dhRun(o) {
   S.touch = () => { S.idle = 0; wake(); };
   function inWorks(l) { return S.zones.some(z => z.type === 'works' && z.lane === l && S.dist >= z.z0 && S.dist <= z.z1 + 0.04 * vq()); }
   function inBridge() { return S.zones.some(z => z.type === 'bridge' && S.dist >= z.z0 + 0.15 * vq() && S.dist <= z.z1 + 0.04 * vq()); }
+  // 배우는 장애물을 지나는 0.1초 남짓은 몸을 바꾸지 않는다: 옳게 해낸 뒤 이어 누른 손이 넘던 몸을 떨어뜨리면 멈춰 줄 틈이 없다
+  const passing = () => { const r = S.tut.row; return !!r && !r.done && (r.z - S.dist) / vNow() <= DH_DEEP + 0.02; };
   S.move = d => {
-    if (S.over) return false; S.touch(); const to = S.lane + d;
+    if (S.over || passing()) return false; S.touch(); const to = S.lane + d;
     if (to < -1 || to > 1 || inWorks(to) || inBridge()) { S.tilt = 0.25; ev('tilt', { d }); return false; }
-    S.leftAt = S.t; S.leftLane = S.lane; S.lane = to; S.moves++; ev('lane', { d }); trig('lane'); return true;
+    const again = S.t - S.leftAt < 0.4; S.leftAt = S.t; S.leftLane = S.lane; S.lane = to; S.moves++; ev('lane', { d }); if (!again) trig('lane'); return true;   // 좌우로 마구 문지르는 손에는 켜지지 않는다(한 번 비키면 켜진다)
   };
   const landIn = () => { const g = S.g || 1, vy = S.vy; return (vy + Math.sqrt(vy * vy + 2 * g * S.y)) / g; };
   S.snap = null;
   S.jump = () => {
-    if (S.over) return false; S.touch();
+    if (S.over || passing()) return false; S.touch();
     if (S.arc || S.hov > 0) return false;
     if (S.y > 0 || S.vy > 0) {   // 공중: 방방이의 한 번 더, 아니면 땅에 닿기 직전의 톡을 모아 둔다
       if (A.on === 'air' && !S.airUsed) { S.airUsed = true; S.g = S.g || 8 * JA / (JT * JT); S.vy = Math.sqrt(2 * S.g * A.dy + Math.max(0, S.vy) * Math.max(0, S.vy)); S.jumpBig = true; S.used++; abName(); ev('hop'); S.shake = 15; return true; }
@@ -255,9 +260,9 @@ function dhRun(o) {
     const ab0 = Object.assign({}, S.ab), jumps0 = S.jumps, coin0 = S.coinF;
     S.duck = 0; S.g = 8 * JA / (JT * JT); S.vy = 4 * JA / JT; S.y = 0.001; S.jumpBig = false; S.airUsed = false; S.jumps++; S.jumpAt = S.t; ev('jump'); trig('jump'); S.snap = { ab: A.on === 'jump' ? ab0 : null, jumps: jumps0, gain: S.coinF - coin0 }; return true;   // 되돌릴 것은 이 점프가 켠 것뿐이다. 그사이 먹은 코인과 때가 되어 켜진 능력은 그대로 둔다
   };
-  S.unjump = () => { if (S.snap && (S.y > 0 || S.vy > 0) && !S.arc && S.hov <= 0) { const sn = S.snap; if (sn.ab) S.ab = sn.ab; S.jumps = sn.jumps; S.jumpBig = false; S.coinF -= sn.gain; S.coin = Math.floor(S.coinF + 1e-9); S.vy = -Math.max(300, S.y / 0.06); S.drop = true; S.snap = null; S.unjumps++; ev('unjump'); } };
+  S.unjump = () => { if (!passing() && S.snap && (S.y > 0 || S.vy > 0) && !S.arc && S.hov <= 0) { const sn = S.snap; if (sn.ab) S.ab = sn.ab; S.jumps = sn.jumps; S.jumpBig = false; S.coinF -= sn.gain; S.coin = Math.floor(S.coinF + 1e-9); S.vy = -Math.max(300, S.y / 0.06); S.drop = true; S.snap = null; S.unjumps++; ev('unjump'); } };
   S.duckDo = () => {
-    if (S.over) return false; S.touch(); if (S.arc) return false;
+    if (S.over || passing()) return false; S.touch(); if (S.arc) return false;
     if (S.hov > 0) { S.hov = 0; endFx('hov'); }
     if (S.y > 0.5 || S.vy > 0) land(true);
     S.duck = DH_DUCK; S.ducks++; ev('duck'); trig('duck'); return true;
@@ -294,7 +299,7 @@ function dhRun(o) {
     else if (f === 'clear') { for (const r of S.rows) if (!r.tut && r.z > S.dist && r.z < S.dist + A.len * v) blow(r); ev('clear'); }
     else if (f === 'pull') { S.fx.pull = Math.max(S.fx.pull, A.len); S.pullReach = A.reach; }
     else if (f === 'swap') S.fx.swap = Math.max(S.fx.swap, A.len);
-    else if (f === 'slow') S.fx.slow = A.len;
+    else if (f === 'slow') { S.fx.slow = A.len; gain(A.v, 'extra'); }
     else if (f === 'coin') { gain(A.v, 'extra'); if (A.rate) { S.rate = A.rate; note('코인 ' + A.rate + '배!'); } }
     else if (f === 'bone') { const l = clamp(S.lane + (S.lane === 0 ? (R() < 0.5 ? -1 : 1) : -S.lane), -1, 1); S.coinsL.push({ z: S.dist + 2 * v, l, w: A.v, up: false, got: false, fly: 0, id: ++S.id, bone: 1 }); }
     else if (f === 'fly') { S.hov = A.len; S.hovBig = 1; S.duck = 0; for (let i = 0; i < 8; i++) S.coinsL.push({ z: S.dist + (0.35 + i * 0.24) * v, l: S.lane, w: 1, up: true, got: false, fly: 0, id: ++S.id, fixed: 1, h: 150 }); S.vy = 0; S.g = 8 * JA / (JT * JT); }
@@ -336,7 +341,7 @@ function dhRun(o) {
     const v = vq(), s = { z0: S.dist, pn: S.pn, pi: S.pn % 4, id: 'dig', end: S.dist + DH_DIG_S * (v + 0.5), dig: true, lap: S.lap, hole: null, pud: [], zone: null };
     S.segs = S.segs.filter(q => q.z0 <= S.dist); S.segs.push(s); newSeg(s.end, S.pn + 1);
     S.rows = S.rows.filter(q => q.z <= S.dist); S.coinsL = S.coinsL.filter(c => c.z <= S.dist); S.things = S.things.filter(c => c.z <= S.dist);
-    S.lastZ = S.dist + 1.4 * v; S.safe = Math.max(S.safe, 1.4); S.quietZ = 0; S.dig = s; S.digs++; S.digCoin = 0; S.tilt = 0; run = 0; S.zones = []; noLane = -9;
+    S.lastZ = S.dist + 0.9 * v; S.safe = Math.max(S.safe, 1.4); S.quietZ = 0; S.dig = s; S.digs++; S.digCoin = 0; S.tilt = 0; run = 0; S.zones = []; noLane = -9;
     ev('dig', { all: r.hole === 'all' }); ev('save', { why: 'dig' }); S.cur = s; S.pn = s.pn;
     const dn = (o.dug || 0) + S.digs - 1, T = DH_TXT.dig; paper('땅속', dn < 3 ? T[dn] : '', 6, dn < 3 ? 2.3 : 1.2);
   }
@@ -345,8 +350,23 @@ function dhRun(o) {
     for (let i = 0; i < 6; i++) S.coinsL.push({ z: S.dist + (0.15 + i * 0.15) * v, l: S.lane, w: 1, up: true, got: false, fly: 0, id: ++S.id, fixed: 1, h: 150 });
     S.quietZ = Math.max(S.quietZ, S.dist + (1.05 + 1.2 + 0.4) * v); ev('pop'); note('뿅!');
   }
+  function body(dt) {
+    if (S.lx !== S.lane) { const d = dt / LT; S.lx = Math.abs(S.lane - S.lx) <= d ? S.lane : S.lx + Math.sign(S.lane - S.lx) * d; }
+    if (S.arc) { const a = S.arc; a.t += dt; if (a.t >= a.dur) { S.safe = Math.max(S.safe, a.after); S.arc = null; S.y = 0; S.landT = 0; ev('land', { soft: 1 }); } else { const u = a.t / a.dur; S.y = 4 * a.apex * u * (1 - u); } }
+    else if (S.hov > 0) { S.hov -= dt; S.y = Math.min(150, S.y + 900 * dt); S.vy = 0; if (S.hov <= 0) { S.hov = 0; S.vy = 0; endFx('hov'); } }
+    else if (S.y > 0 || S.vy > 0) { const g = S.g || 1; S.y += S.vy * dt - 0.5 * g * dt * dt; S.vy -= g * dt; if (S.drop) S.y = Math.max(0, S.y); if (S.y <= 0) land(); }
+    if (S.duck > 0) S.duck = Math.max(0, S.duck - dt);
+  }
+  // 배우는 장애물 앞: 이대로면 부딪힐 때 세상만 멈추고 맞는 손동작을 기다린다. 부딪혀도 되는 구간은 어디에도 두지 않는다
+  // 장애물에는 앞뒤 0.04초의 두께가 있다. 한가운데만 보면 이르게 뛴 발끝이 뒷전에 걸려 배우다가 부딪힌다
+  function willHit(r, s) { for (let k = -4; k <= 4; k++) if (predict(r, Math.max(0, s + k * 0.015))) return true; return false; }
+  function holding() { const r = S.tut.row; if (!r || r.done || r.hit || S.over) return false; const s = (r.z - S.dist) / vNow(); return s <= 0.36 && s > DH_DEEP && willHit(r, s); }
+  // 멈추기 0.8초 앞부터 서서히 느려져 0.36초 앞에서 선다(이대로면 부딪힐 때만). 가는 것은 몸도 길도 같은 시간으로 느려지므로 셈이 어긋나지 않는다
+  function easeK() { const r = S.tut.row; if (!r || r.done || r.hit || S.over) return 1; const s = (r.z - S.dist) / vNow(); if (s > 0.8 || s <= 0.36 || !willHit(r, s)) return 1; return 0.1 + 0.9 * (s - 0.36) / 0.44; }
   function tick(h) {
-    const slowOn = S.fx.slow > 0, hurt = S.hurt > 0, dt = h * (slowOn ? S.P.ab.k || 0.45 : 1) * (hurt ? 0.5 : 1), v = vNow();
+    S.hold = holding() ? (S.hold || 0) + h : 0;
+    if (S.hold) { S.t += h; body(h); if (S.t - S.hintAt > 2.4) { S.hintAt = S.t; note(S.hintText, { dur: 2.2, hint: 1 }); } return; }
+    const slowOn = S.fx.slow > 0, hurt = S.hurt > 0, dt = h * (slowOn ? S.P.ab.k || 0.45 : 1) * (hurt ? 0.5 : 1) * easeK(), v = vNow();
     S.t += dt; S.T += dt * clockRate(); S.dist += v * dt; S.at += v * dt; S.idle += dt; S.landT += dt; S.chainT += dt; S.tilt = Math.max(0, S.tilt - dt);
     for (const k in S.fx) { const was = S.fx[k]; S.fx[k] = Math.max(0, was - (k === 'slow' ? h : dt)); if (was > 0 && S.fx[k] === 0) endFx(k); }
     S.safe = Math.max(0, S.safe - dt); S.hurt = Math.max(0, S.hurt - h);
@@ -365,11 +385,7 @@ function dhRun(o) {
     for (const z of S.zones) if (z.type === 'bridge' && S.dist >= z.z0 + 0.15 * vq() && S.dist <= z.z1 && S.lane !== 0) { S.lane = 0; S.leftAt = S.t; ev('autolane'); }
     while (S.lastZ < S.dist + DH_SEE * vq()) if (!spawn()) break;
     // 몸
-    if (S.lx !== S.lane) { const d = dt / LT; S.lx = Math.abs(S.lane - S.lx) <= d ? S.lane : S.lx + Math.sign(S.lane - S.lx) * d; }
-    if (S.arc) { const a = S.arc; a.t += dt; if (a.t >= a.dur) { S.safe = Math.max(S.safe, a.after); S.arc = null; S.y = 0; S.landT = 0; ev('land', { soft: 1 }); } else { const u = a.t / a.dur; S.y = 4 * a.apex * u * (1 - u); } }
-    else if (S.hov > 0) { S.hov -= dt; S.y = Math.min(150, S.y + 900 * dt); S.vy = 0; if (S.hov <= 0) { S.hov = 0; S.vy = 0; endFx('hov'); } }
-    else if (S.y > 0 || S.vy > 0) { const g = S.g || 1; S.y += S.vy * dt - 0.5 * g * dt * dt; S.vy -= g * dt; if (S.drop) S.y = Math.max(0, S.y); if (S.y <= 0) land(); }
-    if (S.duck > 0) S.duck = Math.max(0, S.duck - dt);
+    body(dt);
     // 코인과 줍는 것
     const wide = S.fx.pull > 0 ? S.pullReach || 6 : 0;
     for (const c of S.coinsL) {
@@ -423,6 +439,7 @@ function dhRun(o) {
     if (r.pud !== undefined && s <= 0 && !r.pudDone) { r.pudDone = true; if (Math.abs(S.lx - r.pud) < 0.5 && S.y < 40 && !S.arc && S.hov <= 0) { S.arc = { t: 0, dur: 1.15, apex: 190, after: 0.6 }; S.duck = 0; S.puds++; S.vy = 0; ev('pud'); for (let i = 0; i < 6; i++) S.coinsL.push({ z: S.dist + (0.15 + i * 0.17) * v, l: r.pud, w: 1, up: true, got: false, fly: 0, id: ++S.id, fixed: 1, h: 150 }); S.quietZ = Math.max(S.quietZ, S.dist + 2.6 * v); } }
     // 능력으로 살려 보기: 이대로면 0.3초 뒤에 부딪힐 때
     if (A.on === 'pre' && S.ab.cd <= 0 && !invuln() && s < 0.24 && s > 0.1 && predict(r, s)) { S.ab.cd = A.again * S.ab.scale; S.ab.scale *= A.grow; fire(); }
+    if ((S.fx.thru > 0 || S.fx.sleep > 0) && !strong() && s > DH_DEEP && s < 0.35) { const k = [-1, 0, 1].find(k => Math.abs(S.lx - k) < HT); r.ghost = k !== undefined && bad(r, S.lx, S.y, S.duck, S.fx.swap > 0) ? k : undefined; }   // 능력으로 뚫고 지나는 장애물은 반투명하게
     if (s <= DH_DEEP && !r.hit) {
       const c = bad(r, S.lx, S.y, S.duck, S.fx.swap > 0);
       if (c) hitRow(r, c);
@@ -432,17 +449,19 @@ function dhRun(o) {
       if (!r.hit && !r.cleared) {
         let nr = false;
         for (const k of [-1, 0, 1]) { const c = r.cells[k + 1]; if (c === '.' || c === 'F') continue; const d = Math.abs(S.lx - k); if (k === S.leftLane && d >= HT && S.t - S.leftAt < 0.5) nr = true; if (d < HT && (c === 'J' || c === 'L') && S.y >= DH_LOW && S.y < 48) nr = true; if (d < HT && c === 'D' && S.duck > DH_DUCK - 0.2 && S.duck > 0) nr = true; }
-        if (nr) { S.near++; ev('near'); trig('near'); }
+        if (nr) { S.near++; ev('near'); gain(o.nearCoin === undefined ? 2 : o.nearCoin, 'extra'); trig('near'); }   // 아슬한 것은 가로줄마다 한 번(r.done 뒤라 두 번 안 온다)
         const kk = [-1, 0, 1].find(k => Math.abs(S.lx - k) < HT);
-        if (kk !== undefined) { const c = r.cells[kk + 1]; if (S.fx.thru > 0 && A.per && c !== '.') gain(A.per, 'extra'); if (S.fx.swap > 0 && A.v && (c === 'X' || c === 'H') && !strong()) gain(A.v, 'extra'); }
-        if (r.tut) { S.tut.row = null; S.tut.i++; S.tut.tries = 0; ev('learn', { bit: r.tut }); note('좋아!'); S.tut.done = S.tut.i >= S.tut.list.length; }
-      } else if (r.tut && r.tutFail) { S.tut.row = null; S.tut.tries++; if (S.tut.tries >= 3) { S.tut.i++; S.tut.tries = 0; } S.tut.done = S.tut.i >= S.tut.list.length; }
+        if (kk !== undefined) { const c = r.cells[kk + 1]; if (A.on === 'air' && S.y >= DH_LOW && c !== '.') gain(c === 'X' ? A.v : A.low, 'extra');   // 방방이: 뛰어넘은 것마다 덤, 나무만 한 것은 더
+          if (S.fx.thru > 0 && A.per && c !== '.') gain(A.per, 'extra'); if (S.fx.swap > 0 && A.v && c !== '.' && S.y >= DH_LOW && !strong()) gain(A.v, 'extra'); }
+        if (r.tut) { S.tut.row = null; S.tut.i++; S.tut.tries = 0; ev('learn', { bit: r.tut }); note('좋아!'); S.tut.done = S.tut.i >= S.tut.list.length; if (S.tut.done) S.tut.after = true; }
+      } else if (r.tut && r.tutFail) { S.tut.row = null; S.tut.tries++; }
     }
   }
   function hitRow(r, c) {
     r.hit = true; S.hits++;
     const k = [-1, 0, 1].find(k => Math.abs(S.lx - k) < HT);
-    if (r.tut) { r.tutFail = true; S.bounces++; r.flung = { lane: k, t: S.t, dir: R() < 0.5 ? -1 : 1 }; ev('bounce', { lane: k, key: r.keys[k + 1] }); return; }
+    if (r.tut) r.tutFail = true;   // 멈춰 기다리므로 여기 올 일은 거의 없다. 와도 봐주지 않고 같은 것을 다시 배운다
+    if (r.ghost !== undefined && (S.fx.thru > 0 || S.fx.sleep > 0) && !strong()) ev('ghost', { lane: r.ghost });
     if (strong()) { gain(1, 'extra'); r.flung = { lane: k, t: S.t, dir: R() < 0.5 ? -1 : 1 }; ev('fling', { lane: k, key: r.keys[k + 1] }); return; }
     if (invuln()) return;
     if (A.on === 'bite' && S.ab.cd <= 0 && (c === 'J' || c === 'L')) { S.ab.cd = A.again; gain(A.v, 'extra'); S.used++; abName(); r.flung = { lane: k, t: S.t, dir: 1 }; ev('bite', { lane: k, key: r.keys[k + 1] }); S.safe = Math.max(S.safe, 0.5); return; }
@@ -457,6 +476,7 @@ function dhRun(o) {
     S.over = { key: r.keys[k + 1], cell: c, place: r.dig ? 'dig' : r.place, pn: r.pn, rowkind: r.kind }; ev('over', S.over);
   }
   S.hint = () => S.tut && !S.tut.done;
+  S.rec = [o.best > 0 ? { z: o.best, name: '내 최고', k: 'me' } : null, o.top > 0 && o.top > (o.best || 0) ? { z: o.top, name: o.topName || '제일 멀리', k: 'top' } : null].filter(Boolean);   // 길을 가로지르는 기록 줄
   S.cur = segAt(0); S.pn = S.cur.pn; S.said.start = 0;
   // 시작의 글
   if (!o.runs) paper(DH_TXT.first[0], DH_TXT.first[1], 0);
@@ -464,7 +484,6 @@ function dhRun(o) {
   if (o.runs === 1) paper(DH_TXT.second[0], DH_TXT.second[1], 2);
   if (o.runs > 1 && !o.first) paper(DH_PLACES[S.cur.id].name, '', 3, 1.2);
   if (A.on === 'time') S.ab.cd = A.first; if (A.on === 'coin') S.ab.next = A.n; S.placeBack = 0;
-  if (o.T) S.T = o.T;
   S.R = R; S.vq = vq; S.vNow = vNow; S.lineA = lineA; S.segAt = segAt; S.invuln = invuln; S.params = { JT, JA, LT, HT, SPD };
   return S;
 }
@@ -613,12 +632,12 @@ const dhLapOf = (b, at) => b.lap + (DH_PNAME.indexOf(at ? at[0] : b.at[0]) + (at
 Games.dash = function (arg) {
   arg = arg || {};
   const book0 = dhBook(), pal = arg.pal !== undefined ? arg.pal : book0.me, first = arg.first !== undefined ? arg.first : book0.hi.includes(pal);
-  const top = Math.max(0, ...DH_PALS.map((_, i) => dhBest(i))), fit = (() => { try { return runBook().fit; } catch (e) { return 0; } })();
+  const top = Math.max(0, ...DH_PALS.map((_, i) => dhBest(i))), topName = (DH_PALS.find((_, i) => dhBest(i) === top) || {}).n, fit = (() => { try { return runBook().fit; } catch (e) { return 0; } })();
   const P = DH_PALS[pal], who = P.an ? dhAnimal(DH_AN[P.an]) : P.cast < 0 ? dcMe(fit) : dcKid(CAST[P.cast]);
-  const S = dhRun(Object.assign({ seed: (Math.random() * 2 ** 31) | 0, pal, tip: book0.tip, runs: book0.runs, dug: book0.dug, lap: book0.lap, at: book0.at, first, best: dhBest(pal), top }, arg.o || {}));
+  const S = dhRun(Object.assign({ seed: (Math.random() * 2 ** 31) | 0, pal, tip: book0.tip, runs: book0.runs, dug: book0.dug, lap: book0.lap, at: book0.at, first, best: dhBest(pal), top, topName }, arg.o || {}));
   { const b = dhBook(); b.runs++; b.hi = b.hi.filter(v => v !== pal); dhKeep(b); }
   const dev0 = () => cv.width / W;
-  let banked = 0, digBanked = 0, ramp = 1, over = 0, t = 0, run = 0, shk = 0, freeze = 0, stars = 0, letter = null, fallT = 0;
+  let banked = 0, digBanked = 0, ramp = 1, over = 0, t = 0, run = 0, dPrev = 0, holdE = 0, stag = null, edge = null, dust = [], endT = 9, freeze = 0, stars = 0, letter = null, fallT = 0;
   let queue = [], card = null, alert = null, said = 0, abShow = null, abLast = -9, sweep = null, skyF = null, skyT = 1, lastPlace = S.cur.dig ? 'dig' : S.cur.id, confetti = [], plus = null, lap0 = book0.lap, finished = false, fin = null, wow = 0;
   let finClock = 0, finLines = [];
   const calmMode = calm;
@@ -646,26 +665,26 @@ Games.dash = function (arg) {
     for (const e of S.ev) {
       if (e.k === 'paper') say({ head: e.head, text: e.text, pri: e.pri, dur: e.dur });
       else if (e.k === 'note') { if (e.pre) continue; say({ text: e.text, big: 1, pri: e.hint ? -3 : -1, dur: e.dur || 0.9 }); }
-      else if (e.k === 'ab') { if (t - abLast > 1.6) { abShow = { name: e.name, t: 0 }; abLast = t; shake(0); } else if (!abShow) abShow = null; }
+      else if (e.k === 'ab') { if (t - abLast > 1.6) { abShow = { name: e.name, t: 0 }; abLast = t; } else if (!abShow) abShow = null; }
       else if (e.k === 'jump') beep(520, 0.07, 'triangle', 0.05, 1.3);
       else if (e.k === 'coin') { beep(e.big ? 880 : 1100, 0.05, 'square', 0.025, 1.2); }
-      else if (e.k === 'near') { shake(10); if (!alert && !queue.some(q => q.big)) say({ text: '아슬!', big: 1, pri: -2, dur: 0.5 }); buzz(12); }
+      else if (e.k === 'near') { bump(3); if (!alert && !queue.some(q => q.big)) say({ text: '아슬!', big: 1, pri: -2, dur: 0.5 }); buzz(12); }
       else if (e.k === 'gain') plus = { n: e.n + (plus && plus.t < 0.15 ? plus.n : 0), t: 0 };
-      else if (e.k === 'bubble') { shake(15); buzz(30); beep(900, 0.08, 'sine', 0.05, 1.6); }
-      else if (e.k === 'band') { shake(30); shk = 0.07; freeze = 0.07; buzz([30, 40, 30]); bank('band'); }
-      else if (e.k === 'bounce' || e.k === 'fling') { shake(12); }
+      else if (e.k === 'bubble') { bump(6); buzz(30); beep(900, 0.08, 'sine', 0.05, 1.6); }
+      else if (e.k === 'band') { bump(10); freeze = 0.15; stag = { t: 0 }; edge = { t: 0, dur: 0.15 }; buzz([30, 40, 30]); bank('band'); }
+      else if (e.k === 'fling') { bump(5); }
+      else if (e.k === 'ghost') { for (let i = 0; i < 7; i++) dust.push({ x: W / 2 + S.lx * DH_LANE * 0.7 + rnd(-26, 26), y: H * 0.72 - S.y - rnd(4, 40), vx: rnd(-40, 40), vy: rnd(-70, -20), t: 0, life: rnd(0.3, 0.5), r: rnd(5, 10) }); }
       else if (e.k === 'learn') learn(e.bit);
       else if (e.k === 'save') bank(e.why);
-      else if (e.k === 'place') { lastPlace = S.segAt(S.dist).dig ? 'dig' : e.id; skyF = { from: skyKey, t: 0 }; shake(25); bank('place'); }
-      else if (e.k === 'dig') { sweep = { t: 0, dir: 1 }; shake(20); buzz([20, 30, 20]); say({ text: '쏙!', big: 1, pri: -1, dur: 0.8 }); }
-      else if (e.k === 'pop') { if (!S.dig && S.pops) { sweep = { t: 0, dir: -1 }; shake(30); buzz([30, 40, 30]); } }
+      else if (e.k === 'place') { lastPlace = S.segAt(S.dist).dig ? 'dig' : e.id; skyF = { from: skyKey, t: 0 }; bump(4); bank('place'); }
+      else if (e.k === 'dig') { sweep = { t: 0, dir: 1 }; bump(6); buzz([20, 30, 20]); say({ text: '쏙!', big: 1, pri: -1, dur: 0.8 }); }
+      else if (e.k === 'pop') { if (!S.dig && S.pops) { sweep = { t: 0, dir: -1 }; bump(6); buzz([30, 40, 30]); } }
       else if (e.k === 'finish') { finished = true; fin = { t: 0 }; finClock = 0; finLines = [[2.6, DH_TXT.end[1], 2.1], [4.8, DH_TXT.end[2], 2.3]]; bank('finish'); crumbs(40, W / 2, H * 0.5, ['#ff6b6b', '#ffd23e', '#5fb6ff', '#6fcf7f']); buzz([25, 60, 25, 60, 45]); }
-      else if (e.k === 'over') { shake(20); }
-    }
+          }
     S.ev.length = 0;
   }
   let skyKey = lastPlace;
-  const shake = n => { if (n) shk2 = n; }; let shk2 = 0;
+  const bump = n => { if (n) shk2 = Math.max(shk2, n); }; let shk2 = 0;   // 떨림은 core의 shake로 넘긴다(이름이 같아 가려지면 한 번도 안 난다)
 
   // ── 손 ── 톡이나 위로 밀기=점프, 옆으로 밀기=갈래, 아래로 밀기=숙이기. 시간은 실제 시각으로 잰다
   let fg = null;   // 손가락: { x, y, ax, ay, at 기준점을 옮긴 때, t0, state, jumpAt, lock, calm, cx, cy }
@@ -717,8 +736,11 @@ Games.dash = function (arg) {
   // ── 한 걸음 ──
   function update(dt) {
     watch(); ramp = Math.min(1, ramp + dt / 1.2); const sc = 0.35 + 0.65 * ramp; dt *= sc; t += dt;
+    if (edge) { edge.t += dt; if (edge.t > edge.dur) edge = null; }
     if (freeze > 0) { freeze -= dt; pump(dt); return; }
-    if (!over) { S.update(dt); } run += dt * S.vNow() * 0.8;
+    if (stag) { stag.t += dt; if (stag.t > 0.35) stag = null; }
+    for (const d of dust) { d.t += dt; d.x += d.vx * dt; d.y += d.vy * dt; } dust = dust.filter(d => d.t < d.life);
+    if (!over) { S.update(dt); } run += (S.dist - dPrev) * 0.8; dPrev = S.dist; holdE = clamp(holdE + (S.hold ? 1 : -1) * dt / 0.18, 0, 1);
     events(); pump(dt);
     if (shk2) { shake(shk2); shk2 = 0; }
     if (skyF) { skyF.t += dt; if (skyF.t >= 1) { skyKey = lastPlace; skyF = null; } }
@@ -735,9 +757,11 @@ Games.dash = function (arg) {
   // ── 그림 ──
   function skyColor() { const to = lastPlace, from = skyF ? skyF.from : to; return css(mix(hex(DH_PLACES[from].sky), hex(DH_PLACES[to].sky), skyF ? clamp(skyF.t, 0, 1) : 1)); }
   function draw() {
+    if (over && endT < 0.3 && !calmMode) { const sh = 12 * (1 - endT / 0.3); cx.translate(rnd(-sh, sh), rnd(-sh, sh)); }   // 끝나는 순간의 떨림(core는 끝난 뒤엔 안 흔든다)
     let far = 3.4; const dev = dev0(), cxt = cx, hz = H * 0.25, fy = H * 0.72, vq = S.vq(), dist = S.dist, sway = S.lx * DH_LANE * 0.3, near = -0.62;
     const sOf = q => 0.7 / (q + 0.7), X = (l, s) => W / 2 + (l * DH_LANE - sway) * s, Y = (s, up) => hz + (fy - hz) * s - (up || 0) * s, qOf = z => (z - dist) / vq;
     const seg = S.segAt(dist), pk = seg.dig ? 'dig' : seg.id, PL = DH_PLACES[pk], dig = pk === 'dig', now2 = performance.now() / 1000;
+    cxt.fillStyle = PL.gr; cxt.fillRect(-20, -20, W + 40, H + 40);   // 떨릴 때 가장자리에 앞 장면이 남지 않게 바탕을 넓게 깐다
     // 하늘
     cxt.fillStyle = skyColor(); cxt.fillRect(-20, -20, W + 40, hz + 20);
     if (!dig) { cxt.strokeStyle = 'rgba(120,160,200,.16)'; cxt.lineWidth = 1; cxt.beginPath(); for (let i = 0; i < W; i += 18) { cxt.moveTo(i, 0); cxt.lineTo(i, hz); } for (let i = 0; i < hz; i += 18) { cxt.moveTo(0, i); cxt.lineTo(W, i); } cxt.stroke();
@@ -770,10 +794,10 @@ Games.dash = function (arg) {
       let prev = a0; for (const g of [...gaps.sort((p, q) => p[0] - q[0]).filter(g => g[1] > near && g[0] < far), [far, far]]) { if (g[0] > prev) strip(q => pathAt(dist + q * vq), 0.055, PL.chalk, prev, Math.min(far, g[0])); prev = Math.max(prev, g[1]); } cxt.globalAlpha = 1;
     }
     // 그릴 것을 모아 먼 것부터
-    const items = [], alphaOf = q => q > 2.8 ? clamp((3.2 - q) / 0.4, 0, 1) : q < 0 ? clamp(1 + q / 0.15, 0, 1) : 1;
+    const items = [], alphaOf = q => q > 2.8 ? clamp((3.2 - q) / 0.4, 0, 1) : q < 0 ? clamp(1 + q / 0.06, 0, 1) : 1;
     // 길가 물건과 문
     const sideSet = pk === 'dig' ? [] : PL.side;
-    if (sideSet.length) for (let i = Math.floor((dist - 6) / 17); i <= Math.ceil((dist + far * vq) / 17); i++) { const z = i * 17 + hash(i * 1.7) * 6, q = qOf(z); if (q < -0.3 || q > far) continue; const sgp = S.segAt(z); if (sgp.dig) continue; const ks = DH_PLACES[sgp.id].side; if (!ks.length) continue; const k = ks[Math.floor(hash(i * 3.3) * ks.length)], side = i % 2 ? 1 : -1, xl = side * (2.6 + hash(i * 5.1) * 0.7), w = k === 'tree' ? 74 : k === 'lamp' ? 56 : k === 'cloud' ? 80 : 70; items.push({ q, f: () => { const s = sOf(q), B = RO_THINGS[k], h = (B[2] || B[1]) / 100 * w * s; cxt.globalAlpha = 0.72 * alphaOf(q); roPut(cxt, k, X(xl, s), Y(s) - h, w * s, dev, 0); cxt.globalAlpha = 1; } }); }
+    if (sideSet.length) for (let i = Math.floor((dist - 6) / 9); i <= Math.ceil((dist + far * vq) / 9); i++) { const z = i * 9 + hash(i * 1.7) * 4, q = qOf(z); if (q < -0.3 || q > far) continue; const sgp = S.segAt(z); if (sgp.dig) continue; const ks = DH_PLACES[sgp.id].side; if (!ks.length) continue; const k = ks[Math.floor(hash(i * 3.3) * ks.length)], side = i % 2 ? 1 : -1, xl = side * (2.6 + hash(i * 5.1) * 0.7), w = k === 'tree' ? 74 : k === 'lamp' ? 56 : k === 'cloud' ? 80 : 70; items.push({ q, f: () => { const s = sOf(q), B = RO_THINGS[k], h = (B[2] || B[1]) / 100 * w * s; cxt.globalAlpha = 0.72 * alphaOf(q); roPut(cxt, k, X(xl, s), Y(s) - h, w * s, dev, 0); cxt.globalAlpha = 1; } }); }
     for (const sg of S.segs) if (!sg.dig && sg.z0 > dist - 3 && !sg.first) { const q = qOf(sg.z0); if (q > far) continue; const pn = sg.id; items.push({ q, f: () => gate(q, sg) }); }
     function gate(q, sg) {
       const s = sOf(q), x0 = X(-1.8, s), x1 = X(1.8, s), y = Y(s), lw = Math.max(1.2, 2.4 * s), nm = DH_PLACES[sg.id].gate; cxt.globalAlpha = alphaOf(q);
@@ -800,7 +824,7 @@ Games.dash = function (arg) {
           if (fl) { const ft = S.t - fl.t; if (ft > 0.7) return; const up = ft * 520 - ft * ft * 300; cxt.save(); cxt.globalAlpha = a * (1 - ft / 0.7); cxt.translate(X(lane, s) + fl.dir * ft * 160 * s, Y(s) - up * s); cxt.rotate(ft * 7 * fl.dir); dhPut(cxt, key, 0, 0, s, dev); cxt.restore(); return; }
           const laugh = S.fx.swap > 0 && (c === 'X' || c === 'H' || c === 'F');   // 웃다가 주저앉은 것은 뛰어넘는다: 표시도 노랑으로
           if (c === 'J' || c === 'L' || laugh) mark(lane, qq, 'J'); else if (c === 'D') mark(lane, qq, 'D'); else mark(lane, qq, 'X');
-          cxt.globalAlpha = a; 
+          cxt.globalAlpha = r.ghost === lane ? a * 0.38 : a;
           if (laugh) { cxt.save(); cxt.translate(X(lane, s), Y(s)); cxt.scale(1.15, 0.3 + Math.sin(now2 * 14) * 0.05); dhPut(cxt, key, 0, 0, s, dev); cxt.restore(); } else dhPut(cxt, key, X(lane, s), Y(s), s, dev);
           cxt.globalAlpha = 1;
         } });
@@ -814,6 +838,18 @@ Games.dash = function (arg) {
       if (q < 1.6 && q > -0.1) { const l = all ? 0 : r.hole, x = X(l, s), y = Y(s) - 66 * s; cxt.save(); cxt.translate(x, y - 20 * s); cxt.scale(Math.max(0.6, s * 1.4), Math.max(0.6, s * 1.4)); cxt.fillStyle = '#ffd23e'; rr(-22, -16, 44, 28, 8); cxt.fill(); cxt.strokeStyle = DH_INK; cxt.lineWidth = 2.4; cxt.stroke(); cxt.fillStyle = DH_INK; cxt.font = "22px 'Do Hyeon'"; cxt.textAlign = 'center'; cxt.fillText('쏙!', 0, 6); cxt.restore();
         if (!all) { cxt.fillStyle = '#fff'; for (let i = 1; i <= 4; i++) { const u = i / 5, sx = X(S.lane + (r.hole - S.lane) * u, sOf(q * (1 - u * 0.3)) ), sy = Y(sOf(q * (1 - u * 0.3))); cxt.beginPath(); cxt.arc(sx, sy, 3.4 * s + 1, 0, 7); cxt.fill(); } } }
       cxt.globalAlpha = 1;
+    }
+    // 기록 줄: 이 친구의 내 최고와 가장 멀리 간 친구의 기록을 그 거리에 가로로 긋는다
+    for (const rc of S.rec) {
+      const q = qOf(rc.z); if (q > far || q < -0.3) continue;
+      items.push({ q, f: () => {
+        const s = sOf(q), s2 = sOf(q + 0.12), a = alphaOf(q), col = rc.k === 'me' ? '#ffd23e' : '#ff7ab0', xl = -1.75, xr = 1.75; cxt.globalAlpha = a;
+        inkLine(cxt, [[X(xl, s), Y(s)], [X(xr, s), Y(s)], [X(xr, s2), Y(s2)], [X(xl, s2), Y(s2)]], 2, col, DH_INK, Math.max(1.2, 2.2 * s));
+        for (const x of [xl, xr]) inkLine(cxt, [[X(x, s), Y(s)], [X(x, s), Y(s) - 96 * s]], 1, null, DH_INK, Math.max(1.6, 4 * s), true);
+        if (q < 2.4) { const txt = rc.name + ' ' + Math.floor(rc.z) + 'm', fs = Math.max(13, 34 * s); cxt.font = "700 " + fs + "px Gaegu,'Do Hyeon',sans-serif"; cxt.textAlign = 'center'; const w = cxt.measureText(txt).width + 18 * s + 10, y = Y(s) - 96 * s, h = fs + 8;
+          cxt.fillStyle = col; cxt.strokeStyle = DH_INK; cxt.lineWidth = Math.max(1.5, 2.6 * s); rr(W / 2 - w / 2 - S.lx * DH_LANE * 0.3 * s, y - h * 0.5, w, h, 6); cxt.fill(); cxt.stroke(); cxt.fillStyle = DH_INK; cxt.fillText(txt, W / 2 - S.lx * DH_LANE * 0.3 * s, y + fs * 0.32); }
+        cxt.globalAlpha = 1;
+      } });
     }
     // 코인
     const spin = Math.abs(Math.cos(now2 * 6));
@@ -837,14 +873,14 @@ Games.dash = function (arg) {
     if (!drewMe) me();
     // 몸
     function me() {
-      const x = X(S.lx, 1), y = Y(1) - S.y * 1, k = 1.18, st = over ? 0 : run * 1.7; let alpha = 1;
+      const x = X(S.lx, 1), y = Y(1) - S.y * 1, k = 1.18, st = over ? 0 : Math.asin(Math.sin(run * 1.7) * (1 - holdE)), fl = over ? Math.min(1, fallT / 0.25) : stag ? 0.5 * Math.sin(Math.PI * stag.t / 0.35) : 0; let alpha = 1;
       cxt.fillStyle = 'rgba(43,58,103,.22)'; cxt.beginPath(); cxt.ellipse(x, Y(1) + 1, 25 * (1 - Math.min(0.4, S.y / 300)), 7, 0, 0, 7); cxt.fill();
       cxt.save(); const th = S.fx.thru > 0 || S.fx.sleep > 0, stg = S.fx.rush > 0 || S.fx.big > 0; if (th) { cxt.globalAlpha = 0.5; } else if (S.safe > 0 && !stg && Math.floor(now2 * 14) % 2) cxt.globalAlpha = 0.55;
       const bigK = S.fx.big > 0 ? 1.5 : 1;
       if (stg) { cxt.fillStyle = 'rgba(255,210,62,.45)'; cxt.strokeStyle = '#ffd23e'; cxt.lineWidth = 3; cxt.beginPath(); cxt.ellipse(x, y - 44 * bigK, 38 * bigK, 56 * bigK, 0, 0, 7); cxt.fill(); cxt.stroke(); }
       if (S.hov > 0) { cxt.globalAlpha = 1; inkLine(cxt, inkRound(x, Y(1) - S.y + 4, 36, 14, 14), 3, '#fff', DH_INK, 2.4); inkDots(cxt, [[x - 26, Y(1) - S.y + 8], [x + 24, Y(1) - S.y + 10]], 12, '#fff'); }
       if (S.arc || S.jumpBig && S.y > 20) { cxt.strokeStyle = '#ffd23e'; cxt.lineWidth = 3; cxt.beginPath(); cxt.ellipse(x, y + 2, 26, 8, 0, 0, 7); cxt.stroke(); }
-      dhRunner(cxt, who, x, y, k * bigK, { a: st, up: S.y, duck: S.duck > 0 ? 1 : 0, fall: over ? Math.min(1, fallT / 0.25) : 0, t: now2, lean: S.tilt > 0 ? Math.sin(now2 * 40) * 0.8 : 0 });
+      dhRunner(cxt, who, x, y, k * bigK, { a: st, up: S.y, duck: S.duck > 0 ? 1 : 0, fall: fl, t: now2, lean: S.tilt > 0 ? Math.sin(now2 * 40) * 0.8 : 0 });
       cxt.restore();
       if (S.guard) { cxt.fillStyle = 'rgba(160,220,255,.28)'; cxt.strokeStyle = 'rgba(255,255,255,.8)'; cxt.lineWidth = 2; cxt.beginPath(); cxt.ellipse(x, y - 34, 36, 48, 0, 0, 7); cxt.fill(); cxt.stroke(); }
       if (!S.band) { cxt.save(); cxt.translate(x + 8, y - 80 * k * bigK + 4); cxt.rotate(0.3); inkLine(cxt, [[-8, -4], [8, -4], [8, 4], [-8, 4]], 2, '#f7c9a0', DH_INK, 1.6); cxt.restore(); }
@@ -852,6 +888,8 @@ Games.dash = function (arg) {
       if (S.fx.sleep > 0) { cxt.fillStyle = DH_INK; cxt.font = "22px 'Do Hyeon'"; cxt.textAlign = 'left'; cxt.fillText('z z', x + 20, y - 100 - Math.sin(now2 * 3) * 6); }
       if (abShow) { const f = 1 - abShow.t / 0.8; cxt.globalAlpha = Math.min(1, f * 3); cxt.font = "700 24px Gaegu,'Do Hyeon',sans-serif"; cxt.textAlign = 'center'; cxt.lineJoin = 'round'; cxt.strokeStyle = '#fff'; cxt.lineWidth = 6; cxt.strokeText(abShow.name, x, y - 108 * bigK - abShow.t * 24); cxt.fillStyle = '#c2410c'; cxt.fillText(abShow.name, x, y - 108 * bigK - abShow.t * 24); cxt.globalAlpha = 1; }
       if (plus) { cxt.globalAlpha = Math.min(1, (0.9 - plus.t) * 4); cxt.font = "700 28px Gaegu,'Do Hyeon',sans-serif"; cxt.textAlign = 'center'; cxt.lineJoin = 'round'; cxt.strokeStyle = DH_INK; cxt.lineWidth = 6; const px = x + (S.lx > 0.5 ? -56 : 56), py = y - 40 - plus.t * 30; cxt.strokeText('+' + plus.n, px, py); cxt.fillStyle = '#ffd23e'; cxt.fillText('+' + plus.n, px, py); cxt.globalAlpha = 1; }
+      // 멈춰 기다리는 동안: 해야 할 손동작을 화살표로 보여 준다
+      if (S.hold && S.tut.row) { const side = S.tut.row.tut === 1, d = S.tut.row.tut === 4 ? 1 : -1, m = (now2 * 1.6 % 1) * 16; for (const e of side ? [-1, 1].filter(e => Math.abs(S.lane + e) <= 1) : [0]) { cxt.save(); cxt.translate(side ? x + e * (58 + m) : x, side ? y - 44 : y + (d > 0 ? 34 + m : -128 - m)); cxt.rotate(side ? (e > 0 ? Math.PI / 2 : -Math.PI / 2) : d > 0 ? Math.PI : 0); inkLine(cxt, [[0, -20], [20, 2], [8, 2], [8, 20], [-8, 20], [-8, 2], [-20, 2]], 4, '#ffd23e', DH_INK, 2.6); cxt.restore(); } }
       // 손동작으로 켜는 능력이 준비됐다
       if (S.ready()) { const b = Math.sin(now2 * 6) * 3; cxt.save(); cxt.translate(x + 30, y - 84 + b); cxt.fillStyle = '#fff'; cxt.strokeStyle = DH_INK; cxt.lineWidth = 2; cxt.beginPath(); cxt.arc(0, 0, 11, 0, 7); cxt.fill(); cxt.stroke(); glyph(cxt, 0, 0, 0.5); cxt.restore(); }
     }
@@ -864,6 +902,8 @@ Games.dash = function (arg) {
     // 능력이 켜진 동안 화면 전체로 알린다: 느려짐은 파란 빛, 질주는 바람 줄
     if (S.fx.slow > 0) { cxt.fillStyle = 'rgba(60,120,255,.2)'; cxt.fillRect(-20, -20, W + 40, H + 40); }
     if (S.fx.rush > 0 && !calmMode) { cxt.strokeStyle = 'rgba(255,255,255,.75)'; cxt.lineWidth = 4; cxt.lineCap = 'round'; cxt.beginPath(); for (let i = 0; i < 12; i++) { const u = (now2 * 2.2 + hash(i * 2.3)) % 1, a = 0.25 + hash(i * 5.9) * 1.1, e = i % 2 ? 1 : -1, r0 = 150 + u * 330, dx = Math.cos(a) * e, dy = Math.sin(a); cxt.moveTo(W / 2 + dx * r0, hz + dy * r0); cxt.lineTo(W / 2 + dx * (r0 + 60), hz + dy * (r0 + 60)); } cxt.stroke(); }
+    // 빠를수록 바람 줄: 초속 13m부터 옅게, 17m에서 가장 진하게
+    { const vn = S.vNow(); if (!calmMode && vn > 13 && !(S.fx.rush > 0)) { const f = clamp((vn - 13) / 4, 0, 1); cxt.strokeStyle = 'rgba(255,255,255,' + (0.14 + 0.4 * f).toFixed(2) + ')'; cxt.lineWidth = 2 + f; cxt.lineCap = 'round'; cxt.beginPath(); for (let i = 0; i < 7 + Math.round(f * 7); i++) { const u = (now2 * (1.5 + f) + hash(i * 2.3)) % 1, a = 0.2 + hash(i * 5.9) * 1.0, e = i % 2 ? 1 : -1, r0 = 170 + u * 330, dx = Math.cos(a) * e, dy = Math.sin(a), ln = 36 + f * 36; cxt.moveTo(W / 2 + dx * r0, hz + dy * r0); cxt.lineTo(W / 2 + dx * (r0 + ln), hz + dy * (r0 + ln)); } cxt.stroke(); } }
     // 날씨처럼 쓸리는 도화지
     if (sweep) { const u = clamp(sweep.t / 0.9, 0, 1), cover = u < 0.35 ? u / 0.35 : 1 - (u - 0.35) / 0.65; cxt.fillStyle = '#c9a77a'; if (sweep.dir > 0) cxt.fillRect(-5, H * (1 - cover), W + 10, H * cover + 5); else cxt.fillRect(-5, -5, W + 10, H * cover + 5); cxt.strokeStyle = 'rgba(120,80,40,.5)'; cxt.lineWidth = 3; const ey = sweep.dir > 0 ? H * (1 - cover) : H * cover; cxt.beginPath(); cxt.moveTo(0, ey); cxt.lineTo(W, ey); cxt.stroke(); }
     // 색종이
@@ -871,6 +911,9 @@ Games.dash = function (arg) {
     // 끝 장면의 지도
     if (fin && fin.t > 0.5 && fin.t < 3.2) { const f = fin.t - 0.5, drop = f < 0.4 ? f / 0.4 : f > 2.1 ? Math.max(0, 1 - (f - 2.1) / 0.5) : 1, w = W - 40, h = 190, y = -h + (hz * 0.55 + h) * (drop * drop * (3 - 2 * drop)) - 6; cxt.save(); cxt.translate(20, y); cxt.fillStyle = 'rgba(16,20,44,.25)'; cxt.fillRect(4, 5, w, h); dhMap(cxt, w, h, clamp((f - 0.4) / 1.5, 0, 1) * 3, null); cxt.strokeStyle = DH_INK; cxt.lineWidth = 3; cxt.strokeRect(0, 0, w, h);
       if (f > 1.9) { cxt.fillStyle = '#d9363e'; cxt.font = "700 44px Gaegu,'Do Hyeon',sans-serif"; cxt.textAlign = 'center'; cxt.fillText('이리 와', w / 2, h - 20); } cxt.restore(); }
+    // 먼지(능력으로 뚫고 지날 때)와 부딪힘의 붉은 테
+    for (const d of dust) { cxt.globalAlpha = 0.65 * (1 - d.t / d.life); cxt.fillStyle = '#f3e6cf'; cxt.beginPath(); cxt.arc(d.x, d.y, d.r * (0.6 + d.t / d.life), 0, 7); cxt.fill(); } cxt.globalAlpha = 1;
+    if (edge) { const a = 1 - edge.t / edge.dur, g3 = cxt.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.hypot(W, H) / 2); g3.addColorStop(0, 'rgba(217,54,62,0)'); g3.addColorStop(1, 'rgba(217,54,62,' + (0.85 * a).toFixed(2) + ')'); cxt.fillStyle = g3; cxt.fillRect(-20, -20, W + 40, H + 40); }
     cxt.font = DH_FONT; paper(); notice();
     // 하단 가림 표시 대신 가운데 안내
     meter();
@@ -911,7 +954,7 @@ Games.dash = function (arg) {
 
   // ── 끝 ──
   function finish() {
-    fallT = 1; const b = bank('end'), c = S.over, pl = DH_PLACES[c.place] || DH_PLACES.yard, hit = DH_HIT[c.key] || ['', ''];
+    fallT = 0; endT = 0; edge = { t: 0, dur: 0.42 }; stag = null; afterglow(); const b = bank('end'), c = S.over, pl = DH_PLACES[c.place] || DH_PLACES.yard, hit = DH_HIT[c.key] || ['', ''];
     const lines = [];
     if (finished && book0.lap < 3) lines.push('이리와가 같이 달린다!');
     const buy = DH_PALS.map((p, i) => [i, p.price]).filter(([i, p]) => p > 0 && !b.got.includes(i)).sort((x, y) => x[1] - y[1])[0];
@@ -927,9 +970,17 @@ Games.dash = function (arg) {
     else if (crossed) Object.assign(x, { win: true, act, go, also: ['한 판 더'] });
     end(finished ? '줄 끝까지 갔다!' : pl.name + '에서 넘어졌다', x);
   }
+  // 끝나면 core는 더 그리지 않는다. 결과창(0.45초 뒤)이 뜨기 전까지 넘어지는 모습과 붉은 테를 직접 그린다
+  let last = 0;
+  function afterglow() {
+    last = performance.now();
+    const go = tt => { if (state !== 'over' || game !== self || endT > 0.6) return; const dt = clamp((tt - last) / 1000 || 0, 0, 0.034); last = tt; fallT += dt; endT += dt; if (edge) { edge.t += dt; if (edge.t > edge.dur) edge = null; } for (const d of dust) { d.t += dt; d.x += d.vx * dt; d.y += d.vy * dt; } dust = dust.filter(d => d.t < d.life); cx.save(); draw(); cx.restore(); requestAnimationFrame(go); };
+    requestAnimationFrame(go);
+  }
   // 지금 어디까지: 시험이 본다
   const test = { S: () => S, say: x => say(x), card: () => card, alert: () => alert, queue: () => queue, now: () => ({ ramp, over, fg: fg && fg.state, sweep: !!sweep }), bank, finished: () => finished, hudDim: () => !!S.dig };
-  return { update, draw, down, move, up, cancel, key, mid: () => Math.floor(S.dist) + 'm, 코인 ' + S.coin, unit: 'm', best: 'dash-' + pal, score: () => Math.floor(S.dist), test };
+  const self = { update, draw, down, move, up, cancel, key, mid: () => Math.floor(S.dist) + 'm, 코인 ' + S.coin, unit: 'm', best: 'dash-' + pal, score: () => Math.floor(S.dist), test };
+  return self;
 };
 
 // ── ⑤ 아지트 ── 달리기 전에 친구를 고르고 간식을 사 주는 곳

@@ -40,6 +40,7 @@ function play(o, how, max) {
       for (const r of S.rows) if (!(r.id in since)) since[r.id] = now;
       if (nx && !seen.has(nx.id) && now - since[nx.id] >= late) { seen.add(nx.id); if (!nx.tut || how.tut) think(nx); }
       if (how.tutBot) how.tutBot(S, nx);
+      if (S.hold > 0.4 && S.tut.row) { const b = S.tut.row.tut; if (b === 1) S.move(S.tut.row.p - S.lane || 1); else if (b === 2) S.jump(); else S.duckDo(); }   // 배우는 장애물 앞에서 세상이 멈추면 화살표대로 한다
       for (;;) { const w = q.findIndex(due); if (w < 0) break; const a = q.splice(w, 1)[0]; if (a.k === 'L') { const d = a.l - S.lane; if (d) { S.move(Math.sign(d)); if (Math.abs(d) === 2) q.unshift({ at: now + 0.12, k: 'L', l: a.l }); } } else if (a.k === 'J') S.jump(); else S.duckDo(); }
       // 능력으로 살려 보기: 비킬 틈을 놓쳐 막힌 갈래에 서 있으면 손으로 켜는 능력을 쓴다
       { const r = S.rows.find(r => !r.done && !r.endRow && r.kind !== 'chest'), A = S.P.ab;

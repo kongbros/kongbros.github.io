@@ -159,14 +159,15 @@ lap('코인과 땅속');
   // 7 도레미: 1.5초 안 끊기고 코인 여덟 개를 먹으면 다섯 개 더
   S = log(quiet(7)); for (let i = 0; i < 8; i++) addCoin(S, 0.3 + i * 0.13, 0); step(S, 2.2); A('도레미: 코인 여덟 개를 이어 먹으면 다섯 개 더', S.coin === 13 + (D.DH_CN[PALS[7].st[3]] === 5 ? 1 : 0), 'coin ' + S.coin); S = quiet(7); for (let i = 0; i < 8; i++) addCoin(S, 0.3 + i * 0.13 + (i > 3 ? 1.8 : 0), 0); step(S, 4); A('도레미: 중간에 1.5초 넘게 끊기면 안 된다', S.coin === 8 + 1, 'coin ' + S.coin);
   // 8 나또박: 아슬하게 피하면 코인 5
-  S = log(quiet(8)); S.band = false; addRow(S, ['X', '.', '.'], 0.6); S.lane = S.lx = -1; step(S, 0.3); S.move(1); step(S, 0.9); A('나또박: 막힌 갈래를 지나기 0.5초 안에 비키면 아슬! 코인 5', S.near === 1 && S.coin === 5 && !S.over, S.near + ' ' + S.coin);
+  S = log(quiet(8)); S.band = false; addRow(S, ['X', '.', '.'], 0.6); S.lane = S.lx = -1; step(S, 0.3); S.move(1); step(S, 0.9); A('나또박: 막힌 갈래를 지나기 0.5초 안에 비키면 아슬! 코인 2+5', S.near === 1 && S.coin === 7 && !S.over, S.near + ' ' + S.coin);   // 아슬 기본 2 + 능력 5
   S = log(quiet(8)); S.band = false; addRow(S, ['X', '.', '.'], 0.6); S.lane = S.lx = -1; S.move(1); step(S, 1.4); A('나또박: 여유 있게 비키면 아슬이 아니다', S.near === 0, S.near);
   // 9 왕눈이: 분필 줄이 안 지워지고 줄 위 코인 34%가 59%로
   { const R = D.dhRun({ seed: 1, pal: 9, tip: 15, runs: 5, dug: 5, noItems: 1, noTut: 1, T: 150 }); const R0 = D.dhRun({ seed: 1, pal: 0, tip: 15, runs: 5, dug: 5, noItems: 1, noTut: 1, T: 150 }); const frac = S2 => { let on = 0, n = 0; for (let i = 0; i < 60 * 1500; i++) { S2.safe = 9; S2.update(1 / 20 * 1); if (S2.rows.length > 20) S2.rows = S2.rows.slice(-10); } return 0; };
     let on = 0, off = 0, nn = 0, nf = 0; for (let k = 0; k < 30; k++) for (const [pal, tag] of [[9, 'e'], [0, 'n']]) { const Q = D.dhRun({ seed: k + 5, pal, tip: 15, runs: 5, dug: 5, noItems: 1, noTut: 1, T: 100 }); const seen = new Set(); for (let i = 0; i < 60 * 80; i++) { Q.safe = 9; Q.update(1 / 20 * 3); for (const r of Q.rows) if (!seen.has(r.id) && !['chest', 'end', 'pud', 'hole'].includes(r.kind)) { seen.add(r.id); if (tag === 'e') { nn++; if (r.pat === 'on') on++; } else { nf++; if (r.pat === 'on') off++; } } } }
-    A('왕눈이: 분필 줄이 90초에도 안 지워진다', R.lineA() === 1 && R0.lineA() === 0, R.lineA() + ' ' + R0.lineA()); A('왕눈이: 줄 위 코인이 늘어난다(59% 대 34%)', nn && nf && on / nn > off / nf + 0.1, (on / nn).toFixed(2) + ' 대 ' + (off / nf).toFixed(2)); }
+    A('왕눈이: 분필 줄이 90초에도 안 지워진다', R.lineA() === 1 && R0.lineA() === 0, R.lineA() + ' ' + R0.lineA()); A('왕눈이: 줄 위 코인이 늘어난다(68% 대 34%)', nn && nf && on / nn > off / nf + 0.1, (on / nn).toFixed(2) + ' 대 ' + (off / nf).toFixed(2)); }
   // 10 방방이: 공중에서 한 번 더 톡, 나무도 넘는다
   S = log(quiet(10, { st: [1, 3, 3, 1] })); S.band = false; addRow(S, ['X', 'X', 'X'], 0.6); S.jump(); step(S, 0.2); S.jump(); const y1 = S.y; let ymax = 0; for (let i = 0; i < 60 * 1.2; i++) { S.update(1 / 60); ymax = Math.max(ymax, S.y); } A('방방이: 공중에서 한 번 더 톡! 80 더 오르고 나무(112)도 넘는다', E(S, 'hop') === 1 && ymax > 150 && !S.over, 'ymax ' + ymax.toFixed(0)); S = log(quiet(10)); S.jump(); step(S, 0.1); S.jump(); step(S, 0.1); S.jump(); A('방방이: 한 번 뛸 때 한 번뿐', E(S, 'hop') === 1);
+  S = log(quiet(10)); addRow(S, ['J', 'J', 'J'], 0.6); step(S, 0.3); S.jump(); step(S, 0.6); A('방방이: 뛰어넘은 것마다 코인 2', S.coin === 2 && S.band, S.coin);
   // 11 이리와: 14초마다 코인이 다 날아온다(7초)
   S = log(quiet(11)); step(S, 13.9); for (let i = 0; i < 5; i++) addCoin(S, 1.5 + i * 0.1, i % 3 - 1); step(S, 0.4); const fl = S.coinsL.filter(c => c.fly > 0).length + S.coin; A('이리와: 14초에 코인이 세 갈래 모두 날아온다', fx(S, 'pull') > 6 && fl >= 5, fl); step(S, 7.2); A('이리와: 7초 뒤에 끝난다', fx(S, 'pull') === 0);
   // 12 한입만: 낮은 것에 부딪히면 먹어 버리고 코인 8, 다시 14초
@@ -175,19 +176,19 @@ lap('코인과 땅속');
   // 13 구르미: 뛰면 떠가기 2.2초(높이 150, 코인 여덟), 다시 18초
   S = log(quiet(13)); S.band = false; addRow(S, ['X', 'X', 'X'], 1.0); S.jump(); step(S, 0.4); const fl13 = S.hov > 0 && S.y > 100; step(S, 1.4); const passed13 = !S.over; step(S, 1.2); const end13 = S.hov === 0 && S.y === 0 && E(S, 'land') >= 1; A('구르미: 뛰면 구름을 타고(높이 150) 다 지나친다, 끝나면 내려앉는다', fl13 && passed13 && end13, S.hov.toFixed(2) + ' ' + S.y.toFixed(0)); S.jump(); step(S, 0.2); A('구르미: 다시 18초', !(S.hov > 0));
   // 14 배고파: 줍는 것이 두 배 자주 나온다
-  { const f = pal => D.dhRun({ seed: 3, pal, tip: 15, runs: 5, dug: 5 }).itemAt; let a = 0, b = 0; for (let s = 1; s < 80; s++) { a += D.dhRun({ seed: s, pal: 14, tip: 15, runs: 5, dug: 5 }).itemAt; b += D.dhRun({ seed: s, pal: 0, tip: 15, runs: 5, dug: 5 }).itemAt; } A('배고파: 줍는 것이 두 배 자주 나온다(처음 16~24초가 8~12초로)', Math.abs(a / b - 0.5) < 0.05, (a / 79).toFixed(1) + ' 대 ' + (b / 79).toFixed(1)); }
+  { const f = pal => D.dhRun({ seed: 3, pal, tip: 15, runs: 5, dug: 5 }).itemAt; let a = 0, b = 0; for (let s = 1; s < 80; s++) { a += D.dhRun({ seed: s, pal: 14, tip: 15, runs: 5, dug: 5 }).itemAt; b += D.dhRun({ seed: s, pal: 0, tip: 15, runs: 5, dug: 5 }).itemAt; } A('배고파: 줍는 것이 두 배 자주 나온다(처음 16~24초가 7~11초로)', Math.abs(a / b - 0.5) < 0.05, (a / 79).toFixed(1) + ' 대 ' + (b / 79).toFixed(1)); }
   // 15 하하하: 14초마다 높은 것이 주저앉는다(5초), 넘으면 코인 4
   S = log(quiet(15)); step(S, 13.9); step(S, 0.3); S.band = false; addRow(S, ['X', 'X', 'X'], 0.45); step(S, 0.1); S.jump(); step(S, 0.9); const lau = fx(S, 'swap') > 3 && !S.over && S.coin === 4; step(S, 5); A('하하하: 14초에 높은 것이 웃다가 주저앉아 뛰어넘는다(넘으면 코인 4), 5초 뒤 끝', lau && fx(S, 'swap') === 0, lau + ' coin ' + S.coin);
-  // 16 차분해: 부딪히기 직전에 시간이 느려진다(0.45배, 0.8초), 다시 60초
-  S = log(quiet(16)); S.band = false; addRow(S, ['X', 'X', 'X'], 0.5); let slowSeen = 0; for (let i = 0; i < 60; i++) { S.update(1 / 60); slowSeen = Math.max(slowSeen, fx(S, 'slow')); } A('차분해: 부딪히기 직전에 시간이 느려진다', slowSeen > 0.5 && E(S, 'ab') === 1, slowSeen.toFixed(2)); S = log(quiet(16)); S.band = false; addRow(S, ['X', 'X', 'X'], 0.5); S.lane = S.lx = 0; step(S, 0.1, S2 => { if (S2.rows[0].z - S2.dist > 0.5) S2.move(1); }); A('차분해: 이미 피하는 중이면 안 켜진다', E(S, 'ab') === 0);
-  // 17 반가워: 10초마다 뼈다귀(코인 10)
-  S = log(quiet(17)); let bone = null; for (let i = 0; i < 60 * 10.2 && !bone; i++) { S.coinsL = S.coinsL.filter(c => c.keep || c.bone); S.update(1 / 60); bone = S.coinsL.find(c => c.bone); } A('반가워: 10초마다 2초 앞에 뼈다귀를 찾아낸다(코인 10)', !!bone && bone.w === 10 && S.log.some(e => e.k === 'ab'));
+  // 16 차분해: 부딪히기 직전에 시간이 느려진다(0.45배, 0.8초)고 코인 12, 다시 30초
+  S = log(quiet(16)); S.band = false; addRow(S, ['X', 'X', 'X'], 0.5); let slowSeen = 0; for (let i = 0; i < 60; i++) { S.update(1 / 60); slowSeen = Math.max(slowSeen, fx(S, 'slow')); } A('차분해: 부딪히기 직전에 시간이 느려지고 코인 12', slowSeen > 0.5 && S.coin === 12 && E(S, 'ab') === 1, slowSeen.toFixed(2)); S = log(quiet(16)); S.band = false; addRow(S, ['X', 'X', 'X'], 0.5); S.lane = S.lx = 0; step(S, 0.1, S2 => { if (S2.rows[0].z - S2.dist > 0.5) S2.move(1); }); A('차분해: 이미 피하는 중이면 안 켜진다', E(S, 'ab') === 0);
+  // 17 반가워: 10초마다 뼈다귀(코인 14)
+  S = log(quiet(17)); let bone = null; for (let i = 0; i < 60 * 10.2 && !bone; i++) { S.coinsL = S.coinsL.filter(c => c.keep || c.bone); S.update(1 / 60); bone = S.coinsL.find(c => c.bone); } A('반가워: 10초마다 2초 앞에 뼈다귀를 찾아낸다(코인 14)', !!bone && bone.w === 14 && S.log.some(e => e.k === 'ab'));
   // 18 왜불러: 내려앉으면 1.2초 통과, 다시 5초
   S = log(quiet(18)); S.jump(); step(S, 0.7); const t18 = fx(S, 'thru') > 1; step(S, 1.3); S.jump(); step(S, 0.7); A('왜불러: 뛰었다 내려앉으면 1.2초 통과(끝나도 따로 안 막아 줌), 5초 뒤에야 또', t18 && fx(S, 'thru') === 0 && S.safe === 0 && E(S, 'ab') === 1, E(S, 'ab'));
   // 19 또뛰어: 세 번째 점프마다 큰 점프(꼭대기 170, 1초, 코인 5)
   S = log(quiet(19)); const apex = []; for (let k = 0; k < 6; k++) { S.jump(); let m = 0; for (let i = 0; i < 60 * 1.3 && (S.y > 0 || S.vy > 0 || i === 0); i++) { S.update(1 / 60); m = Math.max(m, S.y); } apex.push(Math.round(m)); step(S, 0.3); } A('또뛰어: 세 번째 점프마다 꼭대기 170으로, 코인 5', apex[2] > 165 && apex[5] > 165 && apex[0] < 110 && apex[1] < 110 && S.coin === 10, apex.join(','));
   // 20 안바빠: 난이도 시계가 0.75배
-  { const a = quiet(20), b = quiet(0); step(a, 40); step(b, 40); A('안바빠: 길이 천천히 어려워진다(시계 0.75배)', Math.abs(a.T / b.T - 0.75) < 0.02, a.T.toFixed(1) + ' 대 ' + b.T.toFixed(1)); }
+  { const a = quiet(20, { T: 0 }), b = quiet(0, { T: 0 }); step(a, 40); step(b, 40); A('안바빠: 길이 천천히 어려워진다(시계 0.75배)', Math.abs(a.T / b.T - 0.75) < 0.02, a.T.toFixed(1) + ' 대 ' + b.T.toFixed(1)); }
   // 21 다모아: 새 장소에 닿으면 앞 장소에서 먹은 코인의 반을 더
   S = log(quiet(21, { at: ['yard', 270] })); S.quietZ = 1e12; for (let i = 0; i < 20; i++) addCoin(S, 0.1 + i * 0.12, 0); step(S, 2.6); const c0 = S.coin, pc0 = S.pc; step(S, 1.5); A('다모아: 새 장소에 닿으면 앞 장소에서 먹은 코인의 4할을 더', E(S, 'place') >= 1 && pc0 >= 15 && S.coin - c0 === Math.floor(pc0 * 0.4), '먹은 ' + pc0 + ' → +' + (S.coin - c0));
   // 23 꿀단지: 코인 일흔 개마다 커져서 다 밀고 간다(4초)
@@ -207,32 +208,48 @@ lap('능력');
 
 // ── 첫 판 ──
 {
-  const L = []; let bandOk = 0, holes = 0, before = 0;
-  for (let i = 1; i <= 40; i++) { const S = D.dhRun({ seed: i, pal: 0, tip: 0, runs: 0, dug: 0 }); let t = 0, bandAtTut = null, tDone = -1, tHole = -1; while (!S.over && t < 200) { S.update(1 / 60); t += 1 / 60; if (S.tut.done && tDone < 0) { tDone = t; bandAtTut = S.band; } if (S.dig && tHole < 0) tHole = t; S.ev.length = 0; } L.push(t); if (bandAtTut) bandOk++; if (S.digs >= 1) holes++; if (tHole > tDone) before++; }
-  L.sort((a, b) => a - b); ok('첫 판: 아무것도 안 눌러도 30초 넘게 달린다', L[0] > 30, '가장 짧은 ' + L[0].toFixed(1) + '초, 가운데 ' + L[20].toFixed(1) + '초');
-  ok('첫 판: 배우는 동안에는 반창고가 줄지 않는다', bandOk === 40, bandOk + '/40');
-  ok('첫 판: 굴이 반드시 한 번 나온다(배우기가 끝난 뒤에)', holes === 40 && before === 40, holes + '/40, 끝난 뒤 ' + before);
+  // 만든 아이의 첫 규칙: 부딪히면 죽는다. 무료 부활은 한 번뿐이다. 저장이 빈 첫 판부터 센다
+  let free = 0, twice = 0, seen = 0, alive = 0; const rng = n => { let a = n * 7919 + 13; return () => { a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; };
+  for (const tip of [0, 15]) for (let i = 1; i <= 60; i++) { const S = D.dhRun({ seed: i, pal: 0, tip, runs: tip ? 5 : 0, dug: 0 }), q = rng(i); let t = 0, bands = 0; while (!S.over && t < 240) { if (q() < 1 / 24) [() => S.jump(), () => S.move(1), () => S.move(-1), () => S.duckDo()][Math.floor(q() * 4)](); const h = S.hits, inv = S.invuln() || S.guard, had = S.band; S.update(1 / 60); t += 1 / 60; S.ev.length = 0; if (S.hits > h && !inv) { seen++; if (had && !S.band) bands++; else if (!S.over && !S.invuln()) free++; } } if (bands > 1) twice++; if (!S.over) alive++; }
+  ok('첫 규칙: 마구 눌러도 벌 없는 부딪힘이 하나도 없고 부활은 한 번뿐이며 끝내 죽는다(빈 저장 60판, 배운 저장 60판)', seen > 100 && !free && !twice && !alive, '부딪힘 ' + seen + ', 벌 없음 ' + free + ', 부활 두 번 ' + twice + ', 안 죽음 ' + alive);
+  let hits = 0, still = 0; for (let i = 1; i <= 40; i++) { const S = D.dhRun({ seed: i, pal: 0, tip: 0, runs: 0, dug: 0 }); for (let k = 0; k < 1200; k++) { S.update(1 / 60); S.ev.length = 0; } const d = S.dist; for (let k = 0; k < 600; k++) S.update(1 / 60); hits += S.hits; if (S.hold && S.dist === d) still++; }
+  ok('처음 배우기: 아무것도 안 누르면 부딪히지 않고 장애물 앞에서 멈춰 기다린다', !hits && still === 40, '부딪힘 ' + hits + ', 기다림 ' + still + '/40');
+  let holes = 0, before = 0; for (let i = 1; i <= 40; i++) { const S = play({ seed: i, pal: 0, tip: 0, runs: 0, dug: 0, noAb: 1 }, { ...BOTS.perfect, tut: 1 }, 60); if (S.digs) holes++; if (S.tut.done) before++; }
+  ok('첫 판: 굴이 반드시 한 번 나온다(배우기를 끝내고)', holes === 40 && before === 40, holes + '/40, 배움 ' + before);
   // 처음 배우기를 해내면 좋아!와 함께 tip이 적히고, 못 하면 같은 것이 다시 온다(세 번까지)
   const learned = [], tries = []; const P = play({ seed: 3, pal: 0, tip: 0, runs: 0, dug: 0, noAb: 1 }, { ...BOTS.perfect, tut: 1, on: e => { if (e.k === 'learn') learned.push(e.bit); } }, 60);
   ok('처음 배우기: 옆으로 쓱, 톡 뛰어넘기, 아래로 쓱 숙이기를 차례로 해내면 tip이 적힌다', learned.slice(0, 3).join() === '1,2,4' && !P.over, learned.join());
   const Q = D.dhRun({ seed: 4, pal: 0, tip: 3, runs: 1, dug: 0 }); ok('이미 배운 것은 다시 안 가르친다(tip 3이면 숙이기만)', Q.tut.list.length === 1 && Q.tut.list[0][0] === 4);
-  const Z = D.dhRun({ seed: 4, pal: 0, tip: 0, runs: 0, dug: 0 }); let again = 0, tt = 0; while (!Z.over && tt < 15) { Z.update(1 / 60); tt += 1 / 60; for (const r of Z.rows) if (r.tut === 1 && r.tutFail) again = 1; Z.ev.length = 0; }
-  ok('못 하면 장애물이 튕겨 나가고 같은 것이 다시 온다', again && Z.tut.tries >= 1 && Z.bounces >= 1, 'bounces ' + Z.bounces + ' tries ' + Z.tut.tries);
+  // 배우기 멈춤: 0.8초 앞부터 서서히 느려져 0.36초 앞에서 선다. 간격 2.0초, 사이마다 코인 다섯, 셋을 다 배운 직후엔 멈춰 주지 않는 진짜 장애물 하나
+  { let hi = 0, lo = 9, stop = 0, gap = 0, coins = 0, n = 0;
+    for (let i = 1; i <= 20; i++) { const S = D.dhRun({ seed: i, pal: 0, tip: 0, runs: 0, dug: 0 }); const seen = new Set();
+      for (let k = 0; k < 1500; k++) { const r = S.tut.row; if (r) { const s = (r.z - S.dist) / S.vNow(), d0 = S.dist; if (S.hold > 0.3) { const w = r.tut; if (w === 1) S.move(Math.sign(r.p - S.lane) || 1); else if (w === 2) S.jump(); else S.duckDo(); } S.update(1 / 60); S.ev.length = 0; const f = (S.dist - d0) / (S.vNow() / 60); if (s > 0.84 && s < 0.9) hi = Math.max(hi, f); if (s > 0.37 && s < 0.45) lo = Math.min(lo, f); if (S.hold) stop++; if (!seen.has(r.id)) { seen.add(r.id); n++; if (Math.abs(r.g - 2.0) > 1e-9) gap++; if (S.coinsL.filter(c => c.z > r.z0 && c.z < r.z).length !== 5) coins++; } } else { S.update(1 / 60); S.ev.length = 0; } } }
+    ok('배우기 멈춤: 0.8초 앞까지는 제 빠르기, 0.4초 앞에선 거의 서고, 서 있는 동안 세상이 멈춘다', hi > 0.97 && lo < 0.3 && stop > 0, '0.85초 앞 ' + hi.toFixed(2) + ', 0.4초 앞 ' + lo.toFixed(2) + ', 멈춤 ' + stop);
+    ok('배우기 간격 2.0초, 장애물 사이마다 코인 다섯', n >= 40 && !gap && !coins, n + '줄, 간격 어긋남 ' + gap + ', 코인 어긋남 ' + coins); }
+  { let bad = 0, n = 0; for (let i = 1; i <= 30; i++) { const S = play({ seed: i, pal: 0, tip: 0, runs: 0, dug: 0, noAb: 1 }, { ...BOTS.perfect, tut: 1, hole: 0 }, 14), tr = S.rows.filter(r => r.tut).sort((a, b) => b.z - a.z), f = S.rows.filter(r => !r.tut && r.kind !== 'chest' && !r.endRow).sort((a, b) => a.z - b.z)[0];
+      n++; if (tr.length !== 3 || !f || f.kind !== 'one' || f.cells[f.was + 1] !== 'X' || (f.z - tr[0].z) / f.v >= 2.0) bad++; }
+    ok('셋을 다 배운 직후 2초 안에 멈춰 주지 않는 진짜 장애물(내 갈래가 막힌 하나 막힘)', bad === 0, n + '판 중 ' + bad); }
+  // 마구 누르는 손: 배우는 장애물에는 부딪힐 수 없다(두께, 갈래 사이, 지나는 순간의 손까지). 배운 직후의 진짜 장애물은 아이가 서 있는 갈래를 막는다
+  { let hit = 0, stuck = 0, off = 0, n = 0; for (let pal = 0; pal < PALS.length; pal++) for (let i = 1; i <= 40; i++) { const S = D.dhRun({ seed: i * 31 + pal, pal, tip: 0, runs: 0, dug: 0 }), q = rng(i + pal * 1000); let t = 0; n++;
+      while (!S.over && !S.tut.done && t < 150) { if (q() < [1 / 12, 1 / 24, 1 / 50][i % 3]) [() => S.jump(), () => S.move(1), () => S.move(-1), () => S.duckDo(), () => S.unjump()][Math.floor(q() * 5)](); const b = S.band; S.update(1 / 60); t += 1 / 60; S.ev.length = 0; if (b && !S.band || S.over) hit++; }
+      if (!S.tut.done) { stuck++; continue; } for (let k = 0; k < 30 && !S.rows.some(r => !r.tut && r.kind === 'one'); k++) S.update(1 / 60); const f = S.rows.find(r => !r.tut && r.kind === 'one'); if (!f || f.cells[S.lane + 1] !== 'X') off++; }
+    ok('배우기를 마구 눌러도 부딪히지 않고 누구나 끝까지 배우며, 그 직후의 장애물은 서 있는 갈래를 막는다', !hit && !stuck && !off, n + '판, 부딪힘 ' + hit + ', 못 끝냄 ' + stuck + ', 빗나감 ' + off); }
+  ok('네 번째 판부터 난이도 시계가 12초에서 시작한다(처음 세 판은 0)', D.dhRun({ seed: 1, pal: 0, runs: 3 }).T === 12 && D.dhRun({ seed: 1, pal: 0, runs: 2 }).T === 0 && D.dhRun({ seed: 1, pal: 0, runs: 9, T: 0 }).T === 0 && D.dhRun({ seed: 1, pal: 0, runs: 9, T: 30 }).T === 30);
+  { const S = log(quiet(0, { noAb: 1, T: 0 })); S.band = false; addRow(S, ['X', '.', '.'], 0.6); S.lane = S.lx = -1; step(S, 0.3); S.move(1); step(S, 0.9); const g = S.log.filter(e => e.k === 'gain' && e.n === 2).length;
+    ok('아슬!: 코인 2개와 "+2" 표시, 같은 가로줄에서 두 번은 없다', S.near === 1 && S.coin === 2 && g === 1 && !S.over, S.near + ' ' + S.coin + ' ' + g); }
+  { const S = D.dhRun({ seed: 1, pal: 0, runs: 9, best: 300, top: 500, topName: '가나' }), T2 = D.dhRun({ seed: 1, pal: 0, runs: 9, best: 300, top: 200 }), U = D.dhRun({ seed: 1, pal: 0, runs: 9 });
+    ok('기록 줄: 내 최고와 가장 멀리 간 친구(더 멀 때만)를 그 거리에 놓는다', S.rec.length === 2 && S.rec[0].z === 300 && S.rec[1].z === 500 && S.rec[1].name === '가나' && T2.rec.length === 1 && U.rec.length === 0); }
+  { const S = log(quiet(0, { noAb: 1, T: 0 })); S.band = false; addRow(S, ['X', 'X', 'X'], 0.7); S.fx.thru = 2; step(S, 0.9); ok('능력으로 뚫고 지나는 장애물은 표시가 붙고 먼지가 난다(안 부딪힌다)', !S.over && S.log.some(e => e.k === 'ghost') && S.rows.some(r => r.ghost !== undefined)); }
 }
+const many = require('./dash-many.cjs'), BN = 5;   // 씨앗 묶음 다섯의 평균
 // ── 안 보고 누르는 손 ──
 {
-  const avg = (pal, how, n) => { let t = 0; for (let i = 0; i < n; i++) t += play({ seed: i * 11 + pal * 1009 + 7, pal, tip: 15, runs: 5, dug: 5 }, how, 400).t; return t / n; };
   const M = { '톡만 연타': { mash: [1, 0, 0, 0.15, 0.3] }, '좌우로만': { mash: [0, 0, 1, 0.15, 0.35] }, '아무거나': { mash: [0.4, 0.2, 0.4, 0.2, 0.5] }, '가만히': { idle: 1 } }; let worst = 0, who = '', bad = [];
-  for (let pal = 0; pal < PALS.length; pal++) { const first = avg(pal, { ...BOTS.first, hole: 0.65 }, 40); for (const k in M) { const m = avg(pal, M[k], 40), lim = k === '가만히' && pal === 3 ? 0.4 : 0.3; if (m / first > worst) { worst = m / first; who = PALS[pal].n + ' ' + k; } if (m >= first * lim) bad.push(PALS[pal].n + ' ' + k + ' ' + (m / first * 100).toFixed(0) + '%'); } }
+  const jobs = []; for (let pal = 0; pal < PALS.length; pal++) for (const how of [{ ...BOTS.first, hole: 0.65 }, ...Object.values(M)]) for (let b = 0; b < BN; b++) jobs.push({ how, pal, seeds: [b * 500009 + pal * 1009 + 7, 11, 40], max: 400 });
+  const got = many(jobs); let at = 0; const avg = () => { let t = 0; for (let b = 0; b < BN; b++) t += got[at++][2] / BN; return t; };   // 넣은 차례대로 꺼낸다
+  for (let pal = 0; pal < PALS.length; pal++) { const first = avg(); for (const k in M) { const m = avg(), lim = k === '가만히' && pal === 3 ? 0.4 : 0.3; if (m / first > worst) { worst = m / first; who = PALS[pal].n + ' ' + k; } if (m >= first * lim) bad.push(PALS[pal].n + ' ' + k + ' ' + (m / first * 100).toFixed(0) + '%'); } }
   ok('안 보고 누르는 손(톡만, 좌우로만, 아무거나, 가만히): 누구든 평균 시간이 첫손 봇의 30% 아래(오졸려의 가만히만 40%)', bad.length === 0, '가장 긴 ' + who + ' ' + (worst * 100).toFixed(0) + '%' + (bad.length ? ' 넘은 것 ' + bad.join(', ') : ''));
   lap('안 보고 누르는 손');
-}
-// ── 능력이 켜지나 ──
-{
-  const skip = new Set(['always', 'band']); const no = [], fired = {};
-  for (let pal = 0; pal < PALS.length; pal++) { const A = PALS[pal].ab; if (skip.has(A.on) || A.on === 'air' || A.on === 'pre') continue; let n = 0; for (let i = 0; i < 100; i++) { const S = play({ seed: i * 17 + pal * 31 + 9, pal, tip: 15, runs: 5, dug: 5 }, { ...BOTS.mid, hole: 0.8 }, 600); if (S.used > 0) n++; } fired[PALS[pal].n] = n; if (n <= 90) no.push(PALS[pal].n + ' ' + n); }
-  ok('능력이 켜지나: 보통 봇 100판에서 90판 넘게 한 번은 켜진다(늘 켜진 것과 방방이, 신나라, 차분해 빼고)', no.length === 0, no.length ? '모자란 것 ' + no.join(', ') : '가장 적은 ' + Math.min(...Object.values(fired)));
-  lap('능력이 켜지나');
 }
 // ── 욕심과 땅속의 몫 ──
 {
@@ -245,10 +262,13 @@ lap('욕심');
 const BAL = {};
 {
   const NB = N, how = bn => ({ ...BOTS[bn], hole: BOTS[bn].greed + 0.3 });
-  for (const bn of ['first', 'mid', 'good']) { const R = []; for (let pal = 0; pal < PALS.length; pal++) { let m = 0, c = 0; for (let i = 0; i < NB; i++) { const S = play({ seed: 100000 + i * 13 + 7, pal, tip: 15, runs: 5, dug: 5 }, how(bn), 900); m += S.dist; c += S.coin; } R.push([m / NB, c / NB]); } BAL[bn] = R.map(x => [x[0] / R[0][0], x[1] / R[0][1]]); }
+  const jobs = [], USED = {}; for (const bn of ['first', 'mid', 'good']) for (let pal = 0; pal < PALS.length; pal++) for (let b = 0; b < BN; b++) jobs.push({ how: how(bn), pal, seeds: [100007 + b * 500009, 13, NB], max: 900 });
+  const got = many(jobs); let at = 0; for (const bn of ['first', 'mid', 'good']) { const R = []; for (let pal = 0; pal < PALS.length; pal++) { const x = [0, 0, 0, 0]; for (let b = 0; b < BN; b++) got[at++].forEach((v, i) => { x[i] += v / BN; }); R.push(x); if (bn === 'mid') USED[pal] = x[3] * 100; } BAL[bn] = R.map(x => [x[0] / R[0][0], x[1] / R[0][1]]); }
+  { const L = PALS.map((p, i) => i).filter(i => { const on = PALS[i].ab.on; return !['always', 'band', 'air', 'pre'].includes(on); }), no = L.filter(i => USED[i] <= 90);
+    ok('능력이 켜지나: 보통 봇 100판에서 90판 넘게 한 번은 켜진다(늘 켜진 것과 방방이, 신나라, 차분해 빼고)', no.length === 0, no.length ? '모자란 것 ' + no.map(i => PALS[i].n + ' ' + USED[i].toFixed(1)).join(', ') : '가장 적은 ' + Math.min(...L.map(i => USED[i])).toFixed(1)); }
   const slack = pal => [10, 5, 13].includes(pal) ? 0.05 : 0;   // 손으로 쓰는 능력(방방이, 조용희, 구르미)은 봇에서 0.05쯤 낮게 나와도 둔다(설계)
   const worth = bn => BAL[bn].map(([a, b]) => (a + b) / 2);
-  for (const [bn, lo, hi, name] of [['mid', 0.95, 1.17, '보통'], ['first', 0.88, 1.22, '첫손'], ['good', 0.88, 1.22, '능숙']]) { const w = worth(bn), bad = []; w.forEach((v, i) => { if (i && (v < lo - slack(i) || v > hi)) bad.push(PALS[i].n + ' ' + v.toFixed(2)); }); ok('균형: 쓸모(거리와 코인의 평균)가 ' + name + ' 봇 ' + lo + '~' + hi, bad.length === 0, 'N=' + NB + ' 범위 ' + Math.min(...w.slice(1)).toFixed(2) + '~' + Math.max(...w.slice(1)).toFixed(2) + (bad.length ? ' 벗어난 것 ' + bad.join(', ') : '')); }
+  for (const [bn, lo, hi, name] of [['mid', 0.95, 1.17, '보통'], ['first', 0.88, 1.22, '첫손'], ['good', 0.88, 1.22, '능숙']]) { const w = worth(bn), bad = []; w.forEach((v, i) => { if (i && (v < lo - slack(i) || v > hi)) bad.push(PALS[i].n + ' ' + v.toFixed(2)); }); ok('균형: 쓸모(거리와 코인의 평균)가 ' + name + ' 봇 ' + lo + '~' + hi, bad.length === 0, 'N=' + BN + '×' + NB + ' 범위 ' + Math.min(...w.slice(1)).toFixed(2) + '~' + Math.max(...w.slice(1)).toFixed(2) + (bad.length ? ' 벗어난 것 ' + bad.join(', ') : '')); }
   const weak = []; for (const bn of ['first', 'mid', 'good']) BAL[bn].forEach(([a, b], i) => { if (i && Math.max(a, b) < 0.95 - slack(i)) weak.push(PALS[i].n + ' ' + bn + ' ' + Math.max(a, b).toFixed(2)); });
   ok('균형: 누구나 거리와 코인 가운데 큰 쪽이 0.95 이상', weak.length === 0, weak.join(', '));
   const idx = PALS.map((p, i) => i).filter(i => i && PALS[i].price > 0).sort((a, b) => PALS[a].price - PALS[b].price), half = idx.length >> 1, avgW = L => L.reduce((a, i) => a + worth('mid')[i], 0) / L.length, dif = Math.abs(avgW(idx.slice(half)) - avgW(idx.slice(0, half)));
