@@ -160,7 +160,7 @@ const nap = ms => new Promise(r => setTimeout(r, ms));
   ok('이음매: 별의 합이 그대로고(별을 주지 않는다) 한 바퀴를 돌면 "다섯 게임에서 한 번씩 성공"의 하나', sm.same && sm.plus === 1 && sm.r[1] === 0 && sm.r[2] === 3, JSON.stringify(sm));
   ok('이음매: 첫 화면 한 줄 "친구 3/23"', await p.evaluate(() => { menu(); return document.getElementById('best-dash').textContent; }) === '친구 3/23');
   await p.goto(PAGE.replace(/index\.html.*/, 'index.html') + '?go=dash'); await p.waitForTimeout(500); ok('이음매: ?go=dash로 바로 아지트', await p.isVisible('#denrun') && !p.url().includes('?'), p.url().slice(-30));
-  ok('이음매: 판 단추가 링크이고 이름이 "런"', await p.evaluate(() => { const a = document.querySelector('[data-game=dash]'); return a.tagName === 'A' && a.getAttribute('href') === 'https://kongbros.github.io/offline/?go=dash' && a.querySelector('b').textContent === '런'; })); await p.close();
+  ok('이음매: 판 단추가 링크이고 이름이 "쏙쏙 런!"', await p.evaluate(() => { const a = document.querySelector('[data-game=dash]'); return a.tagName === 'A' && a.getAttribute('href') === 'https://kongbros.github.io/offline/?go=dash' && a.querySelector('b').textContent === '쏙쏙 런!'; })); await p.close();
 
   // ── 검수에서 찾은 결함이 되살아나지 않게 ──
   p = await mk(FAST);

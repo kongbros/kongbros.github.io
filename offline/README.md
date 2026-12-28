@@ -26,7 +26,7 @@
 | 낙서 지우기 | 벽돌깨기 | `src/brick.js` | `docs/games/brick.md` |
 | 쌤 몰래 댄스 | 눈치 | `src/dance.js` | `docs/games/dance.md` |
 | 지우개똥 대왕 | 굴려 키우기 | `src/roll.js` | `docs/games/roll.md` |
-| 런 | 세 갈래 달리기 | `src/dash.js` | `docs/games/dash.md` |
+| 쏙쏙 런! | 세 갈래 달리기 | `src/dash.js` | `docs/games/dash.md` |
 | 범인은 이 안에 | 추리 | `src/clue.js` | `docs/games/clue.md` |
 | 직소 퍼즐 | 퍼즐 | `src/puzzle.js` | `docs/games/puzzle.md` |
 | 달그락 마법학교 | 그리기 주문 | `src/magic.js` | `docs/games/magic.md` |
