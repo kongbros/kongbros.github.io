@@ -86,7 +86,7 @@
 
 ## 시험
 
-설치된 크롬과 playwright를 쓴다. 이 폴더에서 `PLAYWRIGHT=<playwright 모듈 경로> node test/<이름>.cjs`.
+설치된 크롬과 playwright를 쓴다. 이 폴더에서 `PLAYWRIGHT=<playwright 모듈 경로> node test/<이름>.cjs`. 여럿을 돌려 한 줄씩 보려면 `test/all.sh lobby regress offline`, 찍은 화면을 한 장으로 모으려면 `node test/sheet.cjs 나갈파일.png 칸수 칸너비 그림…`.
 
 | 시험 | 언제 |
 |---|---|
