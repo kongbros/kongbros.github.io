@@ -165,7 +165,7 @@ async function playFile(p, ch, n, st, opts = {}) {
     R.par = []; R.cards = []; R.firstHuman = true;
     for (const [ch, mode] of [[0, 'thief'], [3, 'odd']]) for (const n of [2, 3, 4]) { setup(n, ch);
       for (let i = 0; i < 300; i++) {
-        G.lean = i % 3 === 0 ? 2 : 0; hunt(rounds()[G.l]); if (i === 0 && n === 2 && G.t >= 2) R.firstHuman = false;
+        G.lean = i % 3 === 0 ? 2 : 0; hunt(rounds()[G.l]); if (i === 0 && n === 2 && ch === 0 && G.t >= 2) R.firstHuman = false;
         const par = G.who.length;
         if (n === 2) for (let q = 0; q < 3; q++) { const k = G.qs[q], want = mode === 'odd' || G.t !== par ? ans(G.pl[par] ?? G.p, k) : (ans(G.dec, k) ?? G.pans[q]); if (G.pans[q] !== want || (G.t === par && mode === 'thief' && G.dec === G.p)) R.par.push(mode + n); }
         const len = new Set(G.S.map((_, j) => j).filter(j => j < G.who.length).map(j => (secret(j).match(/<span/g) || []).length));
@@ -174,6 +174,16 @@ async function playFile(p, ch, n, st, opts = {}) {
         if (mode === 'odd') for (let j = 0; j < G.who.length; j++) if (/도둑/.test(secret(j))) R.cards.push('쪽지에 도둑');
         G.prev = G.t;
       } }
+    // 앵무새가 정답지도, 다르면 곧 도둑도 되지 않는다
+    { const par = (ch, o) => rep(3000, () => { setup(2, ch); Object.assign(G, o); hunt(rounds()[0]); return G.t === 2; });
+      R.parDebut = par(0, {}); R.parOdd = par(3, {}); R.parAgain = par(0, { again: true }); R.parExtra = par(0, { extra: true });
+      let off = 0, c = 0; for (let i = 0; i < 4000; i++) { setup(2, 0); G.again = true; hunt(rounds()[0]); if (G.t === 2) { c++; off += G.qs.filter((k, q) => G.pans[q] !== ans(G.p, k)).length; } } R.parOff = off / c; }
+    // 다시 하기: 둘째 사건은 새 사건, 귀띔 없음. 질문이 잇달아 겹치지 않음. 짝이 곳마다 셋 이상
+    setup(3, 0); G.again = true; R.again = rounds().every(r => !r.hint && r.escape) && !rounds()[1].case; G.again = false; R.fresh = rounds()[0].hint === 1 && !!rounds()[1].case;
+    R.qrep = rep(3000, () => { setup(3, 0); hunt(rounds()[0]); const a = [...G.qs]; G.l = 1; hunt(rounds()[1]); return G.qs.some(k => a.includes(k)); });
+    { const deg = {}; PAIRS.flat().forEach(x => { deg[x] = (deg[x] || 0) + 1; }); R.deg = Object.keys(deg).filter(x => deg[x] < 3 || pidx(x) < 0); R.dup = new Set(PAIRS.map(x => [...x].sort().join())).size === PAIRS.length;
+      R.thin = PAIRS.filter(([a, b]) => { const ks = keysOf(pidx(a)).filter(k => ans(pidx(b), k) != null), sm = ks.filter(k => ans(pidx(a), k) === ans(pidx(b), k)).length; return sm < 2 || ks.length - sm < 2; }).map(x => x.join('-')); }
+    R.four = PLACES.every((x, q) => similar(q).every(z => STAGE.includes(PLACES[z][1]) === STAGE.includes(x[1])));
     // 21 별
     R.star = []; for (const n of [2, 3, 4]) for (const kind of ['clean', 'fled', 'miss']) { setup(n, 0); hunt(rounds()[0]); const S = G.S.slice(), t = G.t; G.pick = kind === 'miss' ? (t + 1) % S.length : t; G.star = {}; resolve(kind, ''); const s = G.star;
       const want = kind === 'clean' ? Object.fromEntries([[DET, 1], ...S.filter((_, i) => i !== t).map(x => [x, 1])]) : { [S[t]]: kind === 'fled' ? 1 : 2 };
@@ -200,6 +210,8 @@ async function playFile(p, ch, n, st, opts = {}) {
     return R; });
   near(calc.first, 1, 0, '17: 첫 사건 도둑은 사람'); near(calc.after, .4, .03, '17: 다음 판 앵무새 도둑 비율'); near(calc.six, .344, .03, '17: 여섯 판 평균');
   ok(calc.firstHuman, '17: 2명 첫 사건 도둑이 사람이 아님'); ok(calc.q.length === 0, `18: 질문 조건 어긋난 장소 ${calc.q}`); ok(calc.par.length === 0, `19: 앵무새 답 ${calc.par.slice(0, 4)}`);
+  ok(calc.parDebut === 0, '17: 생애 첫 사건에 앵무새가 도둑'); for (const k of ['parOdd', 'parAgain', 'parExtra']) near(calc[k], 1 / 3, .04, `17: 첫 판 앵무새 도둑 ${k}`); near(calc.parOff, .9, .15, '19: 도둑 앵무새가 틀리는 수');
+  ok(calc.again && calc.fresh, `다시 하기: 새 사건·귀띔 ${calc.again} ${calc.fresh}`); ok(calc.qrep < .12, `잇단 판에 같은 질문 ${calc.qrep}`); ok(!calc.deg.length && calc.dup && !calc.thin.length, `22: 짝 ${calc.deg} ${calc.dup} ${calc.thin}`); ok(calc.four, '24: 네 곳에 첫 판 장소가 섞임');
   ok(calc.cards.length === 0, `20/22: ${[...new Set(calc.cards)]}`); ok(calc.odd.length === 0, `22: 잠결 질문 ${calc.odd.slice(0, 3)}`); ok(calc.star.length === 0, `21: 별 ${calc.star}`); ok(calc.starReset === '{}', '21: 파일이 바뀌어도 별이 남음');
   ok(calc.end.length === 0, `파일 1·4 끝 글: ${calc.end}`); ok(calc.gang.length === 0, `23: ${calc.gang}`); ok(calc.exLeft === 0 && !calc.exBtn, `23: 변명 두 번 뒤에도 변명 단추 (${calc.exLeft}, ${calc.exBtn})`);
   ok(calc.fool.length === 0, `24: ${[...new Set(calc.fool)]}`); ok(!calc.second, '24: 둘째 판이 STAGE에서 나옴');

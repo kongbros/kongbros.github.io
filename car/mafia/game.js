@@ -16,26 +16,42 @@ const ratio = (p, k) => PLACES.filter((_, q) => ans(q, k) === ans(p, k)).length 
 const pidx = nm => PLACES.findIndex(x => x[1] === nm);
 const PL = p => `${PLACES[p][0]} ${PLACES[p][1]}`;
 // 도둑 찾기 질문 셋: 62% 아래 둘 + 62~82% 하나. 잠결(p2)은 두 곳이 같은 답 하나(첫 질문) + 갈리는 하나 + 아무거나
-function pickQs(p, p2 = null) {
+// old는 요즘 쓴 열쇠. 될 수 있으면 뒤로 미뤄 같은 질문이 잇달아 나오지 않게 한다
+function pickQs(p, p2 = null, old = []) {
+  const fresh = ks => { ks = mixUp(ks); return [...ks.filter(k => !old.includes(k)), ...ks.filter(k => old.includes(k))]; };
   if (p2 != null) {
-    const ks = keysOf(p).filter(k => ans(p2, k) != null), sm = mixUp(ks.filter(k => ans(p, k) === ans(p2, k))), df = mixUp(ks.filter(k => ans(p, k) !== ans(p2, k)));
-    const rest = mixUp(ks.filter(k => k !== sm[0] && k !== df[0]));
+    const ks = keysOf(p).filter(k => ans(p2, k) != null), sm = fresh(ks.filter(k => ans(p, k) === ans(p2, k))), df = fresh(ks.filter(k => ans(p, k) !== ans(p2, k)));
+    const rest = fresh(ks.filter(k => k !== sm[0] && k !== df[0]));
     return [sm[0], ...mixUp([df[0], rest[0]])];
   }
-  const ks = mixUp(keysOf(p)), r = k => ratio(p, k), lo = ks.filter(k => r(k) < .62), mid = ks.filter(k => r(k) >= .62 && r(k) <= .82);
+  const ks = fresh(keysOf(p)), r = k => ratio(p, k), lo = ks.filter(k => r(k) < .62), mid = ks.filter(k => r(k) >= .62 && r(k) <= .82);
   const mids = mid.slice(0, 1), picks = [...lo.slice(0, 3 - mids.length), ...mids];
   return mixUp(picks);
 }
-// 지난 도둑의 몫은 1, 나머지는 2. 처음(prev 없음)에는 사람 가운데서만
+// 지난 도둑의 몫은 1, 나머지는 2. 처음(prev 없음)에는 humans명 가운데서 똑같이
 function pickThief(m, prev, humans) {
   if (prev == null) return rnd(humans);
   let x = rnd(2 * m - 1); return Array.from({ length: m }, (_, i) => i === prev ? 1 : 2).findIndex(v => (x -= v) < 0);
 }
-const decoy = (p, qs) => { const all = PLACES.map((_, q) => q).filter(q => q !== p), ok = all.filter(q => qs.every(k => ans(q, k) != null)); return pool('decoy', ok.length ? ok : all); };
-const similar = p => mixUp(PLACES.map((_, q) => q).filter(q => q !== p)).map(q => [q, Object.keys(TWO).reduce((s, k) => ans(p, k) == null || ans(q, k) == null ? s : s + (ans(p, k) === ans(q, k) ? 1 : -1), 0)]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
+// 앵무새가 도둑일 때 아는 척하는 곳. 사람 도둑이 틀리는 만큼만 틀리게 고른다(MISS: 셋 가운데 몇 번 틀릴지의 몫). 아무 데나 고르면 “앵무새가 다르면 앵무새”로 굳는다
+const MISS = [0, 0, 0, 1, 1, 1, 1, 1, 2, 2];
+function decoy(p, qs) {
+  const all = PLACES.map((_, q) => q).filter(q => q !== p), full = all.filter(q => qs.every(k => ans(q, k) != null)), ok = full.length ? full : all;
+  const off = q => qs.reduce((s, k) => s + (ans(q, k) == null ? .5 : +(ans(q, k) !== ans(p, k))), 0);
+  const want = MISS[rnd(MISS.length)], gap = q => Math.abs(off(q) - want), best = Math.min(...ok.map(gap)), c = ok.filter(q => gap(q) === best); return c[rnd(c.length)];
+}
+// 잡힌 앵무새가 대는 곳. 다섯에 둘은 맞히고, 틀려도 들은 답과 맞는 그럴듯한 곳을 댄다
+function parrotGuess(p, qs) {
+  if (rnd(5) < 2) return p;
+  const all = PLACES.map((_, q) => q).filter(q => q !== p), n = q => qs.filter(k => ans(q, k) === ans(p, k)).length, best = Math.max(...all.map(n)), c = all.filter(q => n(q) === best); return c[rnd(c.length)];
+}
+// 네 곳은 모두 STAGE이거나 모두 아니다. 섞이면 첫 판은 STAGE인 곳 하나만 골라내면 된다
+const similar = p => mixUp(PLACES.map((_, q) => q).filter(q => q !== p && STAGE.includes(PN(q)) === STAGE.includes(PN(p)))).map(q => [q, Object.keys(TWO).reduce((s, k) => ans(p, k) == null || ans(q, k) == null ? s : s + (ans(p, k) === ans(q, k) ? 1 : -1), 0)]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
 
 // ---- 판 정보
-const rounds = () => G.extra ? [{ ...FILES[G.ch].rounds[1], case: null, hint: 0 }] : FILES[G.ch].rounds;
+// 끝까지 해 본 파일을 다시 하면(again) 둘째 사건은 새 사건이고, 귀띔 없이 첫 판부터 도둑의 마지막 기회가 있다
+const rounds = () => G.extra ? [{ ...FILES[G.ch].rounds[1], case: null, hint: 0 }] : !G.again ? FILES[G.ch].rounds
+  : FILES[G.ch].rounds.map((r, i) => r.case ? { ...r, case: i ? null : r.case, hint: 0, escape: 1, needs: [...new Set([...r.needs, 'escape'])] } : r);
 const T = k => pool('t.' + k, TALK[k]);
 const gneed = () => Math.max(1, Math.min(GANGSUM[G.who.length].need + 1, GANGSUM[G.who.length].need + (G.gd || 0)));
 const gfill = () => ({ 셈: GANGSUM[G.who.length].text, n: gneed() });
@@ -65,7 +81,7 @@ function secret(i) {
 }
 
 // ---- 시작과 끝
-function begin(ch, extra = false) { G = { who: [...who], ch, l: 0, s: rnd(who.length), star: {}, win: 0, tot: 0, clean: 0, lean: 0, prev: null, extra, talk: '' }; go('intro', {}, FILES[ch].intro.join(' ')); }
+function begin(ch, extra = false) { G = { who: [...who], ch, l: 0, s: rnd(who.length), star: {}, win: 0, tot: 0, clean: 0, lean: 0, prev: null, extra, again: prog[ch] != null, talk: '' }; go('intro', {}, FILES[ch].intro.join(' ')); }
 function redo() {
   if (['intro', 'end', 'party', 'award', 'prized'].includes(G.at)) return render();
   if (['res', 'rs'].includes(G.at)) G.l++;
@@ -106,7 +122,10 @@ function hunt(r) {
   const n = G.who.length, odd = r.mode === 'odd', S = n === 2 ? [...G.who, PARROT] : [...G.who], par = n;
   let p, p2 = null;
   if (odd) { [p, p2] = mixUp(PAIRS[draw('pair', PAIRS.length)].map(pidx)); } else p = draw('place', PLACES.length);
-  const t = pickThief(S.length, G.prev, n), qs = pickQs(p, p2), pl = S.map((_, i) => i === t ? (odd ? p2 : null) : p);
+  // 생애 첫 사건만 도둑이 꼭 사람이다. 다른 파일의 첫 판까지 그러면 앵무새의 답이 정답지가 된다
+  const debut = G.ch === 0 && G.l === 0 && !G.again && !G.extra;
+  const t = pickThief(S.length, G.prev, debut ? n : S.length), old = load('oldq', []), qs = pickQs(p, p2, old), pl = S.map((_, i) => i === t ? (odd ? p2 : null) : p);
+  save('oldq', [...qs, ...old].slice(0, 6));
   const dec = S.length > n && t === par && !odd ? decoy(p, qs) : null;
   const pans = S.length > n ? qs.map(k => ans(pl[par] ?? dec, k) ?? rnd(2)) : [];
   const hl = !odd && G.lean >= 2 ? 1 : 0, wl = G.lean <= -2 ? 1 : 0, hint = !odd && (r.hint || hl) ? 1 : 0;
@@ -192,7 +211,7 @@ const A = {
     const th = G.S[G.t], r = rounds()[G.l];
     if (G.pick !== G.t) return resolve('miss', fill(T('miss'), { 이름: th }) + ' ' + whereSay() + ' ' + fill(T('bye'), { 이름: th }));
     if (!r.escape) return resolve('clean', T('caught') + ' ' + whereSay());
-    if (G.t === G.who.length) { const g = rnd(4) === 0 ? G.p : pool('wrong', PLACES.map((_, q) => q).filter(q => q !== G.p)), ok = g === G.p; return resolve(ok ? 'fled' : 'clean', `${fill(T('escape'), { 이름: th })} ${PN(g)}! ${T(ok ? 'fled' : 'clean')}${ok ? '' : ' ' + whereSay()}`); }
+    if (G.t === G.who.length) { const g = parrotGuess(G.p, G.qs), ok = g === G.p; return resolve(ok ? 'fled' : 'clean', `${fill(T('escape'), { 이름: th })} ${PN(g)}! ${T(ok ? 'fled' : 'clean')}${ok ? '' : ' ' + whereSay()}`); }
     go('last', { show: 0 }, T('caught') + ' ' + fill(T('escape'), { 이름: th }));
   },
   show() { go('last', { show: 1 }, fill(T('answer'), { 장소: PN(G.p) })); },

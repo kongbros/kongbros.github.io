@@ -33,7 +33,9 @@ const callCard = ci => { const c = G.cards[ci];
 const mineTotal = () => G.who.length === 2 ? 4 : G.who.length;
 // 사또는 화면을 못 본다. 지금 줄, 엽전, 정답은 반드시 소리로도 나온다
 const rowSay = row => `지금 줄은, 작은 쪽부터 ${row.map(i => lab(G.cards[i])).join(', ')}.`;
-const fullTalk = row => [rowSay(row), line().cry ? TALK.cryAsk[0] : '', TALK[line().bet ? 'bet' : 'flip'][0]].filter(Boolean).join(' ');
+const fullTalk = row => [rowSay(row), line().cry ? TALK.cryAsk[0] : '', line().bet ? betSay() : '', TALK[line().bet ? 'bet' : 'flip'][0]].filter(Boolean).join(' ');
+// 장담은 지금 엽전을 알아야 고를 수 있다
+const betSay = () => `지금 엽전은 ${COUNT[G.coin] || '하나도 없고'}, 목표는 ${COUNT[G.goal[0]]}.`;
 const titlesSay = () => G.set.map((s, i) => `${NUMW[i]} 번, ${s}.`).join(' ');
 function coinSay(got) {
   const c = G.coin + got, [a, b] = G.goal, now = got ? `엽전 ${COUNT[got]}!` : '엽전은 못 얻었습니다.';
@@ -52,6 +54,7 @@ const rail = n => `<span class="rail">${n ? `<i style="left:${n}%"></i>` : ''}</
 const ends = t => `<span class="ends"><span>1 ${esc(t.lo)}</span><span>100 ${esc(t.hi)}</span></span>`;
 const topicRow = t => `<div class="topic"><span class="emo">${t.pic}</span><h2>${esc(title(t))}</h2></div>`;
 const tagC = c => c.o === -1 ? 'boss' : c.o === -2 ? 'dol' : 't' + (c.d ?? 2);
+const pad = ok => `<div class="shown">${G.key || '?'}</div><div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => btn('dig', d, { c: 'alt', i: d, fast: 1 })).join('')}${btn('del', '지우기', { c: 'alt', fast: 1 })}${btn('dig', 0, { c: 'alt', i: 0, fast: 1 })}${btn('guess', ok, { c: 'go', off: !(+G.key >= 1 && +G.key <= 100) })}</div>`;
 const stamp = (t, no) => `<div class="stamp ${no ? 'no' : ''}">${esc(t)}</div>`;
 
 // 꾹 누르는 동안만 보이는 비밀. i는 사람 번호
@@ -84,8 +87,8 @@ function startLine() {
   need.length ? go('rule', { need }, RULE[need[0]].say) : newLine();
 }
 function newLine() {
-  const L = line(); Object.assign(G, { row: [], q: [], lift: null, bet: 0, r: 0, got: 0, h: 0, key: '', np: null, nb: null, rec: '' });
-  if (L.mode === 'torn') { const set = mixUp(TORN[draw('torn', TORN.length, i => TORN[i].lv === L.lv)].opts); Object.assign(G, { set, real: rnd(3), ns: [5 + rnd(21), 35 + rnd(31), 80 + rnd(18)] });
+  const L = line(); Object.assign(G, { row: [], q: [], lift: null, bet: 0, r: 0, got: 0, h: 0, key: '', ans: 0, rec: '' });
+  if (L.mode === 'torn') { const set = mixUp(TORN[draw('torn', TORN.length, i => TORN[i].lv === L.lv)].opts); Object.assign(G, { set, real: rnd(3), ns: [...mixUp([5 + rnd(21), 35 + rnd(31)]), 80 + rnd(18)] });   // 마지막만 늘 큰 수
     return go('pick', {}, `${L.scene} ${titlesSay()}`); }
   if (L.easy) return A.topic(draw('TTOPICS', TOPICS.length, x => TOPICS[x].easy));
   const two = twoTopics(); go('pick', { two }, `${L.scene} ${pool('pick', TALK.pick)} ${two.map((t, i) => `${NUMW[i]} 번, ${title(LIST[L.list][t], true)}.`).join(' ')}`);
@@ -119,12 +122,12 @@ const V = {
     return `${bar()}<div class="topic"><span class="emo">${tp().pic}</span><h2>${esc(title(tp()))}</h2></div><div class="col">${G.row.map((ci, k) => { const up = k < G.r; return `<div class="hopae${up ? ' up' : ''}${up && k && ns[k] < ns[k - 1] ? ' bad' : ''}${k === G.r - 1 ? ' now' : ''}"><span>${esc(lab(G.cards[ci]))}</span><b>${up ? ns[k] : '?'}</b></div>`; }).join('')}</div>${bubble()}
     ${done ? `<div class="verdict">${stamp(STAMP.line[Math.min(s.bad, 2)], s.bad)}<span>엽전 +${G.got}</span></div>${btn('after', '다음', { c: 'go push' })}` : btn('turn', `${G.r + 1}번째 뒤집기`, { c: 'go push' })}`; },
   mine: () => { const t = tp(), done = G.h >= mineTotal();
-    return `${bar()}${topicRow(t)}${bubble()}${done ? `<div class="shown">${G.key || '?'}</div><div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => btn('dig', d, { c: 'alt', i: d, fast: 1 })).join('')}${btn('del', '지우기', { c: 'alt', fast: 1 })}${btn('dig', 0, { c: 'alt', i: 0, fast: 1 })}${btn('guess', '이 숫자다!', { c: 'go', off: !(+G.key >= 1 && +G.key <= 100) })}</div>`
+    return `${bar()}${topicRow(t)}${bubble()}${done ? pad('이 숫자다!')
       : `<h2>${esc(speaker(G.h))} 차례</h2><p class="soft">${G.h + 1} / ${mineTotal()}번째 한마디</p>${btn('said', '한마디 했어요', { c: 'go push' })}`}`; },
   torn: () => `${bar()}<h2>${RULE.torn.name}</h2>${bubble()}${G.h < 3 ? `<div class="say"><span>${esc(speaker(G.h))}</span><b>숫자 ${G.ns[G.h]}</b></div>` : ''}
     <div class="titles">${G.set.map((s, i) => btn('pickT', esc(s), { c: 'alt big', i, off: G.h < 1 })).join('')}</div>${G.h ? `<p class="center">지금 맞히면 엽전 ${tornCoin(G.h, 1)}닢</p>` : '<p class="soft small center">한마디를 들어야 맞힐 수 있어요.</p>'}${G.h < 3 ? btn('said', '한마디 했어요', { c: 'go push' }) : ''}`,
-  satto: () => { const t = tp(); return `${bar()}${topicRow(t)}${bubble()}<p class="soft small">가장 가까운 사람</p><div class="pick2">${G.who.map((n, i) => btn('sp', esc(n), { c: 'alt' + (G.np === i ? ' on' : ''), i })).join('')}</div>
-    <p class="soft small">숫자 차이</p><div class="pick2">${['5 안쪽', '12 안쪽', '20 안쪽', '더 멀다'].map((n, i) => btn('sb', n, { c: 'alt' + (G.nb === i ? ' on' : ''), i })).join('')}</div>`; },
+  // 백성은 의논해 숫자 하나, 다음은 사또의 정답. 차이는 폰이 셈한다
+  satto: () => `${bar()}${topicRow(tp())}${bubble()}<p class="soft small">${G.h ? `백성의 숫자는 ${G.ans}. 사또가 밝힌 정답을 눌러요.` : '의논해서 정한 숫자 하나를 눌러요.'}</p>${pad(G.h ? '정답!' : '이 숫자요!')}`,
   res: () => `${bar()}${stamp(G.rs.big, G.rs.no)}<p class="center">${esc(G.rs.small)}</p><p class="center">엽전 +${G.got}</p>${bubble()}${btn('after', '다음', { c: 'go push' })}`,
   quiz: () => `${top_('임금님은 누구?')}${bubble()}<div class="titles">${QUIZ.opts.map((o, i) => btn('qz', o, { c: 'alt big', i })).join('')}</div>`,
   quiz2: () => `${top_('임금님 행차')}<div class="pic">👑</div>${bubble()}${btn('fin', '다음', { c: 'go push' })}`,
@@ -141,7 +144,7 @@ const A = {
   topic(t) {
     const L = line(), T = LIST[L.list][t]; G.t = t; G.mods = mixUp(MODS).slice(0, 3);
     if (L.mode === 'line') deal(T); if (L.mode === 'mine') G.num = 1 + rnd(100);
-    if (L.mode === 'satto') return go('satto', { np: null, nb: null }, `${topicSay(T)} ${TALK.satto[0]}`);
+    if (L.mode === 'satto') return go('satto', { h: 0, key: '', ans: 0 }, `${topicSay(T)} ${TALK.satto[0]}`);
     const turn = L.mode === 'line' ? [...new Set(G.cards.filter(c => c.o >= 0).map(c => c.o))] : Array.from({ length: G.who.length }, (_, j) => (G.s + G.l + j) % G.who.length);
     go('peek', { turn, ti: 0, i: turn[0], rec: '' }, peekTalk(0));
   },
@@ -166,17 +169,20 @@ const A = {
     go('show', o, t.trim());
   },
   said() { const h = G.h + 1; go(line().mode, { h }, line().mode === 'mine' ? mineTalk(h) : tornTalk(h)); },
-  dig(d) { const key = (G.key + d).replace(/^0+/, '').slice(0, 3); go('mine', { key }, G.talk, true); },
-  del() { go('mine', { key: G.key.slice(0, -1) }, G.talk, true); },
+  dig(d) { const key = (G.key + d).replace(/^0+/, '').slice(0, 3); go(G.at, { key }, G.talk, true); },
+  del() { go(G.at, { key: G.key.slice(0, -1) }, G.talk, true); },
   guess() {
+    if (G.at === 'satto') return A.stand();
     const d = Math.abs(+G.key - G.num), c = nearCoin(d);
     go('res', { got: c, coin: G.coin + c, rs: { big: String(G.num), small: d ? `${G.key}라고 하셨어요. 차이는 ${d}.` : '딱 맞혔어요!' } }, `정답은 ${G.num}! ${d ? `차이는 ${d}. ` : ''}${pool(d === 0 ? 'mineExact' : 'mine' + c, TALK[d === 0 ? 'mineExact' : 'mine' + c])} ${coinSay(c)}`);
   },
   pickT(i) { const ok = i === G.real, c = tornCoin(G.h, ok);
     go('res', { got: c, coin: G.coin + c, rs: { big: G.set[G.real], small: ok ? '맞았다!' : `${G.set[i]}(이)라고 하셨어요.`, no: !ok } }, `${pool(ok ? 'tornYes' : 'tornNo', TALK[ok ? 'tornYes' : 'tornNo'])} 진짜 제목은, ${G.set[G.real]}. ${coinSay(c)}`); },
-  sp(i) { go('satto', { np: i }, G.talk, true); if (G.nb != null) A.fin2(); }, sb(i) { go('satto', { nb: i }, G.talk, true); if (i === 3 || G.np != null) A.fin2(); },
-  fin2() { const c = 3 - G.nb, k = 'satto' + c, name = G.nb === 3 ? '' : G.who[G.np];
-    go('res', { got: c, coin: G.coin + c, rs: { big: name || '아무도', small: ['5 안쪽', '12 안쪽', '20 안쪽', '더 멀다'][G.nb] } }, `${fill(pool(k, TALK[k]), { 이름: name })} 차이는 ${['5 안쪽', '12 안쪽', '20 안쪽', '20보다 멉니다'][G.nb]}. ${coinSay(c)}`); },
+  stand() {
+    if (!G.h) return go('satto', { h: 1, ans: +G.key, key: '' }, fill(TALK.sattoAsk[0], { 수: G.key }));
+    const n = +G.key, d = Math.abs(G.ans - n), c = nearCoin(d), k = 'satto' + c;
+    go('res', { got: c, coin: G.coin + c, num: n, rs: { big: String(n), small: d ? `백성의 숫자는 ${G.ans}. 차이는 ${d}.` : '딱 맞혔어요!' } }, `정답은 ${n}! ${d ? `차이는 ${d}. ` : '딱 맞혔습니다! '}${pool(k, TALK[k])} ${coinSay(c)}`);
+  },
   after() { G.l++; if (G.l < chap().lines.length) startLine(); else if (chap().last) go('quiz', {}, `${QUIZ.ask} ${QUIZ.opts.map((o, i) => `${NUMW[i]} 번, ${o}.`).join(' ')}`); else A.end(); },
   qz(i) { go('quiz2', { qa: i }, `${i === QUIZ.right ? QUIZ.yes : QUIZ.no} ${QUIZ.tell} ${QUIZ.after}`); },
   fin() { A.end(); },

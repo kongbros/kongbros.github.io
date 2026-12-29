@@ -49,8 +49,8 @@ async function inv(page, w, s, tag) {
       line: () => G.q.length ? [G.cards[G.q[0]].o === -1 ? tp().boss[0] : G.cards[G.q[0]].o === -2 ? tp().dol[0] : lab(G.cards[G.q[0]])] : [],
       mine: () => G.h < mineTotal() ? [speaker(G.h)] : ['숫자', ...(L.ask ? ['되물으실'] : [])],
       torn: () => [...(G.h < 3 ? [speaker(G.h), `숫자는 ${G.ns[G.h]}`] : G.set), ...(G.h ? [`맞히면 엽전 ${COUNT[tornCoin(G.h, 1)]}`] : [])],
-      satto: () => [title(tp(), true), tp().lo, tp().hi, '숫자 하나', '정답'],
-      res: () => [G.got ? `엽전 ${COUNT[G.got]}` : '엽전은 못', ...(L.mode === 'mine' ? [`정답은 ${G.num}!`, ...(+G.key === G.num ? [] : [`차이는 ${Math.abs(+G.key - G.num)}.`])] : L.mode === 'torn' ? [G.set[G.real]] : ['차이는 ', ...(G.nb < 3 ? [G.who[G.np]] : [])])],
+      satto: () => G.h ? [`백성들의 숫자는 ${G.ans}!`, '정답을 밝히'] : [title(tp(), true), tp().lo, tp().hi, '숫자 하나', '의논', '정답'],
+      res: () => [G.got ? `엽전 ${COUNT[G.got]}` : '엽전은 못', ...(L.mode === 'mine' ? [`정답은 ${G.num}!`, ...(+G.key === G.num ? [] : [`차이는 ${Math.abs(+G.key - G.num)}.`])] : L.mode === 'torn' ? [G.set[G.real]] : [`정답은 ${G.num}!`, ...(G.ans === G.num ? ['딱 맞혔'] : [`차이는 ${Math.abs(G.ans - G.num)}.`])])],
       show: () => G.r === G.row.length ? [G.got ? `엽전 ${COUNT[G.got]}` : '엽전은 못'] : [],
       quiz: () => QUIZ.opts, quiz2: () => [QUIZ.tell], end: () => [STAMP.end[G.medal], G.coin ? COUNT[G.coin] : '하나도 없'], award: () => G.aw == null ? ['누구의 말'] : [chap().next || ''],
     }[G.at];
@@ -91,7 +91,7 @@ async function play(page, w, o) {
     else if (at === 'line') {
       const q = await page.evaluate(() => G.q.length);
       // 17: 사또는 화면을 못 본다. 줄이 다 서면 지금 줄과 고를 말이 소리로 나온다(옮긴 뒤에도)
-      const heard = () => page.evaluate(() => G.talk.includes(G.row.map(i => lab(G.cards[i])).join(', ')) && G.talk.includes(line().bet ? '틀림없다' : '뒤집어라') && G.talk.includes('억울한 자') === !!line().cry);
+      const heard = () => page.evaluate(() => G.talk.includes(G.row.map(i => lab(G.cards[i])).join(', ')) && G.talk.includes(line().bet ? '틀림없다' : '뒤집어라') && G.talk.includes('억울한 자') === !!line().cry && (!line().bet || G.talk.includes(betSay())));
       if (!q) { ok(await heard(), '17: 다 선 줄을 소리로 안 알림');
         if (Math.random() < .5) { await press(page, '[data-a="lift"] >> nth=0'); await press(page, '.gapb:not([disabled]) >> nth=-1'); ok(await heard(), '17: 고친 줄을 소리로 안 알림'); } }
       if (q) {
@@ -121,8 +121,11 @@ async function play(page, w, o) {
         const more = x.l > 0 ? x.l : 0; if (x.h <= more && x.h < 3) { await press(page, '[data-a="said"]'); continue; }
         const wrong = x.l === 2 && Math.random() < .5, pick = wrong ? (x.real + 1) % 3 : x.real; await press(page, `[data-a="pickT"][data-i="${pick}"]`);
         const g = await page.evaluate(() => G.got); ok(g === (wrong ? 0 : [0, 4, 3, 2][x.h]), `13: 염소 엽전 h${x.h} ${wrong ? '틀림' : '맞힘'} → ${g}`); } }
-    else if (at === 'satto') { const b = Math.floor(Math.random() * 4); await press(page, `[data-a="sb"][data-i="${b}"]`); if (b < 3) await press(page, '[data-a="sp"][data-i="0"]');
-      ok(await page.evaluate(() => G.at) === 'res', '사또 줄이 결과로 안 감'); }
+    else if (at === 'satto') { // 12: 백성의 숫자, 사또의 정답을 차례로 누르면 폰이 차이를 셈한다
+      const a = 1 + rnd0(100), n = Math.random() < .2 ? a : Math.max(1, Math.min(100, a + rnd0(51) - 25)), type = async v => { ok(await page.locator('[data-a="guess"][disabled]').count() === 1, '사또 줄: 숫자 없이 넘어감'); for (const d of String(v)) await press(page, `[data-a="dig"][data-i="${d}"]`); await press(page, '[data-a="guess"]'); };
+      if (await page.evaluate(() => G.h) === 0) { await type(a); ok(await page.evaluate(v => G.at === 'satto' && G.h === 1 && G.ans === v && G.key === '', a), '사또 줄: 백성의 숫자가 안 남음'); await inv(page, w, await S(page), tag + '정답'); }
+      const said = await page.evaluate(() => G.ans); await type(n); const r = await page.evaluate(() => [G.at, G.got]), d = Math.abs(said - n);
+      ok(r[0] === 'res', '사또 줄이 결과로 안 감'); ok(r[1] === (d <= 5 ? 3 : d <= 12 ? 2 : d <= 20 ? 1 : 0), `12: 사또 줄 엽전 차이${d} → ${r[1]}`); }
     else if (at === 'res') { ok(await page.evaluate(() => /엽전/.test(G.talk) && (line().mode === 'mine' ? G.talk.includes(`정답은 ${G.num}!`) : line().mode === 'torn' ? G.talk.includes(`진짜 제목은, ${G.set[G.real]}.`) : true)), `17: 정답·엽전이 소리에 없음 ${s.mode}`); await stampSeen(page, at); await press(page, '[data-a="after"]'); }
     else if (at === 'quiz') { ok(s.ch === 5 && s.l === 3, '16: 퀴즈 자리가 6장 셋째 줄 뒤가 아님'); await press(page, `[data-a="qz"][data-i="${qa}"]`); }
     else if (at === 'quiz2') { ok(await page.evaluate(() => /과인이/.test(G.talk)), '16: 임금님 장면 글이 없음'); await press(page, '[data-a="fin"]'); }
@@ -165,6 +168,10 @@ async function pure(page) {
         if (G.cards.filter(c => c.o >= 0).some(c => c.o >= w)) bad('10: 주인 번호'); }
     });
     o.cut = cut; o.runs = runs;
+    // 대감의 자리가 양 끝으로 굳지 않는다. 염소의 셋은 단계마다 여섯 벌, 서로 다른 제목
+    for (const [k, set] of Object.entries(LIST)) if (set.filter(t => t.boss[1] >= 20 && t.boss[1] <= 80).length * 3 < set.length) bad(`대감의 숫자가 양 끝에 몰림 ${k}`);
+    for (const lv of [1, 2, 3]) if (TORN.filter(t => t.lv === lv).length < 6) bad(`염소 제목 부족 ${lv}`);
+    if (TORN.some(t => new Set(t.opts).size !== 3)) bad('염소 제목 겹침');
     // 15: 되풀이 없는 뽑기와 큰 줄의 사또 주제
     localStorage.removeItem(KEY + 'deck.z'); const a = Array.from({ length: SOUNDS.length }, () => draw('z', SOUNDS.length)); if (new Set(a).size !== SOUNDS.length) bad('15: 주제가 되풀이됨');
     const sat = TOPICS.filter(t => t.satto).length; if (sat < 3) bad('15: 사또 주제 부족');

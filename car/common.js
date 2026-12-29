@@ -53,12 +53,12 @@ const peekBox = () => `<button class="peek" id="peek" aria-label="꾹 누르면 
 function homeView() {
   const next = Math.max(0, GAME.chapters.findIndex((_, i) => prog[i] == null)), ch = GAME.chapters[next];
   return `${GAME.art}<h1>${GAME.title}</h1><p class="soft small" id="off">${offline}</p><p class="drive">${SAFE}</p>
-    ${note ? `<p class="note">${esc(note)}</p>` : ''}${G ? btn('resume', '이어서 하기') : ''}${btn('begin', `${next + 1}장 ${ch.name}`, { i: next, c: G ? 'alt' : 'go' })}
+    ${note ? `<p class="note">${esc(note)}</p>` : ''}${G ? btn('resume', '이어서 하기') : ''}${btn('begin', `${next + 1}${GAME.chUnit || '장'} ${ch.name}`, { i: next, c: G ? 'alt' : 'go' })}
     <h2>같이 탄 사람</h2><p class="soft small">운전자는 빼고 두 명부터 네 명까지예요.</p>
     <div class="names">${who.map((n, i) => `<div><input data-i="${i}" value="${esc(n)}" maxlength="8" aria-label="${i + 1}번째 사람 이름">${who.length > 1 ? `<button data-a="drop" data-i="${i}" aria-label="${esc(n)} 빼기">−</button>` : ''}</div>`).join('')}</div>
     <div class="row">${who.length < 4 ? btn('add', '한 명 더', { c: 'alt' }) : ''}${btn('sound', `읽어 주기 ${sound ? '켜짐' : '꺼짐'}`, { c: 'alt' })}</div>
     <h2>하는 법</h2><ol>${HOW.map(t => `<li>${t}</li>`).join('')}</ol>${btn('rules', '하는 법 들려주기', { c: 'alt' })}
-    <details class="chs"><summary>이야기 고르기</summary>${GAME.chapters.map((c, i) => `<button class="alt" data-a="begin" data-i="${i}">${c.pic} ${i + 1}장 ${c.name}${prog[i] == null ? '' : ` <small>${GAME.medals[prog[i]]}</small>`}</button>`).join('')}</details>${GAME.foot ? GAME.foot() : ''}`;
+    <details class="chs"><summary>이야기 고르기</summary>${GAME.chapters.map((c, i) => `<button class="alt" data-a="begin" data-i="${i}">${c.pic} ${i + 1}${GAME.chUnit || '장'} ${c.name}${prog[i] == null ? '' : ` <small>${GAME.medals[prog[i]]}</small>`}</button>`).join('')}</details>${GAME.foot ? GAME.foot() : ''}`;
 }
 function helpView() {
   if (typeof over === 'number') return `<div class="top"><span>다시 보기</span></div><h2>${esc(G.who[over])}만 봐요</h2>${peekBox()}<button id="next" hidden></button>${btn('back', '다 봤어요')}`;
@@ -106,7 +106,7 @@ const BASE = {
   sound() { sound = !sound; save('sound', sound); if (!sound) hush(); render(); if (sound) say('이렇게 읽어 드려요.'); },
   rules: () => say(RULES), read: () => say(G.talk),
   help() { hush(); over = 'help'; render(); scrollTo(0, 0); }, who() { over = 'who'; render(); }, again(i) { over = i; render(); },
-  rule() { over = 'rule'; render(); say(ruleText()); }, back() { hush(); over = null; render(); }, redo() { over = null; redo(); },
+  rule() { over = 'rule'; render(); say(ruleText()); }, back() { hush(); over = null; render(); if (G.talk) say(G.talk); }, redo() { over = null; redo(); },
 };
 addEventListener('popstate', () => { if (!home) toHome(); });
 // 연달아 눌려 두 단계가 한꺼번에 넘어가지 않게 0.35초 안의 두 번째 누름은 버린다(data-fast는 빼고)
