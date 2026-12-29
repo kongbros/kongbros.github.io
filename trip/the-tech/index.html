@@ -58,6 +58,9 @@ summary{display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointe
 .tt{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;width:100%;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);border-left:5px solid #9aa5bb;border-radius:10px;padding:11px 12px;margin-top:7px}
 .tt small{display:block;color:var(--sub);font-size:13px;line-height:1.45;margin-top:2px}.tt .all{color:var(--ink)}.tt strong{flex:none;font-size:14px;text-align:right;max-width:40%}
 .tt.on{border-left-color:var(--ok)}.tt.on strong{color:var(--ok)}.tt.soon{border-left-color:#e5263c;background:#fff4f4}.tt.soon strong{color:#c1172c}.tt.end{opacity:.5}
+.fo{background:#fff;border:1px solid var(--line);border-top:5px solid var(--c);border-radius:12px;padding:10px 0 6px;margin:0 -8px 14px}.fo h3{margin:0 12px 4px;font-size:18px;color:var(--c)}.fo svg{display:block;width:100%}.fo .info{margin:8px}
+.here{font-style:normal;font-size:12px;background:#1677ff;color:#fff;border-radius:6px;padding:2px 7px;vertical-align:middle}
+#floors,#time,#skate{scroll-margin-top:60px}
 </style>
 </head>
 <body>
@@ -76,11 +79,13 @@ summary{display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointe
 <div class="ms" id="ms"></div>
 <div class="row"><button id="arr" class="main"></button><button id="skip">건너뛰기</button></div>
 <p id="pace" class="sub"></p>
-<p><a href="#time">오늘 체험·영화 시간표 보기</a></p>
+<p><a href="#time">오늘 시간표</a> · <a href="#floors">층별 전체 지도</a></p>
 </section>
-<div class="tabs" id="tabs" style="margin-top:14px"></div>
-<div class="info" id="info" aria-live="polite">지도의 동그라미를 누르면 설명이 나옵니다. 위 단추로 다른 층도 볼 수 있습니다.</div>
-<p class="sub">실내에서는 GPS가 층과 방을 구별하지 못해 자동으로 잡지 않습니다. 「다 봤어요」를 누르면 위치가 그곳으로 옮겨집니다. 길은 공식 지도를 보고 그린 것이라 현장 통로와 조금 다를 수 있습니다.</p>
+<h2 id="floors">층별 전체 지도</h2>
+<p class="sub">번호 순서대로 점선을 따라 돕니다. 노란 테두리는 꼭 가기, 초록은 본 곳, 파란 점은 지금 계신 곳입니다. 번호나 이름을 누르면 할 것이 나옵니다.</p>
+<div id="ov"></div>
+<div class="info" id="info" aria-live="polite" hidden></div>
+<p class="sub">실내에서는 GPS가 층과 방을 구별하지 못해 위치를 직접 골라야 합니다. 길은 공식 지도를 보고 그린 것이라 현장 통로와 조금 다를 수 있습니다.</p>
 
 <h2 id="time">오늘 시간표</h2>
 <p class="sub">시작이 가까운 순서입니다. 누르면 그곳까지 길을 안내합니다.</p>
@@ -169,7 +174,7 @@ const Q={
 '드림 가든':['★팔을 벌려 큰 나무가 되어 보기','생물에게 날갯짓을 가르쳐 날려 보기','떠다니는 것을 잡아 내 모습 바꾸기','★내 움직임으로 지은 하이쿠(짧은 시) 받아 읽기'],
 'AI 샌드박스':['AI가 내 몸을 어떻게 알아보는지 화면에서 찾기'],
 '건강 기술':['★암을 찾는 개처럼 내 코로 냄새 맞히기','아기를 가장 따뜻하게 할 재료 찾기','피부와 장기를 찍어 내는 3D 프린터 이야기 보기','열화상 화면을 찾으면 벽에 손자국 남기기'],
-'바이오디자인 스튜디오':['★나만의 생물을 설계해 큰 화면에 풀어놓기(Creature Creation Station)','내 생물이 다른 생물과 어떻게 노는지 지켜보기','★진짜 실험 도구로 색깔 박테리아 만들기(Living Colors Lab, 10세 미만은 어른과 짝)','동물 털 무늬의 유전 암호 바꿔 보기(Bio Basics)'],
+'바이오디자인 스튜디오':['★나만의 생물을 설계해 큰 화면에 풀어놓기(명령 조각을 고리에 끼우고, 스포이트로 시험한 뒤 Release)','내 생물이 다른 생물과 어떻게 노는지 지켜보기','★진짜 실험 도구로 색깔 박테리아 만들기(Living Colors Lab, 10세 미만은 어른과 짝)','동물 털 무늬의 유전 암호 바꿔 보기(Bio Basics)'],
 '바이오팅커링 랩':['★박테리아로 바이오 돌 만들어 보기(오전 마지막 회 12:30)'],
 '테크 포 글로벌 굿':['가장 상 주고 싶은 팀 하나 고르기'],
 '아나토마지':['시연 시간인지 직원에게 물어보기','3D로 심장 찾아보기'],
@@ -233,13 +238,29 @@ function map(L){
  if(P[g].f==f&&g!=st.pos)h+=tag(P[g].x,P[g].y,g,'#e5263c');
  if(me.f==f)h+=`<g pointer-events="none"><circle class="pulse" cx="${me.x}" cy="${me.y}" r="${10*u}" fill="#1677ff"/><circle cx="${me.x}" cy="${me.y}" r="${10*u}" fill="#1677ff" stroke="#fff" stroke-width="${3*u}"/></g>`+tag(me.x,me.y,'지금 여기','#1677ff');
  $('map').innerHTML=`<svg viewBox="${box.join(' ')}" role="group" aria-label="${F[f].n} 지도">${h}</svg>`;
- $('map').querySelectorAll('[data-k]').forEach(e=>{e.onclick=()=>info(e.dataset.k);e.onkeydown=v=>{if(v.key=='Enter')info(e.dataset.k)}});
+ $('map').querySelectorAll('[data-k]').forEach(e=>{const go=()=>{info(e.dataset.k);$('info').hidden=false;$('map').after($('info'))};e.onclick=go;e.onkeydown=v=>{if(v.key=='Enter')go()}});
 }
 function info(k){$('info').dataset.k=k;$('info').innerHTML=`<b>${k}</b><p>${P[k].d}</p><div class="ms" id="ims"></div><div class="row"><button id="me">지금 여기 있어요</button><button id="go" class="main">여기로 안내</button></div>`;missions($('ims'),k);$('me').onclick=()=>set({pos:k});$('go').onclick=()=>set({to:k})}
-function tabs(){$('tabs').innerHTML='';
- const add=(t,on,fn,c)=>{const b=document.createElement('button');b.textContent=t;b.style.setProperty('--c',c);b.setAttribute('aria-pressed',on);b.onclick=fn;$('tabs').append(b)};
- ['up','gr','lo'].forEach(f=>add(F[f].n,f==view,()=>{view=f;full=true;draw()},F[f].c));
- add(full?'길 크게':'전체',false,()=>{full=!full;if(!full)view=null;draw()},'var(--ink)')}
+// 이름표 자리: t 위, b 아래, r 오른쪽, l 왼쪽
+const LB={'드림 가든':'b','AI 샌드박스':'r','테크 포 글로벌 굿':'r','건강 기술':'t','바이오디자인 스튜디오':'t','바이오팅커링 랩':'r','아나토마지':'b','보디 월드':'b',
+ '양말 스케이트장':'t','안내 데스크':'r','카페':'b','기념품 가게':'b','IMAX 돔':'b','공 굴리는 기계':'t','출입구':'b','화장실 (위층)':'t','화장실 (1층)':'t','화장실 (아래층)':'t',
+ '소셜 로봇':'b','이노베이터':'t','픽셀 플레이그라운드':'b','이노베이션 인 블룸':'r','솔브 포 어스':'r','사이버 탐정':'b','큐리오시티 코너':'b','테크 스튜디오':'b'};
+const SN={'AI 샌드박스':'AI 전시','큐리오시티 코너':'쉼터 코너','바이오디자인 스튜디오':'바이오디자인','바이오팅커링 랩':'바이오 록스','테크 포 글로벌 굿':'글로벌 굿','픽셀 플레이그라운드':'픽셀 놀이터','이노베이션 인 블룸':'공 굴리기','이노베이터':'롤러코스터','화장실 (위층)':'화장실','화장실 (1층)':'화장실','화장실 (아래층)':'화장실'};
+function tabs(){
+ const ls=list(),g=goal();$('info').hidden=true;document.querySelector('main').insertBefore($('info'),$('ov').nextSibling);$('ov').innerHTML='';
+ ['up','gr','lo'].forEach(f=>{
+  const u=3.62,K=1.4,B={up:[105,150,1310,1050],gr:[105,200,1310,970],lo:[105,270,1310,800]}[f];let h=`<image href="${M+F[f].img}?width=1500" width="1500" height="1000" transform="scale(1 ${K})" opacity=".5"/>`;
+  const R=ls.filter(q=>q.f==f).map(q=>q.t);
+  if(R.length){const w=['E',...R,'E'],z=w.slice(1).flatMap((t,i)=>path(f,w[i],t)).map(q=>q[0]+','+q[1]*K).join(' ');h+=`<polyline points="${z}" fill="none" stroke="#e5263c" stroke-width="${3*u}" stroke-dasharray="${6*u} ${4*u}" stroke-linejoin="round"/>`}
+  const e=[N[f].E[0],N[f].E[1]*K];h+=`<g pointer-events="none"><rect x="${e[0]-30*u}" y="${e[1]-9*u}" width="${60*u}" height="${18*u}" rx="${5*u}" fill="#17233b"/><text x="${e[0]}" y="${e[1]}" dy=".35em" text-anchor="middle" font-size="${10*u}" font-weight="700" fill="#fff">에스컬레이터</text></g>`;
+  for(const k in P){if(P[k].f!=f)continue;const q={x:P[k].x,y:P[k].y*K},n=ls.findIndex(z=>z.t==k)+1,ok=st.done.includes(k),me=k==st.pos,star=n&&ls[n-1].k,rr=(n?11:6)*u,t=SN[k]||k,fs=(n?12:10.5)*u,tw=[...t].reduce((a,c)=>a+(c==' '?.3:/[A-Z]/.test(c)?.68:.93),0)*fs+6*u,H=fs+5*u,o=LB[k]||'b';
+   let X=q.x-tw/2,Y=q.y+rr+2*u;if(o=='t')Y=q.y-rr-H-2*u;if(o=='r'){X=q.x+rr+2*u;Y=q.y-H/2}if(o=='l'){X=q.x-rr-tw-2*u;Y=q.y-H/2}X=Math.min(Math.max(X,B[0]+2),B[0]+B[2]-tw-2);
+   const col=me?'#1677ff':ok?'#16804a':n?F[f].c:'#66718a';
+   h+=`<g role="button" tabindex="0" aria-label="${k}" data-k="${k}"><rect x="${X}" y="${Y}" width="${tw}" height="${H}" rx="${4*u}" fill="${star?'#ffe9a8':'#fff'}" stroke="${me?'#1677ff':star?'#ffb800':'#c9d0de'}" stroke-width="${u}"/><text x="${X+tw/2}" y="${Y+H/2}" dy=".35em" text-anchor="middle" font-size="${fs}" font-weight="${n?700:500}" fill="#17233b">${t}</text><circle cx="${q.x}" cy="${q.y}" r="${rr}" style="fill:${col}" stroke="${star?'#ffb800':'#fff'}" stroke-width="${2*u}"/>${n?`<text x="${q.x}" y="${q.y}" dy=".35em" text-anchor="middle" font-size="${12*u}" font-weight="700" fill="#fff">${ok?'✓':n}</text>`:''}${me?`<circle class="pulse" cx="${q.x}" cy="${q.y}" r="${rr}" fill="#1677ff" pointer-events="none"/>`:''}</g>`}
+  const d=document.createElement('section');d.className='fo';d.style.setProperty('--c',F[f].c);
+  d.innerHTML=`<h3>${F[f].n}${P[st.pos].f==f?' <em class="here">지금 여기</em>':''}</h3><svg viewBox="${B.join(' ')}" role="group" aria-label="${F[f].n} 전체 지도">${h}</svg>`;
+  d.querySelectorAll('[data-k]').forEach(e=>{const go=()=>{info(e.dataset.k);$('info').hidden=false;d.append($('info'))};e.onclick=go;e.onkeydown=v=>{if(v.key=='Enter')go()}});
+  $('ov').append(d)})}
 function cards(){
  $('mode').innerHTML='';[['전체 관람',false],['★ 꼭 할 것만',true]].forEach(([t,k])=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',k==st.core);b.onclick=()=>set({core:k,to:null});$('mode').append(b)});
  const ls=list(),g=goal();$('sum').textContent=`${ls.length}곳, 머무는 시간만 약 ${ls.reduce((a,q)=>a+q.m,0)}분`;
