@@ -73,6 +73,10 @@ svg.art { display:block; width:100%; height:auto; }
 .verdict { display:flex; align-items:center; justify-content:center; gap:14px; font:400 24px 'Yeon Sung',sans-serif; color:var(--gold); }
 .hopae { min-height:38px; padding:2px 16px; font-size:18px; } .hopae b { font-size:26px; } .col { gap:4px; }
 .bubble { font-size:15px; } .peek { gap:6px; }
+/* 띄어쓰기 없는 긴 이름도 단추 안에서 꺾인다 */
+button { overflow-wrap:anywhere; min-width:0; }
+/* 가로로 누인 폰: 넓게 쓰고, 꾹 누르기를 맨 위에 둔다(누르는 동안은 화면을 밀 수 없다) */
+@media (orientation:landscape) and (max-height:430px) { #app { max-width:700px; } .pic { font-size:48px; } body[data-at=peek] #app > :is(.top,h2) { order:-2; } body[data-at=peek] .peek { order:-1; flex:none; } .hopae.bad { transform:translateX(12px) rotate(.5deg); } }
 </style>
 </head>
 <body>

@@ -14,7 +14,7 @@ const save = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v));
 const rnd = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 const mixUp = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const jong = s => { const c = s.charCodeAt(s.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 > 0; };
+const jong = s => { if (/[013678]$/.test(s)) return true; const c = s.charCodeAt(s.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 > 0; };
 const josa = (s, a, b) => s + (jong(s) ? a : b);           // josa('엄마', '이', '가')
 // 다 나올 때까지 같은 것이 다시 나오지 않는 뽑기. 목록 길이가 바뀐 새 판에서는 다시 섞는다. ok(번호)를 주면 맞는 것 가운데 하나
 function draw(name, n, ok = () => true) {
@@ -31,17 +31,17 @@ const fill = (s, o) => s.replace(/\{([^{}]+)\}/g, (all, k) => k in o ? o[k] : JO
 let who = load('who', ['엄마', '첫째', '둘째']), sound = load('sound', true), seen = load('seen', []), prog = load('prog', {}), G = load('game', null);
 let home = true, offline = '', note = '', over = null;    // over: 도움 창. null | 'help' | 'who' | 0부터의 사람 번호
 
-const korean = () => window.speechSynthesis ? speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang)) : [];
+const korean = () => window.speechSynthesis ? (speechSynthesis.getVoices() || []).filter(v => /^ko/i.test(v.lang)) : [];
 const mute = () => !sound || !korean().length;             // 폰이 못 읽어 주니 사람이 읽어야 한다
 if (window.speechSynthesis) speechSynthesis.addEventListener?.('voiceschanged', () => document.body.classList.toggle('mute', mute()));
 function say(t) {
   if (!sound || !window.speechSynthesis) return;
-  speechSynthesis.cancel(); const vs = korean(), voice = vs.find(v => /yuna|유나|sora|heami|sunhi|female/i.test(v.name)) || vs[0] || null;
-  for (const part of t.replace(/<[^>]*>/g, '').match(/[^.!?…]+[.!?…”"]*/g) || []) { if (!part.trim()) continue; const u = new SpeechSynthesisUtterance(part.trim()); u.lang = 'ko-KR'; u.rate = 0.95; u.voice = voice; speechSynthesis.speak(u); }
+  try { speechSynthesis.cancel(); const vs = korean(), voice = vs.find(v => /yuna|유나|sora|heami|sunhi|female/i.test(v.name)) || vs[0] || null;
+  for (const part of t.match(/[^.!?…]+[.!?…”"]*/g) || []) { if (!part.trim()) continue; const u = new SpeechSynthesisUtterance(part.trim()); u.lang = 'ko-KR'; u.rate = 0.95; u.voice = voice; speechSynthesis.speak(u); } } catch {}   // 못 읽어도 게임은 이어진다
 }
-const hush = () => window.speechSynthesis && speechSynthesis.cancel();
+const hush = () => { try { window.speechSynthesis && speechSynthesis.cancel(); } catch {} };
 let lock; const awake = () => { if (navigator.wakeLock && !home) navigator.wakeLock.request('screen').then(l => { lock = l; }).catch(() => {}); };
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { awake(); render(); } else hush(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { awake(); render(); } else { hush(); if (document.getElementById('peek')) render(); } });   // 꾹 누른 채 앱을 바꾸면 비밀을 치운다
 
 // ---- 화면 조각
 const btn = (a, t, o = {}) => `<button class="${o.c || 'go'}" data-a="${a}"${o.i == null ? '' : ` data-i="${o.i}"`}${o.off ? ' disabled' : ''}${o.fast ? ' data-fast' : ''}${o.id ? ` id="${o.id}"` : ''}>${t}</button>`;

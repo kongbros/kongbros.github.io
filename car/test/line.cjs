@@ -1,5 +1,5 @@
-// 「줄을 서시오」 자동 시험. 합격 기준(design.md 7절) 1~16번.
-// 실행: PLAYWRIGHT=/Users/gbro/workspace/kongrome/node_modules/playwright node car/test/line.cjs <그림 폴더>
+// 「줄을 서시오」 자동 시험. 합격 기준(design.md 7절) 1~16번, 소리와 도장 17~18, 내기 전 검수에서 찾은 것 19.
+// 실행: PLAYWRIGHT=<playwright가 있는 곳> node car/test/line.cjs <그림 폴더>   (QUICK=1이면 19번만)
 const { chromium } = require(process.env.PLAYWRIGHT);
 const path = require('path'), fs = require('fs');
 const URL = 'file://' + path.resolve(__dirname, '../../line/index.html'), SHOTS = path.resolve(process.argv[2] || '/tmp/line-shots');
@@ -182,8 +182,42 @@ async function pure(page) {
   notes.push(`호패 ${r.runs}벌 중 간격을 줄인 것 ${r.cut}벌(${(100 * r.cut / r.runs).toFixed(1)}%)`);
 }
 
+// 19: 내기 전 검수에서 찾은 결함이 되살아나지 않는지
+async function found(browser) {
+  const seed = names => { who = names; finish(); toHome(); seen = Object.keys(RULE); BASE.begin(0); };
+  { const page = await open(browser, 3); await page.evaluate(`window.seed = ${seed}`);
+    // 뒤집는 중에 한 명이 내려도 선 줄의 이름은 그대로다
+    const r = await page.evaluate(() => { const bad = new Set(); for (let t = 0; t < 120; t++) { seed(['엄마', '첫째', '둘째']); G.l = 1; newLine(); A.topic(G.two[0]); G.q = []; G.row = mixUp(G.cards.map((_, i) => i)); A.flip(0);
+      const names = () => G.row.map(i => lab(G.cards[i])).join(), a = names(); toHome(); who.splice(t % 3, 1); BASE.resume(); if (names() !== a) bad.add('이름표가 바뀜'); while (G.r < G.row.length) { A.turn(); if (/undefined/.test(G.talk)) bad.add('undefined를 읽음'); } A.after(); if (G.who.length !== 2) bad.add('다음 줄이 새 인원이 아님'); } return [...bad].join(); });
+    ok(!r, `19: 뒤집는 중 이름을 빼면 ${r}`);
+    // 엽전 목표는 지금 인원을 따른다
+    const g = await page.evaluate(() => { const o = []; for (const [a, b] of [[4, 2], [2, 4]]) { const n = ['가', '나', '다', '라']; seed(n.slice(0, a)); toHome(); who = n.slice(0, b); BASE.resume(); o.push(G.goal[0], G.talk.includes(`엽전 ${COUNT[G.goal[0]]}`)); A.start(); toHome(); who = n.slice(0, a); BASE.resume(); o.push(G.goal[0]); } return o.join(); });
+    ok(g === '4,true,3,3,true,4', `19: 인원이 바뀌면 목표도 바뀌어야 함 ${g}`);
+    // 하나뿐인 사람은 옮길 곳이 없으니 들리지 않는다
+    ok(await page.evaluate(() => { seed(['엄마', '첫째', '둘째']); G.l = 1; newLine(); A.topic(G.two[0]); while (G.at === 'peek') A.next(); A.gap(0); A.lift(0); return G.lift == null && !!document.querySelector('.gapb:not([disabled])'); }), '19: 하나뿐인 사람을 들면 누를 틈이 없음');
+    ok(!(await page.evaluate(() => JSON.stringify([TALK, G]) + V.res.toString() + A.pickT.toString())).includes('(이)'), '19: “(이)라고”가 화면에 나옴');
+    ok(await page.evaluate(() => !TALK.mine1.some(t => /짧/.test(t))), '19: 숫자를 크게 불러도 짧았다고 함');
+    // 모르는 화면의 저장과 옛 판의 사또 화면 저장
+    for (const [name, change, want] of [['모르는 화면', g => { g.at = '옛화면'; }, false], ['옛 사또 화면', g => { Object.assign(g, { ch: 5, l: 2, at: 'satto', t: 0, np: 0, talk: '옛 글.' }); delete g.ans; delete g.names; }, true]]) {
+      await page.evaluate(`{ seed(['엄마', '첫째']); newLine(); const g = JSON.parse(JSON.stringify(G)); (${change})(g); localStorage.setItem(KEY + 'game', JSON.stringify(g)); }`); await page.reload(); await page.evaluate(`window.seed = ${seed}`);
+      ok(await page.locator('[data-a="resume"]').count() === +want, `19: ${name} 저장의 이어서 하기`); if (want) { await press(page, '[data-a="resume"]'); for (const d of [5, 'guess', 5, 'guess']) await press(page, d === 'guess' ? '[data-a="guess"]' : `[data-a="dig"][data-i="${d}"]`); ok((await S(page)).at === 'res' && await page.evaluate(() => G.got === 3), `19: ${name}에서 끝까지 못 감`); } }
+    await page.close(); }
+  // 톡톡 두 번 누른 손가락이 아직 말 안 한 다음 사람까지 세우지 않는다. 옮기기는 빨라도 된다
+  { const ctx = await browser.newContext({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true }), page = await ctx.newPage(); await page.addInitScript(() => Object.defineProperty(window, 'speechSynthesis', { value: undefined })); await page.goto(URL); await page.evaluate(`window.seed = ${seed}`);
+    const n = await page.evaluate(() => { seed(['엄마', '첫째', '둘째']); G.l = 1; newLine(); A.topic(G.two[0]); while (G.at === 'peek') A.next(); last = -1e9; const n = G.q.length; for (let i = 0; i < 2; i++) document.querySelector('.gapb').click(); return n - G.q.length; }); ok(n === 1, `19: 틈을 톡톡 누르면 ${n}명이 섬`);
+    ok(await page.evaluate(() => { last = -1e9; document.querySelector('.gapb').click(); document.querySelector('.tag').click(); document.querySelector('.gapb:not([disabled])').click(); return G.lift == null && G.row.length === 2; }), '19: 들어서 바로 옮기기가 안 됨');
+    // 긴 영문 이름, 가로로 누인 폰
+    for (const width of [360, 320]) { await page.setViewportSize({ width, height: 640 }); const over = await page.evaluate(width => { seed(['WWWWWWWW', 'WWWWWWWW', '여덟글자이름이야', '뷁뷁뷁뷁뷁뷁뷁뷁']); const o = []; for (const f of [() => A.prize(), () => { over = 'who'; render(); }, () => A.award(0)]) { f(); o.push(document.documentElement.scrollWidth - width); } return Math.max(...o); }, width); ok(over <= 0, `19: 긴 이름이 ${width}에서 ${over}px 넘침`); }
+    await page.setViewportSize({ width: 740, height: 360 }); const low = await page.evaluate(() => { let m = 0; for (const [ch, l] of [[0, 2], [3, 2], [1, 1]]) { seed(['첫째아들이야', '엄마']); G.ch = ch; G.l = l; G.s = 0; newLine(); A.topic(G.two[0]); document.getElementById('peek').onpointerdown({ preventDefault() {}, pointerId: 1 }); scrollTo(0, 0); m = Math.max(m, ...[...document.querySelectorAll('.peek .q b')].map(b => b.getBoundingClientRect().bottom)); } return Math.round(m); });
+    ok(low <= 360, `19: 가로로 누인 폰에서 누르는 동안 숫자가 화면 밖(${low})`); await ctx.close(); }
+  // 읽어 주기가 오류를 내도 추천한 물건은 화면에 나온다
+  { const ctx = await browser.newContext({ viewport: { width: 360, height: 640 } }), page = await ctx.newPage(); await page.addInitScript(() => { window.SpeechSynthesisUtterance = class {}; Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => [{ lang: 'ko-KR', name: 'x' }], speak() { throw Error('읽기 실패'); }, cancel() {}, addEventListener() {} } }); }); await page.goto(URL);
+    ok(await page.evaluate(() => { const t = f => { try { f(); } catch {} }; who = ['엄마', '첫째']; t(() => BASE.begin(3)); t(newLine); t(() => A.topic(G.two[0])); t(() => A.rec()); return !!document.querySelector('.note') && document.querySelector('.note').innerText === G.rec; }), '19: 읽기가 실패하면 물건 추천이 안 보임'); await ctx.close(); }
+}
+
 (async () => {
   const browser = await chromium.launch({ channel: 'chrome', args: ['--disable-frame-rate-limit', '--disable-gpu-vsync'] });
+  await found(browser); if (process.env.QUICK) { await browser.close(); console.log(`확인 ${checks}번, 실패 ${fails.length}건`); fails.forEach(f => console.log('실패:', f)); process.exit(fails.length ? 1 : 0); }
   // 1·2: 빈 저장에서 첫 비밀 화면까지 누름 수. 읽어 주기 없이도 진행
   { const page = await open(browser, 3); let n = 0; for (const sel of ['[data-a="begin"] >> nth=0', '[data-a="start"]', '[data-a="ok"]']) { await press(page, sel); n++; }
     const s = await S(page); ok(s.at === 'peek', `1: 3번 눌러 비밀 화면이 아님(${s.at})`); ok(n <= 4, '1: 누름 4번 초과'); await inv(page, 3, s, '첫화면');

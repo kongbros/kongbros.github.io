@@ -1,4 +1,4 @@
-// 「차 안의 도둑」 자동 시험. 실행: PLAYWRIGHT=/Users/gbro/workspace/kongrome/node_modules/playwright node car/test/mafia.cjs <그림 폴더>
+// 「차 안의 도둑」 자동 시험. 실행: PLAYWRIGHT=<playwright 경로> node car/test/mafia.cjs <그림 폴더>
 // 기획 7절 1~9번과 17~25번. 2·3·4명 × 다섯 파일을 실제 누름으로 끝까지 가고, 확률과 셈은 page.evaluate로 많이 돌린다.
 const { chromium } = require(process.env.PLAYWRIGHT);
 const path = require('path'), fs = require('fs');
@@ -218,6 +218,53 @@ async function playFile(p, ch, n, st, opts = {}) {
   ok(calc.josa.join() === '엄마는,둘째는,첫째는,엄마는,엄마만', `9: 조사 ${calc.josa}`);
   // 18 보충: 38곳 모두 쓸 질문이 넷 이상
   ok(await p.evaluate(() => PLACES.every((_, q) => keysOf(q).length >= 4)), '18: 쓸 질문이 넷 미만인 장소');
+
+
+  // ---- 마지막 검수에서 찾은 결함
+  { const q = await open(browser);
+    const mk = (n, ch, l = 0) => q.evaluate(([n, ch, l]) => { home = false; over = null; who = ['엄마', '첫째', '둘째', '셋째'].slice(0, n); seen = Object.keys(RULE); begin(ch); G.l = l; START[rounds()[l].mode](rounds()[l]); }, [n, ch, l]);
+    // 고른 단추의 글자가 바탕에 묻히지 않는다
+    const lit = async m => ok(await q.evaluate(() => { const b = [...document.querySelectorAll('button.on')]; return b.length > 0 && b.every(x => getComputedStyle(x).backgroundColor === 'rgb(255, 215, 102)' && getComputedStyle(x).color === 'rgb(43, 33, 24)'); }), `고른 단추 글자가 묻힘: ${m}`);
+    await mk(3, 0); await q.evaluate(() => { go('ask', { q: 0, step: 2, odd: [] }, ''); A.odd(0); }); await lit('다르게 말한 사람');
+    await mk(3, 1, 3); await q.evaluate(() => A.dd(0)); await lit('이야깃거리'); await q.evaluate(() => { A.dend(); A.dg(1); }); await lit('맞힌 사람'); await mk(3, 1); await q.evaluate(() => { go('mark', { q: 0 }, ''); A.mk(2); }); await lit('판정');
+    // 두 번 연달아 눌러도 다음 화면의 답이 저절로 눌리지 않는다
+    const twice = async (a, sel, m) => { const r = await q.evaluate(([a, sel]) => { last = -1e9; document.querySelector(`[data-a=${a}]`).click(); const x = document.querySelector(sel), before = JSON.stringify(G); if (!x) return 'no'; x.click(); return before === JSON.stringify(G); }, [a, sel]); ok(r === true, `두 번 누름이 다음 답까지 누름: ${m} ${r}`); };
+    await mk(3, 2); await q.evaluate(() => A.gq(0)); await twice('gcount', '[data-a=gs][data-i="0"]', '한패');
+    await mk(3, 0); await q.evaluate(() => go('ask', { q: 0, step: 0, odd: [] }, '')); await twice('count', '[data-a=odd]', '심문'); await q.evaluate(() => go('ask', { q: 2, step: 2, odd: [0, 0, 0] }, '')); await twice('nextq', '[data-a=name]:not([disabled])', '판결');
+    await mk(3, 1, 3); await q.evaluate(() => A.dd(0)); await twice('dend', '[data-a=dg]', '맞힌 사람'); await mk(3, 1); await q.evaluate(() => go('tell', { q: 0, k: 2 }, '')); await twice('told', '[data-a=mk]', '판정');
+    const R = await q.evaluate(() => { const R = {}, at = (n, ch, l) => { home = false; who = ['엄마', '첫째', '둘째', '셋째'].slice(0, n); seen = Object.keys(RULE); begin(ch); G.l = l; };
+      // 앵무새가 “아닙니다”라고 한 사람을 도둑이라고 이르지 않는다
+      R.wit = 0; for (let i = 0; i < 300; i++) { at(2, 0, 1); G.lean = -2; hunt(rounds()[1]); if (G.wit == null || G.pacc === G.wit || G.pacc == null) R.wit++; }
+      // 공개하던 중에 이름을 바꾸고 이으면 그 판을 다시 세지 않는다. 이름을 고쳐도 별은 따라간다
+      at(3, 1, 0); START.lie(); G.q = 0; G.guess = [0, 0, 0]; A.reveal2(); G.star = { 엄마: 2 }; G.who = ['어머니', '첫째', '둘째']; redo(); R.open = G.l === 1 && G.tot === 1; R.star = G.star['어머니'] === 2 && !G.star['엄마'];
+      G.star = { 첫째: 1, 둘째: 2 }; G.who = ['어머니', '둘째', '셋째']; redo(); R.keep = G.star['둘째'] === 2 && !G.star['셋째'];
+      // 두 이야깃거리와 잇단 질문은 저장이 막혀도 서로 다르다
+      const keep = Storage.prototype.getItem; Storage.prototype.getItem = () => { throw Error('막힘'); }; R.dad = 0; R.fq = 0;
+      for (let i = 0; i < 200; i++) { at(3, 1, 3); START.dad(); if (G.dd[0] === G.dd[1]) R.dad++; at(3, 4, 0); START.fool(); A.next(); for (const f of [() => A.fq(), () => A.fans(0)]) { const o = G.fc; f(); if (G.fc === o) R.fq++; } } Storage.prototype.getItem = keep;
+      // 도둑이 앵무새면 앵무새가 제 입으로 떠난다
+      at(2, 0, 1); hunt(rounds()[1]); G.t = 2; G.pick = 0; A.rev(); R.bye = !/두말이, 달아나기/.test(G.talk) && /저였습니다/.test(G.talk);
+      R.end = !/못 찾/.test(FILES[3].end.join()) && !/^하나는 맞/.test(FILES[4].end[1]) && !/끝까지 모르/.test(FILES[4].end[2]);
+      return R; });
+    ok(R.wit === 0, `목격담과 이르기가 어긋남 ${R.wit}`); ok(R.open, '공개 중에 이름을 바꾸면 판을 다시 셈'); ok(R.star && R.keep, `이름을 고치면 별이 사라짐 ${R.star} ${R.keep}`); ok(!R.dad && !R.fq, `저장이 막히면 같은 것이 나옴 ${R.dad} ${R.fq}`); ok(R.bye, '앵무새에게 떠나는 말을 시킴'); ok(R.end, '끝 글이 결과와 어긋남');
+    // 옛 판의 저장: 모자란 것, 모르는 화면, 깨진 것. 이어서 하기가 없고 새로 시작된다
+    for (const g of ['{"at":"ask","who":["엄마","첫째"],"ch":0,"l":0,"star":{}}', '{"at":"없는화면"}', '{"at":"judge"}', '7', '{깨짐']) { await q.evaluate(g => localStorage.setItem(KEY + 'game', g), g); await q.reload(); ok(await q.locator('[data-a=resume]').count() === 0, `옛 저장이 남음 ${g}`); await clk(q, 'begin'); ok((await at(q)) === 'intro', '옛 저장 뒤 시작 안 됨'); }
+    await q.evaluate(() => { finish(); }); await q.reload(); ok(/^[1-5]번 파일 /.test(await q.locator('[data-a=begin]').first().innerText()), '첫 단추가 “1번 파일”이 아님');
+    ok(!q.errors.length, `검수 중 오류 ${q.errors[0]}`); await q.context().close();
+  }
+  // 작은 폰, 누인 폰, 글자를 키운 폰(이름은 가장 넓은 여덟 글자)
+  for (const [w, h, k, wide] of [[320, 568, 1, 0], [740, 360, 1, 0], [360, 640, 1.3, 1], [320, 568, 1.3, 1]]) {
+    const q = await open(browser); await q.setViewportSize({ width: w, height: h });
+    const r = await q.evaluate(([k, wide]) => {
+      if (k > 1) { const c = document.querySelector('style'); c.textContent = c.textContent.replace(/(font-size:|font:)(\d+)px/g, (m, a, n) => a + n * k + 'px'); }
+      const bad = [], see = t => { const go = [...document.querySelectorAll('button.go')].map(b => b.getBoundingClientRect().bottom + scrollY); if (document.documentElement.scrollWidth > innerWidth) bad.push(t + ' 가로 ' + document.documentElement.scrollWidth); if (!wide && go.length && Math.max(...go) > innerHeight) bad.push(t + ' 주 단추 ' + Math.round(Math.max(...go))); };
+      who = wide ? ['WWWWWWWW', '여덟글자이름이다', '가나다라마바사아', '<b>&"\'>'] : ['엄마', '첫째', '둘째', '셋째']; seen = Object.keys(RULE); render(); if (wide) see('집'); home = false;
+      const at = (ch, l) => { begin(ch); G.l = l; START[rounds()[l].mode](rounds()[l]); }, stars = n => { G.star = Object.fromEntries([DET, ...G.who].map(x => [x, n])); };
+      begin(0); see('시작'); for (const x of Object.keys(RULE)) { go('rule', { rule: x }, ruleSay(x)); see('규칙 ' + x); }
+      at(0, 1); see('사건'); A.deal(); see('쪽지'); document.getElementById('peek').dispatchEvent(new PointerEvent('pointerdown')); see('쪽지 열림'); go('ask', { q: 0, step: 0, odd: [] }, askSay(0)); see('심문 0'); A.count(); see('심문 1'); A.odd(0); see('심문 2'); over = 'help'; render(); see('도움'); A.nextq(); A.odd(0); A.nextq(); A.odd(0); A.nextq(); see('판결'); A.name(0); see('공개'); G.pick = (G.t + 1) % 4; stars(2); A.rev(); see('결과'); go('last', { show: 1 }, fill(T('answer'), { 장소: '아이스크림 가게' })); see('마지막');
+      at(1, 0); see('질문'); A.lq(0); go('tell', { k: 0 }, LIES[G.q]); see('대답'); A.told(); go('mark', { guess: [0, 0, 0, 0] }, T('mark')); see('판정'); stars(1); A.reveal2(); see('참말 공개'); at(1, 3); see('탐정 차례'); A.dd(0); A.dend(); see('맞히기'); A.dgo(); see('탐정 결과');
+      at(2, 1); see('한패'); A.gq(0); A.gcount(); see('한패 답'); at(4, 0); A.next(); see('물음'); A.fgo(); see('장소 댐'); four({}, ''); see('네 곳'); G.ch = 0; go('end', { k: 1 }, FILES[0].end[1] + ' ' + FILES[0].clue); see('끝'); go('party', { pi: 8 }, PARTY[8]); see('잔치'); go('award', {}, T('award')); see('상'); A.prize(0); see('상 뒤'); return bad; }, [k, wide]);
+    ok(!r.length, `화면 ${w}×${h} 글자 ${k}: ${r.join(' | ')}`); await q.context().close();
+  }
 
   ok(!st.tall.size, '8: 360×640에서 넘치는 화면 ' + [...st.tall].slice(0, 12).join(' | '));
   if (st.tall.size) console.log('긴 화면:', [...st.tall].join(' | '));
