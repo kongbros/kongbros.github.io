@@ -48,6 +48,16 @@ g[role=button]{cursor:pointer}
 .mi{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);padding:11px 2px;min-height:46px}
 .mi i{flex:none;width:24px;height:24px;border:2px solid #9aa5bb;border-radius:7px;font-style:normal;font-weight:700;line-height:20px;text-align:center;color:#fff}
 .mi[aria-pressed=true] i{background:var(--ok);border-color:var(--ok)}.mi[aria-pressed=true] span{color:var(--sub);text-decoration:line-through}
+.must{font-style:normal;font-weight:700;font-size:12px;background:#ffb800;color:#3a2600;border-radius:6px;padding:2px 7px;vertical-align:middle;white-space:nowrap}
+.mi.key{background:#fff6da;border-left:4px solid #ffb800;padding-left:10px;font-weight:600}
+.card.star{border:2px solid #ffb800}
+summary{display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+.num{flex:none;width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;font-weight:700;display:grid;place-items:center}.done .num{background:var(--ok)}
+.nm small{display:block;color:var(--sub);font-size:13px}
+.fl{margin:20px 0 0;color:var(--c);font-size:17px}.card{margin:8px 0}
+.tt{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;width:100%;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);border-left:5px solid #9aa5bb;border-radius:10px;padding:11px 12px;margin-top:7px}
+.tt small{display:block;color:var(--sub);font-size:13px;line-height:1.45;margin-top:2px}.tt .all{color:var(--ink)}.tt strong{flex:none;font-size:14px;text-align:right;max-width:40%}
+.tt.on{border-left-color:var(--ok)}.tt.on strong{color:var(--ok)}.tt.soon{border-left-color:#e5263c;background:#fff4f4}.tt.soon strong{color:#c1172c}.tt.end{opacity:.5}
 </style>
 </head>
 <body>
@@ -66,12 +76,18 @@ g[role=button]{cursor:pointer}
 <div class="ms" id="ms"></div>
 <div class="row"><button id="arr" class="main"></button><button id="skip">건너뛰기</button></div>
 <p id="pace" class="sub"></p>
+<p><a href="#time">오늘 체험·영화 시간표 보기</a></p>
 </section>
 <div class="tabs" id="tabs" style="margin-top:14px"></div>
 <div class="info" id="info" aria-live="polite">지도의 동그라미를 누르면 설명이 나옵니다. 위 단추로 다른 층도 볼 수 있습니다.</div>
 <p class="sub">실내에서는 GPS가 층과 방을 구별하지 못해 자동으로 잡지 않습니다. 「다 봤어요」를 누르면 위치가 그곳으로 옮겨집니다. 길은 공식 지도를 보고 그린 것이라 현장 통로와 조금 다를 수 있습니다.</p>
 
-<h2>추천 순서</h2>
+<h2 id="time">오늘 시간표</h2>
+<p class="sub">시작이 가까운 순서입니다. 누르면 그곳까지 길을 안내합니다.</p>
+<div id="tt"></div>
+
+<h2>전체 동선</h2>
+<p class="sub">위층을 한 바퀴 돌고 아래층을 한 바퀴 돈 뒤 1층으로 나옵니다. 눌러서 펼치세요. <em class="must">꼭 하기</em>는 여기서만 할 수 있거나 가장 재미있어 보이는 것으로 고른 추천입니다.</p>
 <div class="tabs" id="mode" style="--c:var(--ink)"></div><p id="sum"></p>
 <div id="cards"></div>
 
@@ -86,17 +102,9 @@ g[role=button]{cursor:pointer}
 <div class="row"><a class="btn" href="https://go.adobe.io/r/ePD679iC8oI">동의서 열기</a></div>
 </div></div>
 
-<h2>시간이 정해진 것</h2>
-<table>
-<tr><td>10:00~12:30</td><td><b>트링킷 만들기</b><br>아래층 테크 스튜디오. 작은 장식을 만들어 가져가거나 다른 사람에게 남깁니다.</td></tr>
-<tr><td>10:30~13:00</td><td><b>바이오 록스</b><br>위층 바이오팅커링 랩. 박테리아로 돌을 만드는 실험. 14:30~16:30에도 합니다.</td></tr>
-<tr><td>11:30</td><td><b>IMAX 「Superhuman Body」</b><br>1층. 약 45분이라 보면 전시 두세 곳을 빼야 합니다. 교육 영화 한 편은 입장권에 포함.</td></tr>
-<tr><td>14:00~16:30</td><td><b>쿠키 커터 만들기</b><br>아래층 테크 스튜디오. 13:30부터 선착순 표.</td></tr>
-<tr><td>16:45</td><td><b>케이팝 데몬 헌터스 레이저 쇼</b><br>1층 IMAX 돔. 표를 따로 삽니다.</td></tr>
-</table>
+
 
 <h2>알아 둘 것</h2>
-<p><b>보디 월드(위층)</b>에는 실제 인체 표본이 있습니다. 아이가 꺼리면 지나치세요.</p>
 <p><b>주차 도장</b>은 나가기 전 1층 안내 데스크에서 받습니다. 컨벤션센터 주차장이 $5가 됩니다.</p>
 <p><b>카페 겨울 메뉴</b>: 진저브레드 라테, 페퍼민트 모카, 캐러멜 브륄레 라테, 레드벨벳 케이크, 치즈케이크. 1층입니다.</p>
 <p><b>바깥 크리스마스 트리</b>는 과학관 앞 세자르 차베스 광장의 「Christmas in the Park」입니다.</p>
@@ -111,19 +119,23 @@ const F={
  gr:{n:'1층',c:'var(--gr)',img:'1nxjefam/artboard-1-copy-100.jpg'},
  lo:{n:'아래층',c:'var(--lo)',img:'3nzlv20j/artboard-1-copy-2-100.jpg'}};
 const S=[
- {f:'up',x:383,y:325,t:'드림 가든',e:'Dream Garden',m:20,img:'inlk0fig/dream-garden-lr-19.jpg',d:'몸을 움직이면 화면 속 나무와 생물이 따라 움직이는 방입니다. 큰 나무가 되어 보고, 떠다니는 것을 잡아 모습을 바꿔 보세요.',w:'에스컬레이터로 위층에 올라가 왼쪽 안쪽 방'},
- {f:'lo',x:392,y:390,t:'소셜 로봇',e:'Social Robots',m:20,img:'23tg5fvs/building-at-social-robots.jpg',d:'센서와 모터를 붙여 일을 하는 로봇을 직접 만듭니다. 10~17시 내내 합니다.',w:'아래층 에스컬레이터 바로 앞'},
- {f:'lo',x:539,y:347,t:'이노베이터',e:'The Innovator',m:12,img:'',d:'롤러코스터를 설계한 뒤 시뮬레이터로 타 봅니다. 줄이 생길 수 있는 곳입니다.',w:'소셜 로봇 옆 칸의 안쪽'},
- {f:'lo',x:554,y:450,t:'픽셀 플레이그라운드',e:'Pixel Playground',m:10,img:'0ydlp1nf/pixel-playground-view.jpg',d:'블록으로 만든 동물을 AI가 알아맞히고, 유화처럼 번지는 디지털 붓으로 그림을 그립니다.',w:'이노베이터 바로 앞'},
- {f:'lo',x:720,y:436,t:'이노베이션 인 블룸',e:'Innovation in Bloom',m:8,img:'br3j3ulp/img_0846-2.jpeg',d:'두 층 높이의 공 굴리기 작품입니다. 공을 쏘아 올리면 꽃이 피고, 여럿이 힘을 합치면 공 200여 개가 한꺼번에 쏟아집니다.',w:'픽셀 플레이그라운드 오른쪽. 가족사진 자리로 좋습니다'}];
+ {f:'up',x:383,y:325,t:'드림 가든',e:'Dream Garden',m:20,k:1,img:'inlk0fig/dream-garden-lr-19.jpg',d:'몸을 움직이면 화면 속 나무와 생물이 따라 움직이는 방입니다.',w:'에스컬레이터로 위층에 올라가 왼쪽 안쪽 방'},
+ {f:'up',x:569,y:305,t:'AI 샌드박스',e:'AI Sandbox',m:5,img:'a2tfawmr/ai-sandbox.jpg',d:'드림 가든의 AI가 나를 어떻게 알아보는지 화면으로 보여 주는 곳입니다.',w:'드림 가든을 나오면 바로 앞'},
+ {f:'up',x:863,y:280,t:'건강 기술',e:'Innovations in Health Care',m:15,img:'5pvp1t1k/innovations-in-healthcare-151120-low-res-pic-69.jpg',d:'암을 냄새로 찾는 개, 아기를 따뜻하게 하는 재료, 3D로 찍어 내는 피부 등 미래 의료를 만져 봅니다.',w:'위층 안쪽 복도를 따라 오른쪽'},
+ {f:'up',x:1033,y:231,t:'바이오디자인 스튜디오',e:'BioDesign Studio',m:20,k:1,img:'slcdfgdt/biodesign-studio-shoot-160304-hi-res-pic-73-copy-2.jpg',d:'나만의 가상 생물을 설계해 큰 화면에 풀어놓고, 실험 도구로 색깔 박테리아를 만듭니다.',w:'건강 기술 안쪽 흰 문. 「BioDesign Studio」 간판'},
+ {f:'up',x:1072,y:300,t:'바이오팅커링 랩',e:'BioTinkering Lab',m:20,k:1,img:'s2nji4sn/biotinkeringlab.jpg',d:'박테리아와 힘을 합쳐 바이오 돌을 만드는 실험실입니다. 30분마다 시작합니다: 11:30, 12:00, 12:30, 14:30, 15:00, 15:30, 16:00. 10세 미만은 어른과 짝입니다.',w:'바이오디자인 스튜디오 옆방'},
+ {f:'up',x:581,y:398,t:'테크 포 글로벌 굿',e:'The Tech for Global Good',m:5,img:'v5mbtcxq/techschool18-232.jpg',d:'기술로 세상을 도와 상을 받은 팀들의 전시입니다.',w:'에스컬레이터로 돌아가는 길목'},
+ {f:'up',x:770,y:620,t:'아나토마지',e:'Anatomage',m:5,img:'',d:'의대에서 쓰는 3D 해부 탁자입니다. 시연이 있을 때 봅니다.',w:'에스컬레이터를 지나 앞쪽 오른편'},
+ {f:'up',x:381,y:630,t:'보디 월드',e:'Body Worlds Decoded',m:15,img:'',d:'주의: 실제 사람의 몸으로 만든 전신 표본 8점과 장기 표본 60여 점이 있습니다. 아이가 꺼리면 건너뛰세요.',w:'에스컬레이터를 지나 앞쪽 왼편'},
+ {f:'lo',x:392,y:390,t:'소셜 로봇',e:'Social Robots',m:20,img:'23tg5fvs/building-at-social-robots.jpg',d:'센서와 모터를 붙여 일을 하는 로봇을 직접 만듭니다. 10~17시.',w:'아래층 에스컬레이터 바로 앞'},
+ {f:'lo',x:539,y:347,t:'이노베이터',e:'The Innovator',m:12,k:1,img:'',d:'롤러코스터를 설계한 뒤 시뮬레이터로 타 봅니다. 줄이 생길 수 있는 곳입니다.',w:'소셜 로봇 옆 칸의 안쪽'},
+ {f:'lo',x:554,y:450,t:'픽셀 플레이그라운드',e:'Pixel Playground',m:10,img:'0ydlp1nf/pixel-playground-view.jpg',d:'블록 동물을 AI가 알아맞히고, 유화처럼 번지는 디지털 붓으로 그림을 그립니다.',w:'이노베이터 바로 앞'},
+ {f:'lo',x:720,y:436,t:'이노베이션 인 블룸',e:'Innovation in Bloom',m:10,k:1,img:'br3j3ulp/img_0846-2.jpeg',d:'두 층 높이의 공 굴리기 작품입니다. 공이 지나가면 꽃이 핍니다.',w:'픽셀 플레이그라운드 오른쪽'},
+ {f:'lo',x:950,y:530,t:'솔브 포 어스',e:'Solve for Earth',m:20,img:'0wpc5oec/tti-dress-rehearsal-5-15-21-hires-2.jpg',d:'도시를 설계하고 한 끼를 차리며 지구를 지키는 선택을 해 봅니다.',w:'이노베이션 인 블룸 오른쪽 둥근 전시장'},
+ {f:'lo',x:658,y:547,t:'사이버 탐정',e:'Cyber Detectives',m:15,img:'hkghpn12/cyber-detectives-5.jpg',d:'암호를 풀고 해커를 쫓습니다. 12세 이상 권장이고 글이 영어라 어른이 거들면 좋습니다.',w:'픽셀 플레이그라운드 앞쪽'},
+ {f:'lo',x:499,y:615,t:'큐리오시티 코너',e:'Curiosity Corner',m:5,img:'',d:'겨울 책, 색칠, 얼음 성 쌓기. 어린아이용이라 쉬어 가는 자리로 좋습니다.',w:'아래층 앞쪽'},
+ {f:'lo',x:284,y:652,t:'테크 스튜디오',e:'The Tech Studio',m:25,img:'aftaavhh/putt-putt-paradise_hr-31.jpg',d:'공을 골대로 차 넣는 장치 만들기(10~17시), 트링킷 만들기(12:30까지), 쿠키 커터(14:00~16:30, 13:30부터 선착순 표).',w:'아래층 에스컬레이터 옆방. 나가는 길'}];
 const X=[
- ['up',569,305,'AI 샌드박스','드림 가든을 나오면 바로 앞입니다.'],
- ['up',581,398,'테크 포 글로벌 굿','세상을 돕는 기술로 상을 받은 팀들의 전시.'],
- ['up',381,630,'보디 월드','실제 인체 표본이 있습니다. 아이가 꺼리면 지나치세요.'],
- ['up',770,620,'아나토마지','인체를 3D로 해부해 보는 화면.'],
- ['up',863,280,'건강 기술','로봇, 바이오센서, 바이오프린팅 전시.'],
- ['up',1033,231,'바이오디자인 스튜디오','생물을 재료로 삼는 디자인 체험.'],
- ['up',1072,300,'바이오팅커링 랩','바이오 록스 10:30~13:00, 14:30~16:30.'],
  ['up',540,225,'화장실','위층 안쪽, 드림 가든 옆입니다.'],
  ['gr',540,277,'양말 스케이트장','뉴 벤처 홀. 별도 요금, 동의서 필요. 아래에 설명이 있습니다.'],
  ['gr',611,440,'안내 데스크','주차 도장을 여기서 받습니다.'],
@@ -132,10 +144,6 @@ const X=[
  ['gr',1115,420,'IMAX 돔','교육 영화 한 편은 입장권에 포함.'],
  ['gr',1208,298,'공 굴리는 기계','건물 바깥, 파크 애비뉴 쪽에 있습니다.'],
  ['gr',828,250,'화장실','1층 안쪽 복도입니다.'],
- ['lo',284,652,'테크 스튜디오','트링킷 만들기 10:00~12:30. 축구공 차는 장치 만들기는 10~17시.'],
- ['lo',499,615,'큐리오시티 코너','아래층 앞쪽에 있습니다.'],
- ['lo',658,547,'사이버 탐정','온라인 수사와 인터넷 안전 체험.'],
- ['lo',950,530,'솔브 포 어스','재생 에너지와 쓰레기 줄이기.'],
  ['lo',1012,272,'화장실','아래층 오른쪽 안쪽입니다.']];
 const SK={f:'gr',x:540,y:277,t:'양말 스케이트장',e:'Sock Skating Rink',m:30,img:'',d:'양말만 신고 미끄러지는 놀이터. 별도 요금과 동의서가 필요합니다. 아래쪽에 설명이 있습니다.',w:'1층 뉴 벤처 홀'};
 X.push(['gr',935,650,'출입구','사우스 마켓 스트리트 쪽 문입니다.']);
@@ -158,40 +166,50 @@ function path(f,a,b){
  const r=[b];while(r[0]!=a)r.unshift(V[r[0]]);return r.map(k=>xy(f,k));
 }
 const Q={
-'드림 가든':['팔을 벌려 큰 나무가 되어 보기','생물에게 날갯짓을 가르쳐 날려 보기','떠다니는 것을 잡아 내 모습 바꾸기','내 움직임으로 지은 하이쿠(짧은 시) 받아 읽기'],
-'소셜 로봇':['로봇이 할 일을 하나 정하기','센서를 하나 붙이고 무엇에 반응하는지 알아내기','모터를 붙여 움직이게 하기','로봇 이름을 짓고 완성 사진 찍기'],
-'이노베이터':['나만의 롤러코스터 설계하기','시뮬레이터로 직접 타 보기','더 무섭게 한 군데 고쳐 보기','누구 것이 가장 짜릿했는지 뽑기'],
-'픽셀 플레이그라운드':['블록으로 동물을 만들어 AI가 맞히는지 보기','AI가 헷갈릴 이상한 동물 만들기','디지털 붓으로 물감 두 색 섞어 그리기'],
-'이노베이션 인 블룸':['공을 쏘아 올려 꽃 피우기','자석 레일로 내 공길 만들기','여럿이 힘을 합쳐 공 200개 쏟아지게 하기','공이 쏟아질 때 가족사진 찍기'],
+'드림 가든':['★팔을 벌려 큰 나무가 되어 보기','생물에게 날갯짓을 가르쳐 날려 보기','떠다니는 것을 잡아 내 모습 바꾸기','★내 움직임으로 지은 하이쿠(짧은 시) 받아 읽기'],
+'AI 샌드박스':['AI가 내 몸을 어떻게 알아보는지 화면에서 찾기'],
+'건강 기술':['★암을 찾는 개처럼 내 코로 냄새 맞히기','아기를 가장 따뜻하게 할 재료 찾기','피부와 장기를 찍어 내는 3D 프린터 이야기 보기','열화상 화면을 찾으면 벽에 손자국 남기기'],
+'바이오디자인 스튜디오':['★나만의 생물을 설계해 큰 화면에 풀어놓기(Creature Creation Station)','내 생물이 다른 생물과 어떻게 노는지 지켜보기','★진짜 실험 도구로 색깔 박테리아 만들기(Living Colors Lab)','동물 털 무늬의 유전 암호 바꿔 보기(Bio Basics)'],
+'바이오팅커링 랩':['★박테리아로 바이오 돌 만들어 보기(오전 마지막 회 12:30)'],
+'테크 포 글로벌 굿':['가장 상 주고 싶은 팀 하나 고르기'],
+'아나토마지':['시연 시간인지 직원에게 물어보기','3D로 심장 찾아보기'],
+'보디 월드':['★화면 앞에 서서 내 뼈와 근육 보기(Visualize You)','터치 화면에서 궁금한 몸속 한 군데 살펴보기','연필로 몸속 그림 그리기(The Drawing Board)'],
+'소셜 로봇':['로봇이 할 일을 하나 정하기','센서를 하나 붙이고 무엇에 반응하는지 알아내기','★모터를 붙여 움직이게 하기','로봇 이름을 짓고 완성 사진 찍기'],
+'이노베이터':['★나만의 롤러코스터 설계하기','★시뮬레이터로 직접 타 보기','더 무섭게 한 군데 고쳐 보기','누구 것이 가장 짜릿했는지 뽑기'],
+'픽셀 플레이그라운드':['★블록으로 동물을 만들어 AI가 맞히는지 보기(Animaker)','AI가 헷갈릴 이상한 동물 만들기','디지털 붓으로 물감 두 색 섞어 그리기(Wetbrush)'],
+'이노베이션 인 블룸':['공을 쏘아 올려 꽃 피우기','자석 레일로 내 공길 만들기','★여럿이 힘을 합쳐 공 200개 쏟아지게 하기','공이 쏟아질 때 가족사진 찍기','숨은 동물 찾기: 부엉이, 벌새, 벌, 바나나 민달팽이, 나비'],
+'솔브 포 어스':['★우리 도시를 설계해 무너지지 않게 지키기(Sustainable Cities)','한 끼를 차리고 지구에 얼마나 부담인지 보기(Pick + Chews)','기후 오락 게임 한 판(Climate Quest)','손잡이를 돌려 마을 바꿔 보기(Connections Wall)'],
+'사이버 탐정':['온라인 사건 하나 수사하기','★비밀 메시지 풀기(Cryptobabel)','내가 지어낸 암호가 얼마나 쉽게 뚫리는지 시험하기(진짜 비밀번호는 넣지 않기)','명령을 짜서 공을 미로에서 꺼내기(Creative Coding)'],
+'큐리오시티 코너':['얼음 성 쌓기','앉아서 5분 쉬기'],
+'테크 스튜디오':['트링킷 하나 만들기(12:30까지)','가져갈지, 다른 사람에게 남길지 정하기','★골키퍼를 뚫고 공을 차 넣는 장치 만들기(Let’s Kick It)'],
 '양말 스케이트장':['동의서 쓰고 입장하기','넘어지지 않고 끝에서 끝까지 가기','가장 멋진 자세로 사진 찍기'],
-'안내 데스크':['당일 입장권 보여 주고 주차 도장 받기'],
-'테크 스튜디오':['트링킷 하나 만들기(12:30까지)','가져갈지, 다른 사람에게 남길지 정하기','공을 골대로 차 넣는 장치 만들기'],
-'바이오팅커링 랩':['박테리아로 색깔 돌 만들어 보기(13:00까지)'],
-'사이버 탐정':['온라인 사건 하나 수사하기'],
+'안내 데스크':['★당일 입장권 보여 주고 주차 도장 받기'],
 '출입구':['빠진 짐이 없는지 보기','길 건너 광장에서 큰 트리와 사진 찍기']};
 const O=['lo','gr','up'];
 function legs(a,b){const A=P[a],B=P[b];if(A.f==B.f)return [{f:A.f,p:path(A.f,a,b),s:`${b}까지 걷기`}];
  const i=O.indexOf(A.f),j=O.indexOf(B.f),u=j>i,n=Math.abs(i-j);
  return [{f:A.f,p:path(A.f,a,'E'),s:`에스컬레이터로 가서 ${n>1?'두 층':'한 층'} ${u?'올라가기':'내려가기'}`},{f:B.f,p:path(B.f,'E',b),s:`내려서 ${b}까지 걷기`}]}
-const $=i=>document.getElementById(i),K='thetech-1229-v2',ALL=S.slice(),SHORT=['드림 가든','이노베이터','이노베이션 인 블룸'];
-let st={pos:'양말 스케이트장',done:[],skip:[],mis:[],skate:false,to:null};
+const $=i=>document.getElementById(i),K='thetech-1229-v2',ALL=S.slice();
+let st={pos:'양말 스케이트장',done:[],skip:[],mis:[],core:false,to:null};
 try{Object.assign(st,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
 if(!P[st.pos])st.pos='안내 데스크';if(st.to&&!P[st.to])st.to=null;
-const list=()=>st.skate?[SK,...ALL.filter(q=>SHORT.includes(q.t))]:ALL;
-const rest=()=>list().filter(q=>!st.done.includes(q.t)&&!st.skip.includes(q.t));
-const goal=()=>st.to||(rest()[0]||{t:st.done.includes('안내 데스크')?'출입구':'안내 데스크'}).t;
+const list=()=>st.core?ALL.filter(q=>q.k):ALL;
+const open=q=>!st.done.includes(q.t)&&!st.skip.includes(q.t),rest=()=>list().filter(open);
+function goal(){if(st.to)return st.to;const R=rest(),n=ALL.findIndex(q=>q.t==st.pos);
+ if(!R.length)return st.done.includes('안내 데스크')?'출입구':'안내 데스크';
+ return (n<0?R.find(q=>q.f==P[st.pos].f)||R[0]:R.find(q=>ALL.indexOf(q)>=n)||R[0]).t}
 const mins=()=>Math.ceil((new Date(END)-Date.now())/6e4);
 let view=null,full=false;
 function missions(box,k){const a=Q[k]||[];box.innerHTML='';if(!a.length)return;const id=i=>k+'#'+i,h=document.createElement('h4');h.innerHTML=`<span>${k} 미션</span><span>${a.filter((_,i)=>st.mis.includes(id(i))).length} / ${a.length}</span>`;box.append(h);
- a.forEach((t,i)=>{const b=document.createElement('button'),on=st.mis.includes(id(i));b.className='mi';b.setAttribute('aria-pressed',on);b.innerHTML=`<i>${on?'✓':''}</i><span>${t}</span>`;b.onclick=()=>{st.mis=on?st.mis.filter(x=>x!=id(i)):[...st.mis,id(i)];save();missions($('ms'),goal());cards();if(box.id=='ims')missions(box,k)};box.append(b)})}
+ a.forEach((t,i)=>{const b=document.createElement('button'),on=st.mis.includes(id(i));b.className='mi';b.setAttribute('aria-pressed',on);const k0=t[0]=='★';if(k0)b.classList.add('key');b.innerHTML=`<i>${on?'✓':''}</i><span>${k0?'<em class="must">꼭 하기</em> ':''}${t.replace('★','')}</span>`;b.onclick=()=>{st.mis=on?st.mis.filter(x=>x!=id(i)):[...st.mis,id(i)];save();const o=[...document.querySelectorAll('#cards details')].map(e=>e.open);missions($('ms'),goal());cards();document.querySelectorAll('#cards details').forEach((e,n)=>e.open=o[n]);if($('ims')&&$('info').dataset.k==k)missions($('ims'),k)};box.append(b)})}
 function save(){try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}
 function set(o){Object.assign(st,o);if(st.to==st.pos)st.to=null;save();view=null;full=false;draw()}
 function finish(t){set({pos:t,done:[...st.done.filter(x=>x!=t),t],skip:st.skip.filter(x=>x!=t),to:null})}
 function draw(){
  const g=goal(),same=g==st.pos,L=same?[]:legs(st.pos,g);if(!view)view=P[st.pos].f;
  $('pos').innerHTML=['gr','up','lo'].map(f=>`<optgroup label="${F[f].n}">${Object.keys(P).filter(k=>P[k].f==f).map(k=>`<option${k==st.pos?' selected':''}>${k}</option>`).join('')}</optgroup>`).join('');
- $('next').textContent=same?`지금: ${g}`:`다음: ${g}`;
- $('steps').innerHTML='';
+ $('next').textContent=same?`지금 여기: ${g}`:`다음: ${g}`;
+ $('next').innerHTML+=ALL.some(q=>q.t==g&&q.k)?' <em class="must">꼭 가기</em>':'';$('steps').innerHTML='';
  L.forEach(l=>{const b=document.createElement('button');b.className='step';b.style.setProperty('--c',F[l.f].c);b.setAttribute('aria-pressed',l.f==view);b.innerHTML=`<b>${F[l.f].n}</b><span>${l.s}</span>`;b.onclick=()=>{view=l.f;full=false;draw()};$('steps').append(b)});
  const last=!rest().length&&!st.to;
  $('arr').textContent=g=='안내 데스크'&&last?'도장 받았어요':g=='출입구'&&last?'나왔어요':'다 봤어요';$('arr').onclick=()=>finish(g);
@@ -205,8 +223,9 @@ function map(L){
  const u=box[2]/358,pt=leg&&leg.p.map(q=>q.join()).join(' ');let h=`<image href="${M+F[f].img}?width=1500" width="1500" height="1000"/>`;
  if(leg)h+=`<polyline points="${pt}" fill="none" stroke="#fff" stroke-width="${12*u}" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${pt}" fill="none" stroke="#e5263c" stroke-width="${7*u}" stroke-linejoin="round" stroke-linecap="round"/><polyline class="flow" points="${pt}" fill="none" stroke="#fff" stroke-width="${2.5*u}" style="stroke-dasharray:${5*u} ${9*u};--d:${14*u}"/>`;
  const ls=list();
+ if(full){const F0=ls.filter(q=>q.f==f).map(q=>q.t);if(F0.length){const w=['E',...F0,'E'],z=w.slice(1).flatMap((t,i)=>path(f,w[i],t)).map(q=>q.join()).join(' ');h+=`<polyline points="${z}" fill="none" stroke="#17233b" stroke-opacity=".45" stroke-width="${3*u}" stroke-dasharray="${6*u} ${5*u}" stroke-linejoin="round"/>`}}
  for(const k in P){const q=P[k];if(q.f!=f)continue;const n=ls.findIndex(z=>z.t==k)+1,on=k==g,ok=st.done.includes(k),r=(on?16:n?13:7)*u;
-  h+=`<g role="button" tabindex="0" aria-label="${k}" data-k="${k}"><circle cx="${q.x}" cy="${q.y}" r="${Math.max(r,16*u)}" fill="transparent"/><circle cx="${q.x}" cy="${q.y}" r="${r}" fill="${on?'#e5263c':ok?'#16804a':n?c:'#66718a'}" style="fill:${on?'#e5263c':ok?'#16804a':n?c:'#66718a'}" stroke="#fff" stroke-width="${2*u}"/>${n||on?`<text x="${q.x}" y="${q.y}" dy=".35em" text-anchor="middle" font-size="${14*u}" font-weight="700" fill="#fff">${ok?'✓':n||'★'}</text>`:''}</g>`}
+  h+=`<g role="button" tabindex="0" aria-label="${k}" data-k="${k}"><circle cx="${q.x}" cy="${q.y}" r="${Math.max(r,16*u)}" fill="transparent"/><circle cx="${q.x}" cy="${q.y}" r="${r}" fill="${on?'#e5263c':ok?'#16804a':n?c:'#66718a'}" style="fill:${on?'#e5263c':ok?'#16804a':n?c:'#66718a'}" stroke="${n&&ls[n-1].k?'#ffb800':'#fff'}" stroke-width="${(n&&ls[n-1].k?4:2)*u}"/>${n||on?`<text x="${q.x}" y="${q.y}" dy=".35em" text-anchor="middle" font-size="${14*u}" font-weight="700" fill="#fff">${ok?'✓':n||'★'}</text>`:''}</g>`}
  const tag=(x,y,t,col)=>{const w=(t.length*13+14)*u,X=Math.min(Math.max(x-w/2,box[0]+4*u),box[0]+box[2]-w-4*u),up=y-46*u>box[1],Y=up?y-44*u:y+20*u;return `<g pointer-events="none"><rect x="${X}" y="${Y}" width="${w}" height="${23*u}" rx="${6*u}" fill="${col}"/><text x="${X+w/2}" y="${Y+11.5*u}" dy=".35em" text-anchor="middle" font-size="${13*u}" font-weight="700" fill="#fff">${t}</text></g>`};
  const me=P[st.pos];
  if(leg&&P[g].f!=f){const e=leg.p.at(-1);h+=tag(e[0],e[1],'에스컬레이터','#17233b')}
@@ -216,25 +235,49 @@ function map(L){
  $('map').innerHTML=`<svg viewBox="${box.join(' ')}" role="group" aria-label="${F[f].n} 지도">${h}</svg>`;
  $('map').querySelectorAll('[data-k]').forEach(e=>{e.onclick=()=>info(e.dataset.k);e.onkeydown=v=>{if(v.key=='Enter')info(e.dataset.k)}});
 }
-function info(k){$('info').innerHTML=`<b>${k}</b><p>${P[k].d}</p><div class="ms" id="ims"></div><div class="row"><button id="me">지금 여기 있어요</button><button id="go" class="main">여기로 안내</button></div>`;missions($('ims'),k);$('me').onclick=()=>set({pos:k});$('go').onclick=()=>set({to:k})}
+function info(k){$('info').dataset.k=k;$('info').innerHTML=`<b>${k}</b><p>${P[k].d}</p><div class="ms" id="ims"></div><div class="row"><button id="me">지금 여기 있어요</button><button id="go" class="main">여기로 안내</button></div>`;missions($('ims'),k);$('me').onclick=()=>set({pos:k});$('go').onclick=()=>set({to:k})}
 function tabs(){$('tabs').innerHTML='';
  const add=(t,on,fn,c)=>{const b=document.createElement('button');b.textContent=t;b.style.setProperty('--c',c);b.setAttribute('aria-pressed',on);b.onclick=fn;$('tabs').append(b)};
  ['up','gr','lo'].forEach(f=>add(F[f].n,f==view,()=>{view=f;full=true;draw()},F[f].c));
  add(full?'길 크게':'전체',false,()=>{full=!full;if(!full)view=null;draw()},'var(--ink)')}
 function cards(){
- $('mode').innerHTML='';[['스케이트 안 타요',false],['스케이트 타요',true]].forEach(([t,k])=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',k==st.skate);b.onclick=()=>set({skate:k,to:null});$('mode').append(b)});
- const ls=list();$('sum').innerHTML=`${ls.length}곳, 약 ${ls.reduce((a,q)=>a+q.m,0)}분.${st.skate?' <a href="#skate">스케이트 안내</a>':''}`;
- $('cards').innerHTML='';
- ls.forEach((q,i)=>{const ok=st.done.includes(q.t),sk=st.skip.includes(q.t),c=document.createElement('article');c.className='card'+(ok?' done':'');c.style.setProperty('--c',F[q.f].c);
- c.innerHTML=`${q.img?`<img loading="lazy" alt="${q.t}" src="${M+q.img}?width=900">`:''}<div class="body"><h3>${i+1}. ${q.t}${sk?' (건너뜀)':''}</h3><p class="meta">${F[q.f].n} · 약 ${q.m}분 · ${q.e}</p><p>${q.d}</p><p class="sub">${q.w}</p><div class="ms"></div><div class="row"><button class="go">여기로 안내</button><button class="check" aria-pressed="${ok}">${ok?'봤어요 ✓':'봤어요'}</button></div></div>`;
+ $('mode').innerHTML='';[['전체 관람',false],['★ 꼭 할 것만',true]].forEach(([t,k])=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',k==st.core);b.onclick=()=>set({core:k,to:null});$('mode').append(b)});
+ const ls=list(),g=goal();$('sum').textContent=`${ls.length}곳, 머무는 시간만 약 ${ls.reduce((a,q)=>a+q.m,0)}분`;
+ $('cards').innerHTML='';let fl='';
+ ls.forEach((q,i)=>{if(q.f!=fl){fl=q.f;const h=document.createElement('h3');h.className='fl';h.style.setProperty('--c',F[fl].c);h.textContent=F[fl].n;$('cards').append(h)}
+ const ok=st.done.includes(q.t),sk=st.skip.includes(q.t),c=document.createElement('details');c.className='card'+(ok?' done':'')+(q.k?' star':'');c.open=q.t==g;c.style.setProperty('--c',F[q.f].c);
+ c.innerHTML=`<summary><span class="num">${ok?'✓':i+1}</span><span class="nm"><b>${q.t}</b>${q.k?' <em class="must">꼭 가기</em>':''}${sk?' (건너뜀)':''}<small>${q.e} · 약 ${q.m}분</small></span></summary>${q.img?`<img loading="lazy" alt="${q.t}" src="${M+q.img}?width=900">`:''}<div class="body"><p>${q.d}</p><p class="sub">${q.w}</p><div class="ms"></div><div class="row"><button class="go">여기로 안내</button><button class="check" aria-pressed="${ok}">${ok?'봤어요 ✓':'봤어요'}</button></div></div>`;
  missions(c.querySelector('.ms'),q.t);c.querySelector('.go').onclick=()=>{set({to:q.t,skip:st.skip.filter(x=>x!=q.t)});scrollTo({top:0,behavior:'smooth'})};
  c.querySelector('.check').onclick=()=>ok?set({done:st.done.filter(x=>x!=q.t)}):finish(q.t);
  $('cards').append(c)});
  $('count').textContent=`${ls.filter(q=>st.done.includes(q.t)).length} / ${ls.length}곳 · 미션 ${st.mis.length}`}
 function pace(){const m=mins(),n=rest().reduce((a,q)=>a+q.m,0);$('left').textContent=m>0&&m<600?`12:10까지 ${m}분 남음`:m<=0&&m>-300?'나설 시각이 지났습니다':'관람 길잡이';
- const late=m>0&&m<600&&n>m;$('pace').className=late?'late':'sub';$('pace').textContent=n?`남은 ${rest().length}곳에 약 ${n}분 걸립니다.${late?' 시간이 모자라니 한 곳을 건너뛰세요.':''}`:'추천한 곳을 다 돌았습니다.'}
+ const late=m>0&&m<600&&n>m,end=new Date(Date.now()+n*6e4).toLocaleTimeString('ko-KR',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'});
+ $('pace').className=late?'late':'sub';$('pace').textContent=n?`남은 ${rest().length}곳에 약 ${n}분, 다 보면 ${end}쯤입니다(이동과 줄은 뺀 값).${late?(st.core?' 12:10을 넘기니 한 곳을 건너뛰세요.':' 12:10에 나서려면 아래에서 「★ 꼭 할 것만」을 누르세요.'):''}`:'고른 곳을 다 돌았습니다.'}
+// 회차(at)는 시작 시각, 상시(from~to)는 그 사이 아무 때나
+const TT=[
+ {n:'바이오 록스',p:'바이오팅커링 랩',at:['10:30','11:00','11:30','12:00','12:30','14:30','15:00','15:30','16:00'],d:'박테리아와 함께 바이오 돌 만들기. 10세 이상, 10세 미만은 어른과 짝. 바닥의 색깔 점을 따라 줄 섭니다.',k:1},
+ {n:'소셜 로봇',p:'소셜 로봇',from:'10:00',to:'17:00',d:'센서와 모터로 로봇 만들기'},
+ {n:'Let’s Kick It',p:'테크 스튜디오',from:'10:00',to:'17:00',d:'골키퍼를 뚫고 공을 차 넣는 장치 만들기'},
+ {n:'트링킷 만들기',p:'테크 스튜디오',from:'10:00',to:'12:30',d:'작은 장식을 만들어 가져가거나 남기기'},
+ {n:'쿠키 커터 만들기',p:'테크 스튜디오',from:'14:00',to:'16:30',d:'8세 이상, 8세 미만은 어른과 짝. 13:30부터 스튜디오 정문에서 선착순 표'},
+ {n:'IMAX 에베레스트',p:'IMAX 돔',at:['10:30','13:30'],d:'입장권에 포함되는지는 안내 데스크에서 확인'},
+ {n:'IMAX 슈퍼휴먼 보디',p:'IMAX 돔',at:['11:30'],d:'인체와 의학. 교육 영화는 약 45분, 입장권에 한 편 포함. 표는 안내 데스크에서'},
+ {n:'IMAX 펭귄 러브 스토리',p:'IMAX 돔',at:['12:30','15:30'],d:'남아공과 호주의 펭귄 이야기. 약 45분, 한 편 포함'},
+ {n:'IMAX 남극',p:'IMAX 돔',at:['14:30'],d:'남극 다큐멘터리. 약 45분, 한 편 포함'},
+ {n:'케이팝 데몬 헌터스 레이저 쇼',p:'IMAX 돔',at:['16:45'],d:'별도 표 $16. 늦으면 들어갈 수 없음'},
+ {n:'양말 스케이트',p:'양말 스케이트장',d:'별도 요금. 회차는 온라인에 없어 현장에서 확인'},
+ {n:'아나토마지 시연',p:'아나토마지',d:'시연 시각은 온라인에 없어 현장에서 확인'}];
+const T0=t=>Math.ceil((new Date('2026-12-29T'+t+':00-08:00')-Date.now())/6e4),ago=m=>m>=60?`${Math.floor(m/60)}시간 ${m%60?m%60+'분 ':''}뒤`:`${m}분 뒤`;
+function times(){
+ const L=TT.map(e=>{let o=9e3,b='현장 확인',c='q';
+  if(e.at){const n=e.at.find(t=>T0(t)>0);if(n){o=T0(n);b=`${n} · ${ago(o)}`;c=o<=20?'soon':'later'}else{o=9e4;b='끝남';c='end'}}
+  else if(e.from){if(T0(e.to)<=0){o=9e4;b='끝남';c='end'}else if(T0(e.from)<=0){o=0;b=`지금 가능 · ${e.to}까지`;c='on'}else{o=T0(e.from);b=`${e.from} · ${ago(o)}`;c='later'}}
+  return {...e,o,b,c}}).sort((a,b)=>a.o-b.o);
+ $('tt').innerHTML='';
+ L.forEach(e=>{const b=document.createElement('button');b.className='tt '+e.c;b.innerHTML=`<span><b>${e.n}</b>${e.k?' <em class="must">꼭 하기</em>':''}<small>${F[P[e.p].f].n} ${e.p}. ${e.d}</small>${e.at?`<small class="all">${e.at.map(t=>T0(t)<=0?`<s>${t}</s>`:t).join(' · ')}</small>`:''}</span><strong>${e.b}</strong>`;b.onclick=()=>{set({to:e.p,skip:st.skip.filter(x=>x!=e.p)});scrollTo({top:0,behavior:'smooth'})};$('tt').append(b)})}
 $('pos').onchange=e=>set({pos:e.target.value});
-draw();setInterval(pace,15000);
+draw();times();setInterval(()=>{pace();times()},15000);
 </script>
 </body>
 </html>
