@@ -19,10 +19,6 @@ button{font:inherit;cursor:pointer}
 .tabs button{flex:1;min-height:46px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-weight:600}
 .tabs button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
 .map{position:relative;aspect-ratio:3/2;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.map img{width:100%;height:100%;display:block}
-.pin{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:var(--c);color:#fff;font-weight:700;font-size:15px;padding:0;box-shadow:0 1px 5px #0005}
-.pin.etc{width:24px;height:24px;font-size:12px;background:#66718a}
-.pin.on{outline:3px solid #ffbf2e}
 .info{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:8px;min-height:74px}
 .card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:12px 0}
 .card>img{width:100%;height:190px;object-fit:cover;display:block;background:#e6eaf2}
@@ -34,20 +30,46 @@ button{font:inherit;cursor:pointer}
 table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:15px}
 td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{white-space:nowrap;font-weight:600}
 a{color:var(--lo)}.btn{flex:1;min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--gr);color:#fff;font-weight:600;text-decoration:none}
+.now{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:14px;margin-top:14px}
+.now label{font-weight:600;font-size:14px;color:var(--sub)}
+select{width:100%;min-height:48px;font:inherit;font-weight:600;border:1px solid var(--line);border-radius:10px;background:#eaf2ff;color:var(--ink);padding:0 10px;margin-top:4px}
+.next{font-size:23px;font-weight:700;line-height:1.3;margin:14px 0 8px}
+.step{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 10px;margin-top:6px;color:var(--ink);min-height:46px}
+.step b{flex:none;background:var(--c);color:#fff;border-radius:7px;padding:2px 8px;font-size:14px}
+.step[aria-pressed=true]{border:2px solid var(--c)}
+.map svg{display:block;width:100%;height:100%}.map{margin-top:10px}
+.flow{animation:f 1s linear infinite}@keyframes f{to{stroke-dashoffset:calc(var(--d)*-1px)}}
+.pulse{animation:u 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes u{from{transform:scale(1);opacity:.6}to{transform:scale(2.6);opacity:0}}
+@media(prefers-reduced-motion:reduce){.flow,.pulse{animation:none}}
+g[role=button]{cursor:pointer}
+.row .main{background:var(--ink);color:#fff;border-color:var(--ink)}
+.late{color:#b3261e;font-weight:600}
+.ms{margin-top:12px}.ms h4{margin:0 0 4px;font-size:16px;display:flex;justify-content:space-between}
+.mi{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);padding:11px 2px;min-height:46px}
+.mi i{flex:none;width:24px;height:24px;border:2px solid #9aa5bb;border-radius:7px;font-style:normal;font-weight:700;line-height:20px;text-align:center;color:#fff}
+.mi[aria-pressed=true] i{background:var(--ok);border-color:var(--ok)}.mi[aria-pressed=true] span{color:var(--sub);text-decoration:line-through}
 </style>
 </head>
 <body>
 <div class="bar"><div><span id="left"></span><b id="count"></b></div></div>
 <main>
 <h1>더 테크 인터랙티브 관람 길잡이</h1>
-<p>위층을 먼저 보고 아래층을 한 바퀴 돈 뒤 나옵니다.</p>
+<p>지금 계신 곳에서 다음 전시까지 길을 그리고, 곳마다 할 미션을 보여 드립니다.</p>
 <p class="sub">2026년 12월 29일 시간표 기준. 머무는 시간은 어림이며 대기 줄은 넣지 않았습니다.</p>
 
-<h2>층별 지도</h2>
-<div class="tabs" id="tabs"></div>
+<section class="now">
+<label for="pos">지금 어디 계세요? 가장 가까운 곳을 고르세요</label>
+<select id="pos"></select>
+<div class="next" id="next" aria-live="polite"></div>
+<div id="steps"></div>
 <div class="map" id="map"></div>
-<div class="info" id="info" aria-live="polite"></div>
-<p class="sub">큰 번호는 추천 순서, 작은 점은 그 밖의 곳입니다. 누르면 설명이 나옵니다.</p>
+<div class="ms" id="ms"></div>
+<div class="row"><button id="arr" class="main"></button><button id="skip">건너뛰기</button></div>
+<p id="pace" class="sub"></p>
+</section>
+<div class="tabs" id="tabs" style="margin-top:14px"></div>
+<div class="info" id="info" aria-live="polite">지도의 동그라미를 누르면 설명이 나옵니다. 위 단추로 다른 층도 볼 수 있습니다.</div>
+<p class="sub">실내에서는 GPS가 층과 방을 구별하지 못해 자동으로 잡지 않습니다. 「다 봤어요」를 누르면 위치가 그곳으로 옮겨집니다. 길은 공식 지도를 보고 그린 것이라 현장 통로와 조금 다를 수 있습니다.</p>
 
 <h2>추천 순서</h2>
 <div class="tabs" id="mode" style="--c:var(--ink)"></div><p id="sum"></p>
@@ -115,34 +137,104 @@ const X=[
  ['lo',658,547,'사이버 탐정','온라인 수사와 인터넷 안전 체험.'],
  ['lo',950,530,'솔브 포 어스','재생 에너지와 쓰레기 줄이기.'],
  ['lo',1012,272,'화장실','아래층 오른쪽 안쪽입니다.']];
-const ALL=S.slice(),SHORT=['드림 가든','이노베이터','이노베이션 인 블룸'];let skate=false;
-function mode(v){skate=v;S.length=0;S.push(...ALL.filter(s=>!v||SHORT.includes(s.t)));
- $('mode').innerHTML='';[['스케이트 안 타요',false],['스케이트 타요',true]].forEach(([t,k])=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',k==v);b.onclick=()=>mode(k);$('mode').append(b)});
- const m=S.reduce((a,s)=>a+s.m,0);$('sum').innerHTML=v?`1층 스케이트 약 30분을 먼저 타고 세 곳만 봅니다. 모두 약 ${m+30}분. <a href="#skate">스케이트 안내</a>`:`다섯 곳, 약 ${m}분.`;
- floor(v?'gr':'up',v?'양말 스케이트장':'');cards()}
-const $=i=>document.getElementById(i),K='thetech-1229';
-let done=[];try{done=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
-const pins=f=>[...S.map((s,i)=>({f:s.f,x:s.x,y:s.y,n:i+1,t:s.t,d:s.w+'.'})),...X.map(a=>({f:a[0],x:a[1],y:a[2],n:'',t:a[3],d:a[4]}))].filter(p=>p.f==f);
-function floor(f,sel){
- $('tabs').innerHTML='';
- for(const k in F){const b=document.createElement('button');b.textContent=F[k].n;b.style.setProperty('--c',F[k].c);b.setAttribute('aria-pressed',k==f);b.onclick=()=>floor(k);$('tabs').append(b)}
- const m=$('map');m.style.setProperty('--c',F[f].c);m.innerHTML=`<img alt="${F[f].n} 지도" src="${M+F[f].img}?width=1300">`;
- const show=(p,b)=>{m.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));b.classList.add('on');$('info').innerHTML=`<b>${p.t}</b><p>${p.d}</p>`};
- let first;
- for(const p of pins(f)){const b=document.createElement('button');b.className='pin'+(p.n?'':' etc');b.textContent=p.n;b.setAttribute('aria-label',p.t);b.style.left=p.x/15+'%';b.style.top=p.y/10+'%';b.onclick=()=>show(p,b);m.append(b);if(!first||p.t==sel)first=[p,b]}
- show(...first);
+const SK={f:'gr',x:540,y:277,t:'양말 스케이트장',e:'Sock Skating Rink',m:30,img:'',d:'양말만 신고 미끄러지는 놀이터. 별도 요금과 동의서가 필요합니다. 아래쪽에 설명이 있습니다.',w:'1층 뉴 벤처 홀'};
+X.push(['gr',935,650,'출입구','사우스 마켓 스트리트 쪽 문입니다.']);
+const P={};S.forEach(q=>P[q.t]={f:q.f,x:q.x,y:q.y,t:q.t,d:q.w+'. '+q.d});
+X.forEach(a=>{const k=P[a[3]]||a[3]=='화장실'?a[3]+' ('+F[a[0]].n+')':a[3];P[k]={f:a[0],x:a[1],y:a[2],t:k,d:a[4]}});
+// 통로 점과 이음: 공식 지도의 벽과 문을 피해 잡았다
+const N={
+ up:{E:[545,475],a:[575,420],b:[537,322],c:[503,317],w:[540,262],h1:[640,347],h2:[765,338],k:[935,300],l:[1008,300],m:[1000,262],s:[565,545],t:[620,625]},
+ gr:{E:[338,372],a:[375,342],b:[480,329],d:[480,316],c:[605,322],r:[830,290],t:[620,515],k:[405,545],o:[655,582],v:[800,560],i:[942,552],z:[925,650],e1:[1010,655],e2:[1330,640],e3:[1435,480],e4:[1340,325]},
+ lo:{E:[285,540],a:[330,500],g:[475,371],b:[480,500],p:[640,470],q:[835,425],q2:[905,460],r:[960,370],r2:[985,340],r3:[975,295],n:[317,582],n0:[325,555]}};
+const G={
+ up:['E-a','a-b','b-c','b-w','a-h1','b-h1','h1-h2','k-l','k-m','E-s','s-t','c-드림 가든','b-AI 샌드박스','a-테크 포 글로벌 굿','w-화장실 (위층)','h2-건강 기술','건강 기술-k','m-바이오디자인 스튜디오','l-바이오팅커링 랩','s-보디 월드','t-아나토마지'],
+ gr:['E-a','a-b','b-d','b-c','d-양말 스케이트장','c-r','r-화장실 (1층)','c-안내 데스크','안내 데스크-t','t-k','k-카페','t-o','o-기념품 가게','t-v','v-i','i-IMAX 돔','v-z','z-출입구','출입구-e1','e1-e2','e2-e3','e3-e4','e4-공 굴리는 기계'],
+ lo:['E-a','E-n0','n0-n','n-테크 스튜디오','a-소셜 로봇','소셜 로봇-g','g-이노베이터','이노베이터-픽셀 플레이그라운드','a-b','b-픽셀 플레이그라운드','b-큐리오시티 코너','b-사이버 탐정','픽셀 플레이그라운드-p','p-이노베이션 인 블룸','p-사이버 탐정','이노베이션 인 블룸-q','q-q2','q2-솔브 포 어스','q-r','r-r2','r2-r3','r3-화장실 (아래층)']};
+const xy=(f,k)=>N[f][k]||[P[k].x,P[k].y];
+function path(f,a,b){
+ const D={[a]:0},V={},done=new Set();
+ for(;;){let u=null;for(const k in D)if(!done.has(k)&&(u===null||D[k]<D[u]))u=k;if(u===null)return [];if(u==b)break;done.add(u);
+  for(const e of G[f]){const [m,n]=e.split('-'),v=m==u?n:n==u?m:null;if(!v)continue;const A=xy(f,u),B=xy(f,v),d=D[u]+Math.hypot(A[0]-B[0],A[1]-B[1]);if(!(v in D)||d<D[v]){D[v]=d;V[v]=u}}}
+ const r=[b];while(r[0]!=a)r.unshift(V[r[0]]);return r.map(k=>xy(f,k));
 }
+const Q={
+'드림 가든':['팔을 벌려 큰 나무가 되어 보기','생물에게 날갯짓을 가르쳐 날려 보기','떠다니는 것을 잡아 내 모습 바꾸기','내 움직임으로 지은 하이쿠(짧은 시) 받아 읽기'],
+'소셜 로봇':['로봇이 할 일을 하나 정하기','센서를 하나 붙이고 무엇에 반응하는지 알아내기','모터를 붙여 움직이게 하기','로봇 이름을 짓고 완성 사진 찍기'],
+'이노베이터':['나만의 롤러코스터 설계하기','시뮬레이터로 직접 타 보기','더 무섭게 한 군데 고쳐 보기','누구 것이 가장 짜릿했는지 뽑기'],
+'픽셀 플레이그라운드':['블록으로 동물을 만들어 AI가 맞히는지 보기','AI가 헷갈릴 이상한 동물 만들기','디지털 붓으로 물감 두 색 섞어 그리기'],
+'이노베이션 인 블룸':['공을 쏘아 올려 꽃 피우기','자석 레일로 내 공길 만들기','여럿이 힘을 합쳐 공 200개 쏟아지게 하기','공이 쏟아질 때 가족사진 찍기'],
+'양말 스케이트장':['동의서 쓰고 입장하기','넘어지지 않고 끝에서 끝까지 가기','가장 멋진 자세로 사진 찍기'],
+'안내 데스크':['당일 입장권 보여 주고 주차 도장 받기'],
+'테크 스튜디오':['트링킷 하나 만들기(12:30까지)','가져갈지, 다른 사람에게 남길지 정하기','공을 골대로 차 넣는 장치 만들기'],
+'바이오팅커링 랩':['박테리아로 색깔 돌 만들어 보기(13:00까지)'],
+'사이버 탐정':['온라인 사건 하나 수사하기'],
+'출입구':['빠진 짐이 없는지 보기','길 건너 광장에서 큰 트리와 사진 찍기']};
+const O=['lo','gr','up'];
+function legs(a,b){const A=P[a],B=P[b];if(A.f==B.f)return [{f:A.f,p:path(A.f,a,b),s:`${b}까지 걷기`}];
+ const i=O.indexOf(A.f),j=O.indexOf(B.f),u=j>i,n=Math.abs(i-j);
+ return [{f:A.f,p:path(A.f,a,'E'),s:`에스컬레이터로 가서 ${n>1?'두 층':'한 층'} ${u?'올라가기':'내려가기'}`},{f:B.f,p:path(B.f,'E',b),s:`내려서 ${b}까지 걷기`}]}
+const $=i=>document.getElementById(i),K='thetech-1229-v2',ALL=S.slice(),SHORT=['드림 가든','이노베이터','이노베이션 인 블룸'];
+let st={pos:'양말 스케이트장',done:[],skip:[],mis:[],skate:false,to:null};
+try{Object.assign(st,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+if(!P[st.pos])st.pos='안내 데스크';if(st.to&&!P[st.to])st.to=null;
+const list=()=>st.skate?[SK,...ALL.filter(q=>SHORT.includes(q.t))]:ALL;
+const rest=()=>list().filter(q=>!st.done.includes(q.t)&&!st.skip.includes(q.t));
+const goal=()=>st.to||(rest()[0]||{t:st.done.includes('안내 데스크')?'출입구':'안내 데스크'}).t;
+const mins=()=>Math.ceil((new Date(END)-Date.now())/6e4);
+let view=null,full=false;
+function missions(box,k){const a=Q[k]||[];box.innerHTML='';if(!a.length)return;const id=i=>k+'#'+i,h=document.createElement('h4');h.innerHTML=`<span>${k} 미션</span><span>${a.filter((_,i)=>st.mis.includes(id(i))).length} / ${a.length}</span>`;box.append(h);
+ a.forEach((t,i)=>{const b=document.createElement('button'),on=st.mis.includes(id(i));b.className='mi';b.setAttribute('aria-pressed',on);b.innerHTML=`<i>${on?'✓':''}</i><span>${t}</span>`;b.onclick=()=>{st.mis=on?st.mis.filter(x=>x!=id(i)):[...st.mis,id(i)];save();missions($('ms'),goal());cards();if(box.id=='ims')missions(box,k)};box.append(b)})}
+function save(){try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}
+function set(o){Object.assign(st,o);if(st.to==st.pos)st.to=null;save();view=null;full=false;draw()}
+function finish(t){set({pos:t,done:[...st.done.filter(x=>x!=t),t],skip:st.skip.filter(x=>x!=t),to:null})}
+function draw(){
+ const g=goal(),same=g==st.pos,L=same?[]:legs(st.pos,g);if(!view)view=P[st.pos].f;
+ $('pos').innerHTML=['gr','up','lo'].map(f=>`<optgroup label="${F[f].n}">${Object.keys(P).filter(k=>P[k].f==f).map(k=>`<option${k==st.pos?' selected':''}>${k}</option>`).join('')}</optgroup>`).join('');
+ $('next').textContent=same?`지금: ${g}`:`다음: ${g}`;
+ $('steps').innerHTML='';
+ L.forEach(l=>{const b=document.createElement('button');b.className='step';b.style.setProperty('--c',F[l.f].c);b.setAttribute('aria-pressed',l.f==view);b.innerHTML=`<b>${F[l.f].n}</b><span>${l.s}</span>`;b.onclick=()=>{view=l.f;full=false;draw()};$('steps').append(b)});
+ const last=!rest().length&&!st.to;
+ $('arr').textContent=g=='안내 데스크'&&last?'도장 받았어요':g=='출입구'&&last?'나왔어요':'다 봤어요';$('arr').onclick=()=>finish(g);
+ $('skip').hidden=last;$('skip').onclick=()=>st.to?set({to:null}):set({skip:[...st.skip,g]});
+ missions($('ms'),g);map(L);tabs();cards();pace();
+}
+function map(L){
+ const f=view,leg=L.find(l=>l.f==f),c=F[f].c,g=goal();let box=[100,150,1320,720];
+ if(leg&&!full){const xs=leg.p.map(q=>q[0]),ys=leg.p.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const w=Math.min(1320,Math.max(520,x1-x0+240,(y1-y0+220)*1.5)),h=w/1.5;box=[(x0+x1)/2-w/2,(y0+y1)/2-h/2,w,h]}
+ const u=box[2]/358,pt=leg&&leg.p.map(q=>q.join()).join(' ');let h=`<image href="${M+F[f].img}?width=1500" width="1500" height="1000"/>`;
+ if(leg)h+=`<polyline points="${pt}" fill="none" stroke="#fff" stroke-width="${12*u}" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${pt}" fill="none" stroke="#e5263c" stroke-width="${7*u}" stroke-linejoin="round" stroke-linecap="round"/><polyline class="flow" points="${pt}" fill="none" stroke="#fff" stroke-width="${2.5*u}" style="stroke-dasharray:${5*u} ${9*u};--d:${14*u}"/>`;
+ const ls=list();
+ for(const k in P){const q=P[k];if(q.f!=f)continue;const n=ls.findIndex(z=>z.t==k)+1,on=k==g,ok=st.done.includes(k),r=(on?16:n?13:7)*u;
+  h+=`<g role="button" tabindex="0" aria-label="${k}" data-k="${k}"><circle cx="${q.x}" cy="${q.y}" r="${Math.max(r,16*u)}" fill="transparent"/><circle cx="${q.x}" cy="${q.y}" r="${r}" fill="${on?'#e5263c':ok?'#16804a':n?c:'#66718a'}" style="fill:${on?'#e5263c':ok?'#16804a':n?c:'#66718a'}" stroke="#fff" stroke-width="${2*u}"/>${n||on?`<text x="${q.x}" y="${q.y}" dy=".35em" text-anchor="middle" font-size="${14*u}" font-weight="700" fill="#fff">${ok?'✓':n||'★'}</text>`:''}</g>`}
+ const tag=(x,y,t,col)=>{const w=(t.length*13+14)*u,X=Math.min(Math.max(x-w/2,box[0]+4*u),box[0]+box[2]-w-4*u),up=y-46*u>box[1],Y=up?y-44*u:y+20*u;return `<g pointer-events="none"><rect x="${X}" y="${Y}" width="${w}" height="${23*u}" rx="${6*u}" fill="${col}"/><text x="${X+w/2}" y="${Y+11.5*u}" dy=".35em" text-anchor="middle" font-size="${13*u}" font-weight="700" fill="#fff">${t}</text></g>`};
+ const me=P[st.pos];
+ if(leg&&P[g].f!=f){const e=leg.p.at(-1);h+=tag(e[0],e[1],'에스컬레이터','#17233b')}
+ if(leg&&me.f!=f){const e=leg.p[0];h+=tag(e[0],e[1],'여기서 내림','#17233b')}
+ if(P[g].f==f&&g!=st.pos)h+=tag(P[g].x,P[g].y,g,'#e5263c');
+ if(me.f==f)h+=`<g pointer-events="none"><circle class="pulse" cx="${me.x}" cy="${me.y}" r="${10*u}" fill="#1677ff"/><circle cx="${me.x}" cy="${me.y}" r="${10*u}" fill="#1677ff" stroke="#fff" stroke-width="${3*u}"/></g>`+tag(me.x,me.y,'지금 여기','#1677ff');
+ $('map').innerHTML=`<svg viewBox="${box.join(' ')}" role="group" aria-label="${F[f].n} 지도">${h}</svg>`;
+ $('map').querySelectorAll('[data-k]').forEach(e=>{e.onclick=()=>info(e.dataset.k);e.onkeydown=v=>{if(v.key=='Enter')info(e.dataset.k)}});
+}
+function info(k){$('info').innerHTML=`<b>${k}</b><p>${P[k].d}</p><div class="ms" id="ims"></div><div class="row"><button id="me">지금 여기 있어요</button><button id="go" class="main">여기로 안내</button></div>`;missions($('ims'),k);$('me').onclick=()=>set({pos:k});$('go').onclick=()=>set({to:k})}
+function tabs(){$('tabs').innerHTML='';
+ const add=(t,on,fn,c)=>{const b=document.createElement('button');b.textContent=t;b.style.setProperty('--c',c);b.setAttribute('aria-pressed',on);b.onclick=fn;$('tabs').append(b)};
+ ['up','gr','lo'].forEach(f=>add(F[f].n,f==view,()=>{view=f;full=true;draw()},F[f].c));
+ add(full?'길 크게':'전체',false,()=>{full=!full;if(!full)view=null;draw()},'var(--ink)')}
 function cards(){
+ $('mode').innerHTML='';[['스케이트 안 타요',false],['스케이트 타요',true]].forEach(([t,k])=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',k==st.skate);b.onclick=()=>set({skate:k,to:null});$('mode').append(b)});
+ const ls=list();$('sum').innerHTML=`${ls.length}곳, 약 ${ls.reduce((a,q)=>a+q.m,0)}분.${st.skate?' <a href="#skate">스케이트 안내</a>':''}`;
  $('cards').innerHTML='';
- S.forEach((s,i)=>{const c=document.createElement('article');c.className='card'+(done.includes(s.t)?' done':'');c.style.setProperty('--c',F[s.f].c);
- c.innerHTML=`${s.img?`<img loading="lazy" alt="${s.t}" src="${M+s.img}?width=900">`:''}<div class="body"><h3>${i+1}. ${s.t}</h3><p class="meta">${F[s.f].n} · 약 ${s.m}분 · ${s.e}</p><p>${s.d}</p><p class="sub">${s.w}</p><div class="row"><button class="go">지도에서 보기</button><button class="check" aria-pressed="${done.includes(s.t)}">${done.includes(s.t)?'봤어요 ✓':'봤어요'}</button></div></div>`;
- c.querySelector('.go').onclick=()=>{floor(s.f,s.t);$('tabs').scrollIntoView({block:'center'})};
- c.querySelector('.check').onclick=()=>{done=done.includes(s.t)?done.filter(n=>n!=s.t):[...done,s.t];try{localStorage.setItem(K,JSON.stringify(done))}catch(e){}cards()};
+ ls.forEach((q,i)=>{const ok=st.done.includes(q.t),sk=st.skip.includes(q.t),c=document.createElement('article');c.className='card'+(ok?' done':'');c.style.setProperty('--c',F[q.f].c);
+ c.innerHTML=`${q.img?`<img loading="lazy" alt="${q.t}" src="${M+q.img}?width=900">`:''}<div class="body"><h3>${i+1}. ${q.t}${sk?' (건너뜀)':''}</h3><p class="meta">${F[q.f].n} · 약 ${q.m}분 · ${q.e}</p><p>${q.d}</p><p class="sub">${q.w}</p><div class="ms"></div><div class="row"><button class="go">여기로 안내</button><button class="check" aria-pressed="${ok}">${ok?'봤어요 ✓':'봤어요'}</button></div></div>`;
+ missions(c.querySelector('.ms'),q.t);c.querySelector('.go').onclick=()=>{set({to:q.t,skip:st.skip.filter(x=>x!=q.t)});scrollTo({top:0,behavior:'smooth'})};
+ c.querySelector('.check').onclick=()=>ok?set({done:st.done.filter(x=>x!=q.t)}):finish(q.t);
  $('cards').append(c)});
- $('count').textContent=`${S.filter(s=>done.includes(s.t)).length} / ${S.length}곳`;
-}
-function tick(){const m=Math.ceil((new Date(END)-Date.now())/6e4);$('left').textContent=m>0&&m<600?`12:10까지 ${m}분 남음`:m<=0&&m>-300?'나설 시각이 지났습니다':'관람 길잡이'}
-mode(false);tick();setInterval(tick,15000);
+ $('count').textContent=`${ls.filter(q=>st.done.includes(q.t)).length} / ${ls.length}곳 · 미션 ${st.mis.length}`}
+function pace(){const m=mins(),n=rest().reduce((a,q)=>a+q.m,0);$('left').textContent=m>0&&m<600?`12:10까지 ${m}분 남음`:m<=0&&m>-300?'나설 시각이 지났습니다':'관람 길잡이';
+ const late=m>0&&m<600&&n>m;$('pace').className=late?'late':'sub';$('pace').textContent=n?`남은 ${rest().length}곳에 약 ${n}분 걸립니다.${late?' 시간이 모자라니 한 곳을 건너뛰세요.':''}`:'추천한 곳을 다 돌았습니다.'}
+$('pos').onchange=e=>set({pos:e.target.value});
+draw();setInterval(pace,15000);
 </script>
 </body>
 </html>
