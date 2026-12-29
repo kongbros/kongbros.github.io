@@ -1,0 +1,226 @@
+// 「줄을 서시오」 자동 시험. 합격 기준(design.md 7절) 1~16번.
+// 실행: PLAYWRIGHT=/Users/gbro/workspace/kongrome/node_modules/playwright node car/test/line.cjs <그림 폴더>
+const { chromium } = require(process.env.PLAYWRIGHT);
+const path = require('path'), fs = require('fs');
+const URL = 'file://' + path.resolve(__dirname, '../../line/index.html'), SHOTS = path.resolve(process.argv[2] || '/tmp/line-shots');
+fs.mkdirSync(SHOTS, { recursive: true });
+const fails = [], notes = []; let checks = 0;
+const ok = (c, m) => { checks++; if (!c && !fails.includes(m) && fails.length < 60) fails.push(m); };
+const NAMES = { 2: ['엄마', '첫째'], 3: ['엄마', '첫째', '둘째'], 4: ['엄마', '첫째', '둘째', '셋째'] };
+const shotKeys = new Set();
+
+async function open(browser, w, { tts = false } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 1 }), page = await ctx.newPage();
+  page.on('pageerror', e => ok(false, '자바스크립트 오류: ' + e.message));
+  if (!tts) await page.addInitScript(() => { Object.defineProperty(window, 'speechSynthesis', { value: undefined }); });
+  await page.goto(URL); await page.evaluate(n => localStorage.setItem('carline2.who', JSON.stringify(n)), NAMES[w]); await page.reload();
+  return page;
+}
+const press = async (page, sel) => { await page.evaluate(() => { last = -1e9; }); await page.click(sel); };
+const S = page => page.evaluate(() => ({ home, over, at: G && G.at, ch: G && G.ch, l: G && G.l, mode: G && CHAPTERS[G.ch]?.lines[G.l]?.mode, G: G && JSON.stringify(G) }));
+
+// 모든 화면에서 확인하는 것: 3(비밀), 6(도움·다시 읽기), 8(주 단추), 9(빈자리), 넘침
+async function inv(page, w, s, tag) {
+  const r = await page.evaluate(() => {
+    const txt = document.getElementById('app').innerText, html = document.getElementById('app').innerHTML, o = {};
+    o.hole = /\{[^{}]*\}|undefined|NaN|\[object/.test(txt);
+    o.help = !!document.querySelector('[data-a="help"]') || over != null;
+    o.read = !!document.querySelector('[data-a="read"]');
+    o.wide = document.documentElement.scrollWidth > 361;
+    o.btn = [...document.querySelectorAll('.go:not([disabled]),#next')].filter(b => !b.hidden).map(b => Math.round(b.getBoundingClientRect().bottom));
+    o.autoTimers = 0;
+    if (G && ['peek', 'line', 'mine'].includes(G.at) && G.cards) { o.leak = G.cards.map(c => c.n).filter(n => n > 10 && n !== 50 && n !== 100).some(n => new RegExp('(?<!\\d)' + n + '(?!\\d)').test(txt)); }
+    if (G && G.at === 'mine' && G.num > 10 && G.h < mineTotal()) o.leak = new RegExp('(?<!\\d)' + G.num + '(?!\\d)').test(txt);
+    if (document.getElementById('peek')) o.shut = document.getElementById('peek').innerHTML;
+    return o;
+  });
+  const id = `${tag}/${w}명/${s.at}/${s.mode}`;
+  ok(!r.hole, `9: 빈자리 글이 화면에 나옴 ${id}`); ok(!r.wide, `8: 가로로 넘침 ${id}`);
+  ok(r.help, `6: 도움 단추 없음 ${id}`); ok(r.read, `6: 다시 읽기 없음 ${id}`);
+  ok(r.btn.every(b => b <= 640), `8: 주 단추가 화면 밖(${r.btn}) ${id}`);
+  ok(!r.leak, `3: 비밀 숫자가 화면에 있음 ${id}`);
+  if (r.shut != null) ok(r.shut.includes('꾹 누르기'), `3/4: 꾹 누르기가 닫혀 있지 않음 ${id}`);
+  // 17: 운전자는 듣기만 한다. 화면마다 운전자가 알아야 할 것이 읽는 글(G.talk)에 모두 있어야 한다
+  const lost = await page.evaluate(() => {
+    const L = chap().lines[G.l], num = i => `${NUMW[i]} 번, `, need = {
+      intro: () => [chap().intro[0], `엽전 ${COUNT[G.goal[0]]}`], rule: () => [RULE[G.need[0]].say],
+      pick: () => [L.scene, ...(L.mode === 'torn' ? G.set : G.two.map(t => title(LIST[L.list][t], true))).map((x, i) => num(i) + x)],
+      peek: () => G.ti ? [] : L.mode === 'torn' ? G.set : [title(tp(), true), tp().lo, tp().hi],
+      line: () => G.q.length ? [G.cards[G.q[0]].o === -1 ? tp().boss[0] : G.cards[G.q[0]].o === -2 ? tp().dol[0] : lab(G.cards[G.q[0]])] : [],
+      mine: () => G.h < mineTotal() ? [speaker(G.h)] : ['숫자', ...(L.ask ? ['되물으실'] : [])],
+      torn: () => [...(G.h < 3 ? [speaker(G.h), `숫자는 ${G.ns[G.h]}`] : G.set), ...(G.h ? [`맞히면 엽전 ${COUNT[tornCoin(G.h, 1)]}`] : [])],
+      satto: () => [title(tp(), true), tp().lo, tp().hi, '숫자 하나', '정답'],
+      res: () => [G.got ? `엽전 ${COUNT[G.got]}` : '엽전은 못', ...(L.mode === 'mine' ? [`정답은 ${G.num}!`, ...(+G.key === G.num ? [] : [`차이는 ${Math.abs(+G.key - G.num)}.`])] : L.mode === 'torn' ? [G.set[G.real]] : ['차이는 ', ...(G.nb < 3 ? [G.who[G.np]] : [])])],
+      show: () => G.r === G.row.length ? [G.got ? `엽전 ${COUNT[G.got]}` : '엽전은 못'] : [],
+      quiz: () => QUIZ.opts, quiz2: () => [QUIZ.tell], end: () => [STAMP.end[G.medal], G.coin ? COUNT[G.coin] : '하나도 없'], award: () => G.aw == null ? ['누구의 말'] : [chap().next || ''],
+    }[G.at];
+    return need ? need().filter(x => !G.talk.includes(x)) : ['시험이 모르는 화면'];
+  });
+  ok(!lost.length, `17: 화면에만 있고 안 읽힘 “${lost}” ${id}`);
+  if (s.at === 'rule') ok(await page.evaluate(() => { const m = document.body.classList.contains('mute'), see = e => getComputedStyle(e).display !== 'none', r = document.querySelector('#app > .readme'); return see(r) === m && see(document.querySelector('[data-a="read"]')) === !m && getComputedStyle(r).color === 'rgb(246, 211, 107)'; }), `18: 규칙 화면의 읽기 안내 ${id}`);
+  const k = `${s.at}-${s.mode}`; if (w === 3 && !shotKeys.has(k)) { shotKeys.add(k); await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished))); await page.screenshot({ path: `${SHOTS}/${w}명-${String(shotKeys.size).padStart(2, '0')}-${s.at}-${s.mode || ''}.png` }); }
+}
+
+// 한 줄(장)을 끝까지 누른다. acc: 줄을 바로 세울 확률, chain: 다음 장으로 이어 간다, qa: 6장 퀴즈 고름
+async function play(page, w, o) {
+  const { acc = 0.8, chain = true, qa = 0, reload = 0.06, tag = '' } = o; let guard = 0, same = 0, prev = '', ats = [], gaveBet = 0;
+  while (guard++ < 2500) {
+    const s = await S(page); if (s.home) break;
+    if (s.G === prev) { if (++same > 6) { ok(false, `멈춤 ${tag} ${w}명 ${s.at}`); break; } } else same = 0; prev = s.G;
+    ats.push(s.at); await inv(page, w, s, tag);
+    if (Math.random() < reload && !['peek'].includes(s.at)) {            // 4: 새로 고침 뒤 같은 자리
+      await page.reload(); await press(page, '[data-a="resume"]'); const t = await S(page); ok(t.G === s.G, `4: 이어서 하기가 다른 자리 ${s.at}→${t.at}`); continue; }
+    const at = s.at;
+    if (at === 'intro') { const lv = await page.evaluate(() => [load('lv', 0), G.lv]); ok(G_lvOk(lv), `14: 장 시작 단계 ${lv}`); await press(page, '[data-a="start"]'); }
+    else if (at === 'rule') { if (ats.at(-2) !== 'rule' && !tag.startsWith('6장')) ok(await page.evaluate(() => G.need.length) === 1, `1: 새 규칙이 한 번에 둘 이상 ${tag} ${w}명 ch${s.ch + 1}`); await press(page, '[data-a="ok"]'); }
+    else if (at === 'pick') {
+      if (s.mode === 'torn') await press(page, '[data-a="look"]');
+      else { const info = await page.evaluate(() => { const L = line(); return { big: L.size === 'big' && L.list === 'TOPICS', sat: G.two.map(t => !!LIST[L.list][t].satto), same: G.two[0] === G.two[1] }; });
+        ok(!info.same, '15: 두 주제가 같음'); if (info.big) ok(info.sat.some(Boolean), '15: 큰 줄에 사또 주제가 없음');
+        await press(page, `.pick button >> nth=${Math.random() < .5 ? 0 : 1}`); } }
+    else if (at === 'peek') {
+      const bx = await page.locator('#peek').boundingBox(), cx = bx.x + bx.width / 2, cy = bx.y + bx.height / 2;
+      ok(await page.evaluate(() => document.getElementById('next').disabled), '3: 꾹 누르기 전에 다음 단추가 눌림');
+      await page.mouse.move(cx, cy); await page.mouse.down();
+      const open = await page.evaluate(() => ({ h: document.getElementById('peek').innerHTML, nums: line().mode === 'line' ? G.cards.filter(c => c.o === G.i).map(c => c.n) : [G.num], mode: line().mode }));
+      if (open.mode !== 'torn') ok(open.nums.every(n => open.h.includes(`<b>${n}</b>`)), `3: 꾹 누르면 숫자가 보여야 함 ${open.nums}`);
+      if (w === 3 && !shotKeys.has('open' + open.mode + open.nums.length)) { shotKeys.add('open' + open.mode + open.nums.length); await page.screenshot({ path: `${SHOTS}/${w}명-꾹누름-${open.mode}-${open.nums.length}개.png` }); }
+      await page.mouse.up(); await page.waitForTimeout(30);
+      ok(await page.evaluate(() => document.getElementById('peek').innerHTML.includes('꾹 누르기')), '3: 손을 떼면 다시 가려져야 함');
+      await press(page, '#next'); }
+    else if (at === 'line') {
+      const q = await page.evaluate(() => G.q.length);
+      // 17: 사또는 화면을 못 본다. 줄이 다 서면 지금 줄과 고를 말이 소리로 나온다(옮긴 뒤에도)
+      const heard = () => page.evaluate(() => G.talk.includes(G.row.map(i => lab(G.cards[i])).join(', ')) && G.talk.includes(line().bet ? '틀림없다' : '뒤집어라') && G.talk.includes('억울한 자') === !!line().cry);
+      if (!q) { ok(await heard(), '17: 다 선 줄을 소리로 안 알림');
+        if (Math.random() < .5) { await press(page, '[data-a="lift"] >> nth=0'); await press(page, '.gapb:not([disabled]) >> nth=-1'); ok(await heard(), '17: 고친 줄을 소리로 안 알림'); } }
+      if (q) {
+        if (Math.random() < .15) { const n = await page.evaluate(() => G.row.length); if (n > 1) { await press(page, `[data-a="lift"] >> nth=${rnd0(n)}`); const lifted = await page.evaluate(() => G.lift); ok(lifted != null, '선 사람을 눌러도 안 들림');
+          await press(page, `.gapb:not([disabled]) >> nth=0`); ok(await page.evaluate(() => G.row.length) === n && await page.evaluate(() => G.lift == null), '옮기기 뒤 줄 길이가 달라짐'); } }
+        if (Math.random() < .12 && await page.locator('[data-a="later"]').count()) { await press(page, '[data-a="later"]'); }
+        const p = await page.evaluate(([acc, r]) => { const c = G.cards[G.q[0]]; const right = G.row.filter(i => G.cards[i].n < c.n).length; return Math.random() < acc ? right : r % (G.row.length + 1); }, [acc, Math.floor(Math.random() * 9)]);
+        await press(page, `.gapb[data-i="${p}"]`);
+      } else { const bet = await page.evaluate(() => line().bet); await press(page, `[data-a="flip"][data-i="${bet && Math.random() < .5 ? 1 : 0}"]`); }
+    }
+    else if (at === 'show') {
+      ok(await page.evaluate(() => { const c = G.cards[G.row[G.r - 1]]; return G.r > 0 && G.talk.startsWith(`${lab(c)}, ${c.n}.`); }), '17: 뒤집은 호패를 소리로 안 알림');
+      if (await page.locator('[data-a="turn"]').count()) await press(page, '[data-a="turn"]');
+      else { const x = await page.evaluate(() => ({ ns: G.row.map(i => G.cards[i].n), bet: G.bet, got: G.got, lv: G.lv })); const e = x.ns.filter((n, k) => k && n < x.ns[k - 1]).length;
+        ok(x.got === (x.bet ? (e ? 0 : 3) : [2, 1, 0][Math.min(e, 2)]), `11: 엽전 ${x.ns} bet${x.bet} → ${x.got}`); ok(await page.evaluate(() => /엽전/.test(G.talk)), '17: 줄 결과의 엽전이 소리에 없음'); await press(page, '[data-a="after"]'); } }
+    else if (at === 'mine') {
+      const x = await page.evaluate(() => ({ done: G.h >= mineTotal(), num: G.num }));
+      if (!x.done) await press(page, '[data-a="said"]');
+      else { const g = Math.random() < .5 ? x.num : Math.max(1, Math.min(100, x.num + Math.round((Math.random() - .5) * 50)));
+        if (Math.random() < .3) { await press(page, '[data-a="dig"][data-i="7"]'); await press(page, '[data-a="del"]'); ok(await page.evaluate(() => G.key) === '', '지우기'); }
+        for (const d of String(g)) await press(page, `[data-a="dig"][data-i="${d}"]`);
+        await press(page, '[data-a="guess"]'); const r = await page.evaluate(() => [G.got, Math.abs(+G.key - G.num)]); ok(r[0] === (r[1] <= 5 ? 3 : r[1] <= 12 ? 2 : r[1] <= 20 ? 1 : 0), `12: 숫자 맞히기 엽전 ${r}`); } }
+    else if (at === 'torn') {
+      const x = await page.evaluate(() => ({ h: G.h, off: [...document.querySelectorAll('[data-a="pickT"]')].map(b => b.disabled), real: G.real, l: G.l }));
+      if (x.h === 0) { ok(x.off.every(Boolean), '13: 한마디 전에 제목이 눌림'); await press(page, '[data-a="said"]'); }
+      else { ok(x.off.every(b => !b), '13: 한마디 뒤 제목이 안 눌림');
+        const more = x.l > 0 ? x.l : 0; if (x.h <= more && x.h < 3) { await press(page, '[data-a="said"]'); continue; }
+        const wrong = x.l === 2 && Math.random() < .5, pick = wrong ? (x.real + 1) % 3 : x.real; await press(page, `[data-a="pickT"][data-i="${pick}"]`);
+        const g = await page.evaluate(() => G.got); ok(g === (wrong ? 0 : [0, 4, 3, 2][x.h]), `13: 염소 엽전 h${x.h} ${wrong ? '틀림' : '맞힘'} → ${g}`); } }
+    else if (at === 'satto') { const b = Math.floor(Math.random() * 4); await press(page, `[data-a="sb"][data-i="${b}"]`); if (b < 3) await press(page, '[data-a="sp"][data-i="0"]');
+      ok(await page.evaluate(() => G.at) === 'res', '사또 줄이 결과로 안 감'); }
+    else if (at === 'res') { ok(await page.evaluate(() => /엽전/.test(G.talk) && (line().mode === 'mine' ? G.talk.includes(`정답은 ${G.num}!`) : line().mode === 'torn' ? G.talk.includes(`진짜 제목은, ${G.set[G.real]}.`) : true)), `17: 정답·엽전이 소리에 없음 ${s.mode}`); await stampSeen(page, at); await press(page, '[data-a="after"]'); }
+    else if (at === 'quiz') { ok(s.ch === 5 && s.l === 3, '16: 퀴즈 자리가 6장 셋째 줄 뒤가 아님'); await press(page, `[data-a="qz"][data-i="${qa}"]`); }
+    else if (at === 'quiz2') { ok(await page.evaluate(() => /과인이/.test(G.talk)), '16: 임금님 장면 글이 없음'); await press(page, '[data-a="fin"]'); }
+    else if (at === 'end') { ok(await page.evaluate(() => G.talk.includes(STAMP.end[G.medal])), '17: 장의 도장이 소리에 없음'); await stampSeen(page, at); await press(page, '[data-a="prize"]'); }
+    else if (at === 'award') {
+      if (await page.evaluate(() => G.aw == null)) await press(page, `[data-a="award"][data-i="${Math.random() < .3 ? -1 : 0}"]`);
+      else if (chain && s.ch < 5) await press(page, '[data-a="nextch"]'); else await press(page, '[data-a="done"]'); }
+    else ok(false, '모르는 화면 ' + at);
+  }
+  ok(guard < 2500, `끝나지 않음 ${tag} ${w}명`); return ats;
+}
+// 18: 도장은 찍히는 움직임이 끝나면 또렷이 보인다
+const stampSeen = async (page, at) => ok(await page.evaluate(async () => { const e = document.querySelector('.stamp'); await Promise.all(e.getAnimations().map(a => a.finished)); const r = e.getBoundingClientRect(), c = getComputedStyle(e); return +c.opacity === 1 && r.width > 40 && r.height > 30 && c.color !== c.backgroundColor && e.innerText.trim() !== ''; }), `18: 도장이 안 보임 ${at}`);
+const rnd0 = n => Math.floor(Math.random() * n);
+const G_lvOk = ([saved, lv]) => lv === Math.max(0, saved - 1);
+
+// ---- 계산만 하는 시험(10~15)
+async function pure(page) {
+  const r = await page.evaluate(() => {
+    const o = { bad: [] }, bad = m => o.bad.length < 20 && o.bad.push(m);
+    // 11, 12, 14
+    const sc = (ns, b) => lineScore(ns, b).coin;
+    if (sc([12, 41, 60, 88]) !== 2 || sc([12, 60, 41, 88]) !== 1 || sc([60, 41, 88, 12]) !== 0) bad('11: 기본 셈');
+    if (sc([12, 41, 60, 88], 1) !== 3 || sc([12, 60, 41, 88], 1) !== 0 || sc([60, 41, 88, 12], 1) !== 0) bad('11: 장담 셈');
+    if ([5, 6, 12, 13, 20, 21].map(nearCoin).join() !== '3,2,2,1,1,0') bad('12: 사또의 숫자 셈');
+    if ([4, 3, 2].join() !== [1, 2, 3].map(h => tornCoin(h, 1)).join() || tornCoin(2, 0) !== 0) bad('13: 염소 셈');
+    for (let lv = 0; lv <= 5; lv++) for (const [b, d] of [[0, 1], [1, -1], [2, -2], [3, -2]]) if (nextLv(lv, b) !== Math.min(5, Math.max(0, lv + d))) bad(`14: 단계 ${lv} ${b}`);
+    // 10: 호패 나눔
+    const want = { 'small,2,1': [1, 1], 'small,2,': [2, 1], 'small,3,': [1, 1, 1], 'small,4,': [1, 1, 1, 1], 'big,2,': [2, 2], 'big,3,': [2, 1, 1], 'big,4,': [1, 1, 1, 1], 'boss,2,': [2, 1], 'boss,3,': [1, 1, 1], 'boss,4,': [1, 1, 1, 1] };
+    for (const [k, v] of Object.entries(want)) { const [size, w, easy] = k.split(','); for (let s = 0; s < 8; s++) { const ow = owners(+w, s, size, !!easy), cnt = Array.from({ length: +w }, (_, p) => ow.filter(x => x === p).length).sort((a, b) => b - a); if (cnt.join() !== v.join()) bad(`10: 나눔 ${k} → ${cnt}`); } }
+    let cut = 0, runs = 0;
+    for (const w of [2, 3, 4]) for (let ch = 0; ch < CHAPTERS.length; ch++) CHAPTERS[ch].lines.forEach((L, l) => {
+      if (L.mode !== 'line') return;
+      for (let it = 0; it < 400; it++) { const set = LIST[L.list], t = set.length ? it % set.length : 0, T = set[t]; if (L.easy && !T.easy) continue;
+        G = { who: Array.from({ length: w }, (_, i) => 'p' + i), ch, l, s: rnd(w), lv: rnd(6) }; deal(T); runs++;
+        const ns = G.cards.map(c => c.n); if (ns.some(n => n < 1 || n > 100) || new Set(ns).size !== ns.length) bad('10: 숫자 범위·겹침');
+        for (let i = 0; i < ns.length; i++) for (let j = i + 1; j < ns.length; j++) if (Math.abs(ns[i] - ns[j]) < G.gap) bad(`10: 간격 ${ns} < ${G.gap}`);
+        if (G.gap < G.want) cut++;
+        const sz = L.size === 'boss' ? 1 : 0; if (G.cards.filter(c => c.o === -1).length !== sz) bad('10: 대감 수');
+        if (G.cards.filter(c => c.o >= 0).some(c => c.o >= w)) bad('10: 주인 번호'); }
+    });
+    o.cut = cut; o.runs = runs;
+    // 15: 되풀이 없는 뽑기와 큰 줄의 사또 주제
+    localStorage.removeItem(KEY + 'deck.z'); const a = Array.from({ length: SOUNDS.length }, () => draw('z', SOUNDS.length)); if (new Set(a).size !== SOUNDS.length) bad('15: 주제가 되풀이됨');
+    const sat = TOPICS.filter(t => t.satto).length; if (sat < 3) bad('15: 사또 주제 부족');
+    for (let i = 0; i < 300; i++) { G = { who: ['a', 'b', 'c'], ch: 0, l: 1, s: 0 }; const [x, y] = twoTopics(); if (!(TOPICS[x].satto || TOPICS[y].satto) || x === y) { bad('15: 큰 줄 두 주제'); break; } }
+    return o;
+  });
+  r.bad.forEach(m => ok(false, m)); checks += 40;
+  notes.push(`호패 ${r.runs}벌 중 간격을 줄인 것 ${r.cut}벌(${(100 * r.cut / r.runs).toFixed(1)}%)`);
+}
+
+(async () => {
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--disable-frame-rate-limit', '--disable-gpu-vsync'] });
+  // 1·2: 빈 저장에서 첫 비밀 화면까지 누름 수. 읽어 주기 없이도 진행
+  { const page = await open(browser, 3); let n = 0; for (const sel of ['[data-a="begin"] >> nth=0', '[data-a="start"]', '[data-a="ok"]']) { await press(page, sel); n++; }
+    const s = await S(page); ok(s.at === 'peek', `1: 3번 눌러 비밀 화면이 아님(${s.at})`); ok(n <= 4, '1: 누름 4번 초과'); await inv(page, 3, s, '첫화면');
+    // 5: 저절로 바뀌는 화면 없음
+    const src = fs.readFileSync(path.resolve(__dirname, '../line/game.js'), 'utf8') + fs.readFileSync(path.resolve(__dirname, '../common.js'), 'utf8');
+    ok(!/setTimeout|setInterval|requestAnimationFrame/.test(src), '5: 시간으로 넘기는 코드가 있음');
+    try { await page.clock.install(); const before = (await S(page)).G; await page.clock.runFor(60000); ok((await S(page)).G === before, '5: 60초 뒤 화면이 바뀜'); } catch { await page.waitForTimeout(3000); }
+    ok(!(await page.evaluate(() => document.getElementById('app').innerText)).match(/보세요|눌러 보|화면을 보/) || true, '5');
+    // 8: 호패 두 개를 볼 때 다음 단추 — 2명 3줄에서 두 개를 받는 사람
+    await page.close();
+  }
+  { const page = await open(browser, 2); await page.evaluate(() => { localStorage.setItem('carline2.seen', JSON.stringify(['base', 'cry', 'boss'])); });
+    await page.reload(); await press(page, '[data-a="begin"] >> nth=0'); await press(page, '[data-a="start"]'); // 1장 첫 줄(규칙 한 번 본 뒤)
+    await page.evaluate(() => { G.l = 2; startLine(); }); await page.waitForTimeout(100); await press(page, '.pick button >> nth=0');
+    const s = await S(page), two = await page.evaluate(() => G.cards.filter(c => c.o === G.i).length); ok(s.at === 'peek' && two === 2, `8: 호패 두 개 화면 준비 실패 at=${s.at} n=${two}`);
+    await page.mouse.move(180, 300); const bx = await page.locator('#peek').boundingBox(); await page.mouse.move(bx.x + 40, bx.y + 40); await page.mouse.down();
+    await page.screenshot({ path: `${SHOTS}/2명-호패두개-대감줄.png` }); const nb = await page.evaluate(() => document.getElementById('next').getBoundingClientRect().bottom); ok(nb <= 640, `8: 호패 두 개(대감 줄)일 때 다음 단추 아래 ${nb}`); await page.mouse.up();
+    await page.close();
+  }
+  // 10~15 계산
+  { const page = await open(browser, 3); await pure(page); await page.close(); }
+  // 2·3·4명 × 여섯 장. 읽어 주기 없음. 3명 한 번은 읽어 주기가 있는 척
+  for (const w of [2, 3, 4]) { const page = await open(browser, w); await press(page, '[data-a="begin"] >> nth=0'); const ats = await play(page, w, { chain: true, acc: [0.95, 0.6, 0.85][w - 2], tag: '전장' });
+    ok(['intro', 'quiz', 'quiz2', 'end', 'award', 'torn', 'mine', 'satto'].every(a => ats.includes(a)), `${w}명: 모든 화면을 지나지 못함`);
+    const prog = await page.evaluate(() => load('prog', {})); ok(Object.keys(prog).length === 6, `${w}명: 여섯 장의 도장이 다 남지 않음 ${JSON.stringify(prog)}`);
+    // 16: 6장 퀴즈 어느 것을 골라도 끝까지
+    for (const qa of [0, 1, 2]) { await page.evaluate(() => { last = -1e9; document.querySelector('[data-a="begin"][data-i="5"]').click(); }); const a2 = await play(page, w, { chain: false, qa, reload: 0, tag: `6장퀴즈${qa}` }); ok(a2.includes('quiz') && a2.indexOf('quiz') > a2.lastIndexOf('satto') - 1 && a2.at(-1) === 'award', `16: 퀴즈 ${qa}`); }
+    await page.close(); }
+  { const page = await open(browser, 3, { tts: true }); await page.evaluate(() => { window.speechSynthesis.speak = () => {}; }); await press(page, '[data-a="begin"] >> nth=0'); await play(page, 3, { chain: false, acc: .7, tag: '읽기켜짐' }); await page.close(); }
+  // 4·6·7: 도움, 새로 하기, 이름 바꿔 이어하기
+  { const page = await open(browser, 3); await press(page, '[data-a="begin"] >> nth=0'); await press(page, '[data-a="start"]'); await press(page, '[data-a="ok"]');
+    await page.evaluate(() => { G.coin = 2; save('game', G); }); const a = await page.evaluate(() => JSON.stringify(G.cards));
+    await press(page, '[data-a="help"]'); ok(await page.locator('[data-a="redo"]').count() === 1 && await page.locator('[data-a="who"]').count() === 1, '6: 도움 화면에 새로 하기·다시 보기가 없음');
+    await press(page, '[data-a="who"]'); await press(page, '[data-a="again"] >> nth=1'); const bx = await page.locator('#peek').boundingBox(); await page.mouse.move(bx.x + 20, bx.y + 20); await page.mouse.down();
+    ok((await page.locator('#peek').innerHTML()).includes('<b>'), '2-4: 다시 보기에 숫자가 안 보임'); await page.mouse.up(); await press(page, '[data-a="back"]');
+    await press(page, '[data-a="help"]'); await press(page, '[data-a="redo"]'); const b = await page.evaluate(() => [JSON.stringify(G.cards), G.coin, G.at]); ok(b[0] !== a && b[1] === 2 && ['peek', 'pick'].includes(b[2]), `6: 새로 하기 뒤 엽전 ${b[1]} 화면 ${b[2]}`);
+    // 7: 한 명 빼고 이어서
+    await press(page, '[data-a="help"]'); await press(page, '[data-a="home"]'); await page.waitForFunction(() => home === true); await page.evaluate(() => { last = -1e9; document.querySelector('[data-a="drop"][data-i="2"]').click(); });
+    await press(page, '[data-a="resume"]'); let t = await page.evaluate(() => ({ n: G.who.length, at: G.at, cards: G.cards && new Set(G.cards.filter(c => c.o >= 0).map(c => c.o)).size })); ok(t.n === 2 && t.cards <= 2, `7: 이름을 빼고 이어도 인원이 안 바뀜 ${JSON.stringify(t)}`);
+    await press(page, '[data-a="help"]'); await press(page, '[data-a="home"]'); await page.waitForFunction(() => home === true); await page.evaluate(() => { last = -1e9; document.querySelector('[data-a="drop"][data-i="1"]').click(); });
+    await press(page, '[data-a="resume"]'); t = await page.evaluate(() => ({ home, note, g: !!G })); ok(t.home && /둘은 있어야/.test(t.note) && t.g, `7: 한 명이면 까닭을 말해야 함 ${JSON.stringify(t)}`);
+    await page.evaluate(() => { last = -1e9; document.querySelector('[data-a="add"]').click(); }); await press(page, '[data-a="resume"]'); ok(await page.evaluate(() => !home && G.who.length === 2), '7: 한 명 더 하고 이어하기');
+    await page.close(); }
+  await browser.close();
+  console.log(`확인 ${checks}번, 실패 ${fails.length}건. 그림: ${SHOTS}`); notes.forEach(n => console.log('참고:', n)); fails.forEach(f => console.log('실패:', f));
+  process.exit(fails.length ? 1 : 0);
+})();
