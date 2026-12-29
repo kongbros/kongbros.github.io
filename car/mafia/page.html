@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko" data-v="__VERSION__">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>차 안의 도둑</title>
+<meta name="description" content="차 안에서 말로 하는 도둑 찾기. 운전자는 화면을 안 보고 탐정이 된다. 인터넷 없이도 된다.">
+<meta name="theme-color" content="#151a2b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="차 안의 도둑">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/*FONTS*/
+:root { --night:#151a2b; --seat:#232b45; --line:#4a567e; --beam:#ffd766; --paper:#f4e8c9; --ink:#2b2118; --stamp:#c5322b; --soft:#c3cbe4; }
+* { box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent; }
+html,body { min-height:100%; background:var(--night); overscroll-behavior:none; }
+body { color:#fff; font:18px/1.5 'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif; word-break:keep-all; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+#app { max-width:460px; min-height:100vh; min-height:100dvh; margin:auto; padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 20px); display:flex; flex-direction:column; gap:10px; }
+h1,h2,.big,.go { font-family:'Black Han Sans','Apple SD Gothic Neo',sans-serif; font-weight:400; line-height:1.2; }
+h1 { font-size:46px; } h2 { font-size:32px; }
+button { font:inherit; color:inherit; border:0; background:none; cursor:pointer; touch-action:manipulation; }
+button:focus-visible,input:focus-visible { outline:3px solid var(--beam); outline-offset:3px; }
+.go { width:100%; min-height:64px; padding:10px 16px; border-radius:16px; background:var(--beam); color:var(--ink); font-size:25px; }
+.go:disabled { background:var(--seat); color:#8d98bb; } .go:active:not(:disabled) { transform:scale(.98); }
+.alt { min-height:52px; padding:8px 16px; border-radius:14px; border:2px solid var(--line); font-size:18px; }
+.row { display:flex; gap:10px; } .row > * { flex:1; }
+.push { margin-top:auto; } .soft { color:var(--soft); } .small { font-size:16px; }
+.paper { background:var(--paper); color:var(--ink); border-radius:6px; padding:20px; }
+.top { display:flex; justify-content:space-between; align-items:center; color:var(--soft); font-size:16px; } .top button { min-height:44px; padding:0 8px; margin:-6px -8px; }
+.drive { border-left:6px solid var(--beam); background:var(--seat); padding:12px 14px; border-radius:0 12px 12px 0; }
+svg.art { display:block; width:100%; height:auto; }
+ol { padding-left:26px; display:grid; gap:6px; }
+.names { display:grid; gap:8px; } .names div { display:flex; gap:8px; } .names input { flex:1; min-width:0; min-height:50px; padding:0 14px; border-radius:12px; border:2px solid var(--line); background:var(--seat); color:#fff; font:inherit; -webkit-user-select:text; user-select:text; } .names button { width:50px; border:2px solid var(--line); border-radius:12px; font-size:22px; }
+.peek { width:100%; flex:1; min-height:190px; border-radius:18px; border:3px dashed var(--line); background:var(--seat); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; text-align:center; padding:18px; touch-action:none; }
+.peek.on { background:var(--paper); color:var(--ink); border:3px solid var(--paper); } .peek .big { font-size:36px; } .peek.on .small { color:#5b4b38; }
+.list { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; font-size:16px; } .list span { border:1.5px solid #a08c69; border-radius:9px; padding:2px 8px; } .list .me { background:var(--ink); color:var(--paper); }
+.q { font-size:30px; min-height:190px; display:flex; align-items:center; justify-content:center; text-align:center; }
+.pick { display:grid; gap:10px; } .pick button { min-height:62px; border-radius:14px; background:var(--seat); border:2px solid var(--line); font-size:22px; } .pick.two { grid-template-columns:1fr 1fr; } .pick.two button { font-size:18px; padding:6px; min-height:52px; } .pick.two { gap:8px; }
+.stamp { align-self:center; font-size:38px !important; transform:rotate(-7deg); border:6px solid var(--stamp); color:var(--stamp); background:var(--paper); border-radius:12px; padding:10px 26px; font-size:46px; margin:14px 0; animation:hit .25s ease-in; } @keyframes hit { from { transform:rotate(-7deg) scale(2.2); opacity:0; } }
+table { width:100%; border-collapse:collapse; table-layout:fixed; } td { overflow-wrap:anywhere; } td:last-child { width:58%; } td { padding:7px 0; border-bottom:1px solid var(--line); } td:last-child { text-align:right; font-size:22px; font-variant-numeric:tabular-nums; }
+.bubble { position:relative; background:#fff; color:#1d2233; border-radius:16px; padding:12px 14px; font-size:18px; } .bubble::after { content:''; position:absolute; left:28px; bottom:-10px; border:10px solid transparent; border-top-color:#fff; border-bottom:0; } .bubble + * { margin-top:6px; } .again { font-size:15px; min-height:40px; color:#4a5570; } .readme { display:none; font-size:14px; font-weight:700; color:#b5341f; } .mute .readme { display:block; } .mute .again { display:none; }
+.note { background:#fff3c4; color:#1d2233; border-radius:12px; padding:12px 14px; } .chs summary { min-height:48px; padding:10px 0; font-size:20px; } .chs .alt { display:block; width:100%; margin-bottom:8px; text-align:left; } .chs small { opacity:.8; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; } .chips span { background:var(--seat); border-radius:10px; padding:3px 10px; font-size:16px; }
+.pic { font-size:84px; line-height:1.1; text-align:center; } h3.sub { font-size:18px; font-weight:400; color:var(--soft); }
+.choice { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .choice button { min-height:64px; font-size:24px; } .choice .go { font-size:24px; }
+.on { background:var(--beam); color:var(--ink); border-color:var(--beam); } button:disabled:not(.go) { opacity:.4; }
+.marks { display:grid; gap:10px; } .marks div { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; align-items:center; } .marks b { font-size:20px; } .marks button { min-height:50px; padding:4px; }
+.stamps { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; } .stamps i { width:34px; height:34px; border-radius:50%; border:3px dashed var(--stamp); } .stamps i.on { background:var(--stamp); border-style:solid; }
+.pick .go { background:var(--beam); color:var(--ink); border-color:var(--beam); } .q.paper { min-height:0; padding:10px 14px; font-size:24px; }
+.bubble { font-size:17px; padding:8px 14px; line-height:1.4; } .again { min-height:32px !important; margin-top:2px; } .bubble p { margin:0; } .say .bubble { padding:18px; } .say .bubble p { font-size:27px; line-height:1.35; } .say.rule .bubble p { font-size:20px; line-height:1.5; }
+body[data-at="party"], body[data-at="prized"] { background:linear-gradient(#3b2a66,#c5568a 70%,#ffd766); } body[data-at="party"] #app, body[data-at="prized"] #app { position:relative; }
+body[data-at="party"] #app::before { content:'🎊 🎈 🎉 🎁 🎈 🎊'; position:absolute; top:56px; left:0; right:0; text-align:center; font-size:22px; z-index:-1; letter-spacing:6px; animation:fall 3s linear infinite; pointer-events:none; } @keyframes fall { from { transform:translateY(-20px); opacity:1; } to { transform:translateY(560px); opacity:.2; } }
+@media (prefers-reduced-motion:reduce) { body[data-at="party"] #app::before { animation:none; } }
+@media (prefers-reduced-motion:reduce) { .stamp { animation:none; } }
+</style>
+</head>
+<body>
+<main id="app"><h1>차 안의 도둑</h1><p>화면을 여는 중이에요. 계속 이대로면 <a style="color:#ffd766" href="https://kongbros.github.io/mafia/">여기를 눌러</a> 다시 열어 주세요.</p></main>
+<script>
+/*SCRIPTS*/
+</script>
+</body>
+</html>
