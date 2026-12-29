@@ -63,7 +63,7 @@ summary{display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointe
 #floors,#time,#skate{scroll-margin-top:60px}
 .ls:empty{display:none}.ls{background:#eef4ff;border-radius:12px;padding:12px 14px;margin-top:12px}.ls h4{margin:0 0 4px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
 .ls p>b{display:block;font-size:14px;color:#0a5a94}.ls details{border-top:1px solid #cfdcf3;margin-top:8px;padding-top:2px}.ls summary{display:list-item;list-style:disclosure-closed inside;padding:10px 0;font-weight:600}.ls details[open]>summary{list-style-type:disclosure-open}
-.say{border:0;background:var(--ink);color:#fff;border-radius:18px;padding:8px 14px;font-size:14px;font-weight:600;min-height:36px}.fs{margin:0 12px 6px}
+.say{border:0;background:var(--ink);color:#fff;border-radius:18px;padding:8px 14px;font-size:14px;font-weight:600;min-height:44px}.fs{margin:0 12px 6px}
 </style>
 </head>
 <body>
@@ -96,7 +96,7 @@ summary{display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointe
 <div id="tt"></div>
 
 <h2>전체 동선</h2>
-<p class="sub">위층을 한 바퀴 돌고 아래층을 한 바퀴 돈 뒤 1층으로 나옵니다. 눌러서 펼치세요. <em class="must">꼭 하기</em>는 여기서만 할 수 있거나 가장 재미있어 보이는 것으로 고른 추천입니다.</p>
+<p class="sub">위층을 한 바퀴 돌고 아래층을 한 바퀴 돈 뒤 1층으로 나옵니다. 눌러서 펼치세요. <em class="must">꼭 하기</em>는 과학관이 정한 것이 아니라 이 안내의 추천입니다. 다른 데서 하기 어렵거나 손으로 직접 만드는 것을 골랐습니다.</p>
 <div class="tabs" id="mode" style="--c:var(--ink)"></div><p id="sum"></p>
 <div id="cards"></div>
 
@@ -114,7 +114,7 @@ summary{display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointe
 
 
 <h2>알아 둘 것</h2>
-<p><b>주차 도장</b>은 나가기 전 1층 안내 데스크에서 받습니다. 컨벤션센터 주차장이 $5가 됩니다.</p>
+<p><b>주차 도장</b>은 나가기 전 1층 안내 데스크에서 <b>주차권과 당일 입장권</b>을 보여 주고 받습니다. 컨벤션센터 주차장이 $5가 됩니다(시 특별 행사일은 제외).</p>
 <p><b>카페 겨울 메뉴</b>: 진저브레드 라테, 페퍼민트 모카, 캐러멜 브륄레 라테, 레드벨벳 케이크, 치즈케이크. 1층입니다.</p>
 <p><b>바깥 크리스마스 트리</b>는 과학관 앞 세자르 차베스 광장의 「Christmas in the Park」입니다.</p>
 <p><b>화장실</b>은 세 층 모두 있습니다.</p>
@@ -131,8 +131,8 @@ const S=[
  {f:'up',x:383,y:325,t:'드림 가든',e:'Dream Garden',m:20,k:1,img:'inlk0fig/dream-garden-lr-19.jpg',d:'몸을 움직이면 화면 속 나무와 생물이 따라 움직이는 방입니다.',w:'에스컬레이터로 위층에 올라가 왼쪽 안쪽 방'},
  {f:'up',x:569,y:305,t:'AI 샌드박스',e:'AI Sandbox',m:5,img:'a2tfawmr/ai-sandbox.jpg',d:'드림 가든의 AI가 나를 어떻게 알아보는지 화면으로 보여 주는 곳입니다.',w:'드림 가든을 나오면 바로 앞'},
  {f:'up',x:863,y:280,t:'건강 기술',e:'Innovations in Health Care',m:15,img:'5pvp1t1k/innovations-in-healthcare-151120-low-res-pic-69.jpg',d:'암을 냄새로 찾는 개, 아기를 따뜻하게 하는 재료, 3D로 찍어 내는 피부 등 미래 의료를 만져 봅니다.',w:'위층 안쪽 복도를 따라 오른쪽'},
- {f:'up',x:1033,y:231,t:'바이오디자인 스튜디오',e:'BioDesign Studio',m:20,k:1,img:'slcdfgdt/biodesign-studio-shoot-160304-hi-res-pic-73-copy-2.jpg',d:'나만의 가상 생물을 설계해 큰 화면에 풀어놓고, 실험 도구로 색깔 박테리아를 만듭니다.',w:'건강 기술 안쪽 흰 문. 「BioDesign Studio」 간판'},
- {f:'up',x:1072,y:300,t:'바이오팅커링 랩',e:'BioTinkering Lab',m:20,k:1,img:'s2nji4sn/biotinkeringlab.jpg',d:'박테리아와 힘을 합쳐 바이오 돌을 만드는 실험실입니다. 30분마다 시작합니다: 11:30, 12:00, 12:30, 14:30, 15:00, 15:30, 16:00. 10세 미만은 어른과 짝입니다.',w:'바이오디자인 스튜디오 옆방'},
+ {f:'up',x:1033,y:231,t:'바이오디자인 스튜디오',e:'BioDesign Studio',m:20,k:1,img:'slcdfgdt/biodesign-studio-shoot-160304-hi-res-pic-73-copy-2.jpg',d:'나만의 가상 생물을 설계해 큰 화면에 풀어놓고, 실험 도구로 색깔 세균를 만듭니다.',w:'건강 기술 안쪽 흰 문. 「BioDesign Studio」 간판'},
+ {f:'up',x:1072,y:300,t:'바이오팅커링 랩',e:'BioTinkering Lab',m:20,k:1,img:'s2nji4sn/biotinkeringlab.jpg',d:'세균과 힘을 합쳐 바이오 돌을 만드는 실험실입니다. 30분마다 시작합니다(10:30~12:30, 14:30~16:00). 10세 미만은 어른과 함께 합니다.',w:'바이오디자인 스튜디오 옆방'},
  {f:'up',x:581,y:398,t:'테크 포 글로벌 굿',e:'The Tech for Global Good',m:5,img:'v5mbtcxq/techschool18-232.jpg',d:'기술로 세상을 도와 상을 받은 팀들의 전시입니다.',w:'에스컬레이터로 돌아가는 길목'},
  {f:'up',x:770,y:620,t:'아나토마지',e:'Anatomage',m:5,img:'',d:'의대에서 쓰는 3D 해부 탁자입니다. 시연이 있을 때 봅니다.',w:'에스컬레이터를 지나 앞쪽 오른편'},
  {f:'up',x:381,y:630,t:'보디 월드',e:'Body Worlds Decoded',m:15,img:'',d:'주의: 실제 사람의 몸으로 만든 전신 표본 8점과 장기 표본 60여 점이 있습니다. 아이가 꺼리면 건너뛰세요.',w:'에스컬레이터를 지나 앞쪽 왼편'},
@@ -178,8 +178,8 @@ const Q={
 '드림 가든':['★팔을 벌려 큰 나무가 되어 보기','생물에게 날갯짓을 가르쳐 날려 보기','떠다니는 것을 잡아 내 모습 바꾸기','★내 움직임으로 지은 하이쿠(짧은 시) 받아 읽기'],
 'AI 샌드박스':['AI가 내 몸을 어떻게 알아보는지 화면에서 찾기'],
 '건강 기술':['★암을 찾는 개처럼 내 코로 냄새 맞히기','아기를 가장 따뜻하게 할 재료 찾기','피부와 장기를 찍어 내는 3D 프린터 이야기 보기','열화상 화면을 찾으면 벽에 손자국 남기기'],
-'바이오디자인 스튜디오':['★나만의 생물을 설계해 큰 화면에 풀어놓기(명령 조각을 고리에 끼우고, 스포이트로 시험한 뒤 Release)','내 생물이 다른 생물과 어떻게 노는지 지켜보기','★진짜 실험 도구로 색깔 박테리아 만들기(Living Colors Lab, 10세 미만은 어른과 짝)','동물 털 무늬의 유전 암호 바꿔 보기(Bio Basics)'],
-'바이오팅커링 랩':['★박테리아로 바이오 돌 만들어 보기(오전 마지막 회 12:30)'],
+'바이오디자인 스튜디오':['★나만의 생물을 설계해 큰 화면에 풀어놓기(명령 조각을 고리에 끼우고, 스포이트로 시험한 뒤 Release)','내 생물이 다른 생물과 어떻게 노는지 지켜보기','★진짜 실험 도구로 색깔 세균 만들기(Living Colors Lab, 10세 미만은 어른과 짝)','동물 털 무늬를 정하는 DNA 명령 바꿔 보기(Bio Basics)'],
+'바이오팅커링 랩':['★세균으로 바이오 돌 만들어 보기(회차는 「오늘 시간표」에서)'],
 '테크 포 글로벌 굿':['가장 상 주고 싶은 팀 하나 고르기'],
 '아나토마지':['시연 시간인지 직원에게 물어보기','3D로 심장 찾아보기'],
 '보디 월드':['★화면 앞에 서서 내 뼈와 근육 보기(Visualize You)','터치 화면에서 궁금한 몸속 한 군데 살펴보기','연필로 몸속 그림 그리기(The Drawing Board)'],
@@ -188,31 +188,31 @@ const Q={
 '픽셀 플레이그라운드':['★블록으로 동물을 만들어 AI가 맞히는지 보기(Animaker)','AI가 헷갈릴 이상한 동물 만들기','디지털 붓으로 물감 두 색 섞어 그리기(Wetbrush)'],
 '이노베이션 인 블룸':['공을 쏘아 올려 꽃 피우기','자석 레일로 내 공길 만들기','★여럿이 힘을 합쳐 공 200개 쏟아지게 하기','공이 쏟아질 때 가족사진 찍기','숨은 동물 찾기: 부엉이, 벌새, 벌, 바나나 민달팽이, 나비'],
 '솔브 포 어스':['★우리 도시를 설계해 무너지지 않게 지키기(Sustainable Cities)','한 끼를 차리고 지구에 얼마나 부담인지 보기(Pick + Chews)','기후 오락 게임 한 판(Climate Quest)','손잡이를 돌려 마을 바꿔 보기(Connections Wall)'],
-'사이버 탐정':['온라인 사건 하나 수사하기','★비밀 메시지 풀기(Cryptobabel)','내가 지어낸 암호가 얼마나 쉽게 뚫리는지 시험하기(진짜 비밀번호는 넣지 않기)','명령을 짜서 공을 미로에서 꺼내기(Creative Coding)'],
+'사이버 탐정':['미션 존이 열려 있으면 온라인 사건 하나 수사하기(주말·공휴일에만 엶)','★비밀 메시지 풀기(Cryptobabel)','내가 지어낸 암호가 얼마나 쉽게 뚫리는지 시험하기(진짜 비밀번호는 넣지 않기)','명령을 짜서 공을 미로에서 꺼내기(Creative Coding)'],
 '큐리오시티 코너':['얼음 성 쌓기','앉아서 5분 쉬기'],
 '테크 스튜디오':['트링킷 하나 만들기(12:30까지)','가져갈지, 다른 사람에게 남길지 정하기','★골키퍼를 뚫고 공을 차 넣는 장치 만들기(Let’s Kick It)'],
 '양말 스케이트장':['동의서 쓰고 입장하기','넘어지지 않고 끝에서 끝까지 가기','가장 멋진 자세로 사진 찍기'],
-'안내 데스크':['★당일 입장권 보여 주고 주차 도장 받기'],
+'안내 데스크':['★주차권과 당일 입장권 보여 주고 주차 도장 받기'],
 '출입구':['빠진 짐이 없는지 보기','길 건너 광장에서 큰 트리와 사진 찍기']};
 // 선생님 설명: s 볼 것, w 뜻, q 물어보기, a 답
 const TL={
 '드림 가든':{s:'손을 들 때와 걸을 때 화면 속 내 모습이 어떻게 달라지는지 보세요.',w:'카메라가 찍은 장면에서 AI가 사람의 몸과 움직임을 찾아냅니다. 이것을 컴퓨터 비전이라고 합니다. 우리 눈과 뇌가 하는 일을 컴퓨터에게 가르친 것입니다. 시도 AI가 내 움직임 자료를 보고 짓습니다.',q:'두 사람이 겹쳐 서면 AI는 몇 명으로 볼까요?',a:'정답은 직접 해 보면 압니다. 가려진 부분이 많으면 한 사람으로 착각할 수 있습니다.'},
-'AI 샌드박스':{s:'화면이 내 몸의 어디를 짚고 있는지 찾아보세요.',w:'드림 가든의 무대 뒤입니다. AI는 마법이 아니라 카메라, 자료, 계산으로 움직인다는 것을 보여 줍니다.',q:'AI가 나를 알아보는 것과 엄마가 나를 알아보는 것은 어떻게 다를까요?',a:'AI는 모양과 움직임을 숫자로 견주고, 엄마는 함께한 기억으로 알아봅니다.'},
+'AI 샌드박스':{s:'화면이 내 몸의 어디를 짚고 있는지 찾아보세요.',w:'드림 가든의 무대 뒤입니다. AI는 마법이 아니라 카메라, 자료, 계산으로 움직인다는 것을 보여 줍니다.',q:'AI가 나를 알아보는 것과 엄마가 나를 알아보는 것은 어떻게 다를까요?',a:'AI는 모양과 움직임을 숫자로 비교하고, 엄마는 함께한 기억으로 알아봅니다.'},
 '건강 기술':{s:'냄새로 암을 찾는 개, 아기를 감싸는 보온 주머니를 찾아보세요.',w:'암에 걸린 몸에서는 다른 냄새가 날 수 있어, 훈련받은 개가 구별한다는 연구가 있습니다. 보온 주머니는 병원과 전기가 모자란 곳에서 태어난 작은 아기를 위해 만들었습니다. 좋은 발명은 누군가의 어려움을 보고 시작된다는 것이 이 전시의 뜻입니다.',q:'열화상 화면에서 안경은 왜 파랗게 보일까요?',a:'몸은 눈에 보이지 않는 열의 빛(적외선)을 내는데, 유리가 그 빛을 막기 때문입니다.'},
 '바이오디자인 스튜디오':{s:'고리 모양에 끼우는 명령 조각을 보세요. 진짜 세균도 고리 모양 DNA를 가지고 있습니다.',w:'DNA는 생물의 설명서입니다. 과학자는 여기에 새 명령을 넣어 세균이 색을 내거나 약을 만들게 합니다. 이 화면은 그 일을 놀이로 바꾼 것입니다.',q:'세균이 만들어 주는 약이 정말 있을까요?',a:'네. 당뇨병에 쓰는 인슐린은 사람의 유전자를 넣은 미생물이 만듭니다.'},
-'바이오팅커링 랩':{s:'모래처럼 흩어지는 알갱이와 단단한 돌을 만져 보고 견주어 보세요.',w:'어떤 세균은 조개껍데기와 같은 성분인 탄산칼슘을 만듭니다. 이것이 풀처럼 알갱이를 붙여 돌이 됩니다. 뜨거운 가마 없이 벽돌을 만드는 방법으로 연구되고 있습니다.',q:'세균은 모두 나쁠까요?',a:'아닙니다. 요구르트와 김치를 만드는 세균도 있고, 이렇게 돌을 만드는 세균도 있습니다.'},
+'바이오팅커링 랩':{s:'흩어지는 알갱이가 어떻게 돌처럼 단단해지는지 보세요.',w:'어떤 세균은 조개껍데기와 같은 성분인 탄산칼슘을 만듭니다. 이것이 풀처럼 알갱이를 붙여 돌이 됩니다. 벽돌을 굽지 않고 만드는 방법으로 연구되고 있습니다. 생물도 재료가 될 수 있다는 뜻입니다.',q:'세균은 모두 나쁠까요?',a:'아닙니다. 요구르트와 김치를 만드는 세균도 있고, 이렇게 돌을 만드는 세균도 있습니다.'},
 '테크 포 글로벌 굿':{s:'팀마다 누구를 도우려 했는지 한 줄만 찾아보세요.',w:'멋진 기술보다 「누구의 어떤 문제를 풀었나」를 보고 주는 상입니다.',q:'내가 상을 받는다면 어떤 문제를 풀었을까요?',a:'정답은 없습니다. 오늘 불편했던 일 하나에서 시작해 보세요.'},
 '아나토마지':{s:'피부, 근육, 뼈가 한 겹씩 벗겨지는 모습을 보세요.',w:'실제 사람의 몸을 촬영한 자료로 만든 3D입니다. 의대생이 여러 번 되돌려 가며 배울 수 있습니다.',q:'심장은 정말 왼쪽에 있을까요?',a:'거의 가운데에 있고, 끝이 왼쪽으로 기울어 있습니다.'},
 '보디 월드':{s:'뼈에 근육이 어떻게 붙어 있는지, 신경이 얼마나 가는지 보세요.',w:'진짜 사람의 몸입니다. 몸속 물과 기름을 플라스틱으로 바꿔 썩지 않게 했고, 이것을 플라스티네이션이라고 합니다. 조용히, 고마운 마음으로 보는 곳입니다.',q:'우리 몸의 뼈는 몇 개일까요?',a:'어른은 206개쯤입니다. 아기는 더 많고, 자라면서 서로 붙습니다.'},
 '소셜 로봇':{s:'센서가 무엇을 느끼고 모터가 무엇을 하는지 짝을 지어 보세요.',w:'로봇은 느끼고, 판단하고, 움직입니다. 센서는 눈과 귀, 프로그램은 머리, 모터는 근육입니다. 셋 중 하나만 빠져도 로봇이 되지 않습니다.',q:'자동문도 로봇일까요?',a:'사람을 느끼고 스스로 문을 여니 아주 단순한 로봇과 닮았습니다. 어디부터 로봇인지는 어른들도 의견이 갈립니다.'},
-'이노베이터':{s:'첫 언덕의 높이와 그다음 언덕의 높이를 견주어 보세요.',w:'높은 곳에 올라가며 모은 힘(위치 에너지)이 내려오며 속도(운동 에너지)로 바뀝니다. 그래서 엔진이 없어도 끝까지 달립니다. 설계자는 짜릿함과 안전 사이에서 균형을 잡습니다.',q:'두 번째 언덕이 첫 언덕보다 높으면 어떻게 될까요?',a:'넘지 못하고 뒤로 미끄러집니다. 달리는 동안 마찰로 힘을 조금씩 잃기 때문입니다.'},
+'이노베이터':{s:'첫 언덕의 높이와 그다음 언덕의 높이를 비교해 보세요.',w:'높이 올라가면 힘이 모이고(위치 에너지), 내려올 때 그 힘이 빠르기로 바뀝니다(운동 에너지). 그래서 엔진이 없어도 끝까지 달립니다. 설계자는 짜릿함과 안전 사이에서 균형을 잡습니다.',q:'두 번째 언덕이 첫 언덕보다 높으면 어떻게 될까요?',a:'넘지 못하고 뒤로 미끄러집니다. 달리는 동안 마찰로 힘을 조금씩 잃기 때문입니다.'},
 '픽셀 플레이그라운드':{s:'내 블록 동물을 보고 AI가 무엇이라고 하는지, 얼마나 자신 있어 하는지 보세요.',w:'AI는 예를 많이 보고 배웁니다. 이것을 기계 학습이라고 합니다. 본 적 없는 모양이 나오면 틀립니다. 디지털 붓은 진짜 물감이 번지고 섞이는 모습을 계산으로 흉내 냅니다.',q:'다리가 여섯인 강아지를 만들면 AI가 알아볼까요?',a:'헷갈릴 가능성이 큽니다. AI가 배운 예에 그런 강아지가 드물기 때문입니다.'},
 '이노베이션 인 블룸':{s:'공이 지나갈 때 피는 꽃과, 사이사이 숨은 동물을 찾아보세요.',w:'생각이 자라는 모습을 공과 꽃으로 나타낸 작품입니다. 꽃 다섯 가지는 이 지역에 모여 사는 여러 문화를 뜻합니다. 여럿이 함께해야 공 200여 개가 쏟아지는데, 좋은 생각은 힘을 합칠 때 터진다는 뜻입니다.',q:'다섯 가지 꽃은 무엇일까요?',a:'캘리포니아 양귀비, 산호세 장미, 금잔화, 연꽃, 벚꽃입니다.'},
 '솔브 포 어스':{s:'한 가지를 바꾸면 다른 무엇이 함께 바뀌는지 보세요.',w:'집, 음식, 교통, 쓰레기는 따로 떨어져 있지 않고 서로 이어져 있습니다. 그래서 정답 하나가 아니라 무엇을 얻고 무엇을 내줄지 고르는 연습을 합니다.',q:'소고기 부리토와 콩 부리토 가운데 물과 땅이 덜 드는 쪽은 어디일까요?',a:'콩입니다. 소를 키우려면 먹이를 기를 물과 땅이 훨씬 많이 듭니다.'},
 '사이버 탐정':{s:'같은 글이 열쇠에 따라 어떻게 달라지는지 보세요.',w:'암호는 열쇠를 가진 사람만 읽을 수 있게 글을 바꾸는 기술입니다. 메신저와 은행도 이 원리를 씁니다. 가짜 사이트를 알아보는 눈도 여기서 기릅니다.',q:'짧고 복잡한 비밀번호와 긴 비밀번호, 어느 쪽이 더 튼튼할까요?',a:'대체로 긴 쪽입니다. 글자가 하나 늘 때마다 맞혀 볼 경우가 몇십 배로 늡니다.'},
 '큐리오시티 코너':{s:'얼음 성이 무너지지 않게 아래를 어떻게 쌓는지 보세요.',w:'놀이처럼 보여도 건축의 기본인 무게와 균형을 배웁니다.',q:'높이 쌓으려면 아래가 넓어야 할까요, 좁아야 할까요?',a:'넓어야 합니다. 무게 중심이 낮고 바닥이 넓을수록 덜 넘어집니다.'},
 '테크 스튜디오':{s:'다른 팀의 장치가 공을 어떻게 미는지 먼저 보세요.',w:'한 번에 성공하는 곳이 아니라, 만들고 시험하고 고치는 곳입니다. 실제 엔지니어도 이 세 가지를 되풀이합니다.',q:'공이 자꾸 빗나가면 무엇부터 고칠까요?',a:'한 번에 하나만 바꿔 보세요. 그래야 무엇 때문에 나아졌는지 알 수 있습니다.'},
-'양말 스케이트장':{s:'달릴 때와 미끄러질 때 발의 느낌을 견주어 보세요.',w:'양말과 매끈한 바닥 사이는 마찰이 작아 잘 미끄러집니다. 어린아이들이 특히 좋아하는 곳이라 초등 고학년에게는 심심할 수 있습니다.',q:'운동화를 신으면 왜 안 미끄러질까요?',a:'고무 밑창은 마찰이 커서 바닥을 꽉 붙잡기 때문입니다.'},
+'양말 스케이트장':{s:'달릴 때와 미끄러질 때 발의 느낌을 비교해 보세요.',w:'양말과 매끈한 바닥 사이는 마찰이 작아 잘 미끄러집니다. 어린아이들이 특히 좋아하는 곳이라 초등 고학년에게는 심심할 수 있습니다.',q:'운동화를 신으면 왜 안 미끄러질까요?',a:'고무 밑창은 마찰이 커서 바닥을 꽉 붙잡기 때문입니다.'},
 'IMAX 돔':{s:'화면의 끝이 어디인지 찾아보세요. 머리 위까지 이어집니다.',w:'화면이 시야를 거의 다 덮어 몸이 움직이는 것처럼 느낍니다. 눈은 움직인다고 하고 귀 안쪽은 가만히 있다고 해서 어지러울 수 있습니다. 높은 열이 보기 편합니다.',q:'어지러우면 어떻게 할까요?',a:'눈을 감거나 화면이 아닌 앞사람 의자를 보세요. 금방 나아집니다.'}};
 const FL={up:'위층의 이야기: 생명을 읽고, AI와 함께 상상하기',gr:'1층: 들어오고, 쉬고, 나가는 곳',lo:'아래층의 이야기: 손으로 만들고, 실패하고, 고쳐 보기'};
 let said='';
@@ -238,7 +238,7 @@ let view=null,full=false;
 function missions(box,k){const a=Q[k]||[];box.innerHTML='';if(!a.length)return;const id=i=>k+'#'+i,h=document.createElement('h4');h.innerHTML=`<span>${k} 미션</span><span>${a.filter((_,i)=>st.mis.includes(id(i))).length} / ${a.length}</span>`;box.append(h);
  a.forEach((t,i)=>{const b=document.createElement('button'),on=st.mis.includes(id(i));b.className='mi';b.setAttribute('aria-pressed',on);const k0=t[0]=='★';if(k0)b.classList.add('key');b.innerHTML=`<i>${on?'✓':''}</i><span>${k0?'<em class="must">꼭 하기</em> ':''}${t.replace('★','')}</span>`;b.onclick=()=>{st.mis=on?st.mis.filter(x=>x!=id(i)):[...st.mis,id(i)];save();const o=[...document.querySelectorAll('#cards>details')].map(e=>e.open);missions($('ms'),goal());cards();document.querySelectorAll('#cards>details').forEach((e,n)=>e.open=o[n]);if($('ims')&&$('info').dataset.k==k)missions($('ims'),k)};box.append(b)})}
 function save(){try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}
-function set(o){Object.assign(st,o);if(st.to==st.pos)st.to=null;save();view=null;full=false;draw()}
+function set(o){if('speechSynthesis' in window){speechSynthesis.cancel();said=''}Object.assign(st,o);if(st.to==st.pos)st.to=null;save();view=null;full=false;draw()}
 function finish(t){set({pos:t,done:[...st.done.filter(x=>x!=t),t],skip:st.skip.filter(x=>x!=t),to:null})}
 function draw(){
  const g=goal(),same=g==st.pos,L=same?[]:legs(st.pos,g);if(!view)view=P[st.pos].f;
@@ -260,7 +260,7 @@ function map(L){
  const ls=list();
  if(full){const F0=ls.filter(q=>q.f==f).map(q=>q.t);if(F0.length){const w=['E',...F0,'E'],z=w.slice(1).flatMap((t,i)=>path(f,w[i],t)).map(q=>q.join()).join(' ');h+=`<polyline points="${z}" fill="none" stroke="#17233b" stroke-opacity=".45" stroke-width="${3*u}" stroke-dasharray="${6*u} ${5*u}" stroke-linejoin="round"/>`}}
  for(const k in P){const q=P[k];if(q.f!=f)continue;const n=ls.findIndex(z=>z.t==k)+1,on=k==g,ok=st.done.includes(k),r=(on?16:n?13:7)*u;
-  h+=`<g role="button" tabindex="0" aria-label="${k}" data-k="${k}"><circle cx="${q.x}" cy="${q.y}" r="${Math.max(r,16*u)}" fill="transparent"/><circle cx="${q.x}" cy="${q.y}" r="${r}" fill="${on?'#e5263c':ok?'#16804a':n?c:'#66718a'}" style="fill:${on?'#e5263c':ok?'#16804a':n?c:'#66718a'}" stroke="${n&&ls[n-1].k?'#ffb800':'#fff'}" stroke-width="${(n&&ls[n-1].k?4:2)*u}"/>${n||on?`<text x="${q.x}" y="${q.y}" dy=".35em" text-anchor="middle" font-size="${14*u}" font-weight="700" fill="#fff">${ok?'✓':n||'★'}</text>`:''}</g>`}
+  h+=`<g role="button" tabindex="0" aria-label="${k}" data-k="${k}"><circle cx="${q.x}" cy="${q.y}" r="${Math.max(r,16*u)}" fill="transparent"/><circle cx="${q.x}" cy="${q.y}" r="${r}" fill="${on?'#e5263c':ok?'#16804a':st.skip.includes(k)?'#9aa5bb':n?c:'#66718a'}" style="fill:${on?'#e5263c':ok?'#16804a':st.skip.includes(k)?'#9aa5bb':n?c:'#66718a'}" stroke="${n&&ls[n-1].k?'#ffb800':'#fff'}" stroke-width="${(n&&ls[n-1].k?4:2)*u}"/>${n||on?`<text x="${q.x}" y="${q.y}" dy=".35em" text-anchor="middle" font-size="${14*u}" font-weight="700" fill="#fff">${ok?'✓':n||'★'}</text>`:''}</g>`}
  const tag=(x,y,t,col)=>{const w=(t.length*13+14)*u,X=Math.min(Math.max(x-w/2,box[0]+4*u),box[0]+box[2]-w-4*u),up=y-46*u>box[1],Y=up?y-44*u:y+20*u;return `<g pointer-events="none"><rect x="${X}" y="${Y}" width="${w}" height="${23*u}" rx="${6*u}" fill="${col}"/><text x="${X+w/2}" y="${Y+11.5*u}" dy=".35em" text-anchor="middle" font-size="${13*u}" font-weight="700" fill="#fff">${t}</text></g>`};
  const me=P[st.pos];
  if(leg&&P[g].f!=f){const e=leg.p.at(-1);h+=tag(e[0],e[1],'에스컬레이터','#17233b')}
@@ -285,7 +285,7 @@ function tabs(){
   const e=[N[f].E[0],N[f].E[1]*K];h+=`<g pointer-events="none"><rect x="${e[0]-30*u}" y="${e[1]-9*u}" width="${60*u}" height="${18*u}" rx="${5*u}" fill="#17233b"/><text x="${e[0]}" y="${e[1]}" dy=".35em" text-anchor="middle" font-size="${10*u}" font-weight="700" fill="#fff">에스컬레이터</text></g>`;
   for(const k in P){if(P[k].f!=f)continue;const q={x:P[k].x,y:P[k].y*K},n=ls.findIndex(z=>z.t==k)+1,ok=st.done.includes(k),me=k==st.pos,star=n&&ls[n-1].k,rr=(n?11:6)*u,t=SN[k]||k,fs=(n?12:10.5)*u,tw=[...t].reduce((a,c)=>a+(c==' '?.3:/[A-Z]/.test(c)?.68:.93),0)*fs+6*u,H=fs+5*u,o=LB[k]||'b';
    let X=q.x-tw/2,Y=q.y+rr+2*u;if(o=='t')Y=q.y-rr-H-2*u;if(o=='r'){X=q.x+rr+2*u;Y=q.y-H/2}if(o=='l'){X=q.x-rr-tw-2*u;Y=q.y-H/2}X=Math.min(Math.max(X,B[0]+2),B[0]+B[2]-tw-2);
-   const col=me?'#1677ff':ok?'#16804a':n?F[f].c:'#66718a';
+   const col=me?'#1677ff':ok?'#16804a':st.skip.includes(k)?'#9aa5bb':n?F[f].c:'#66718a';
    h+=`<g role="button" tabindex="0" aria-label="${k}" data-k="${k}"><rect x="${X}" y="${Y}" width="${tw}" height="${H}" rx="${4*u}" fill="${star?'#ffe9a8':'#fff'}" stroke="${me?'#1677ff':star?'#ffb800':'#c9d0de'}" stroke-width="${u}"/><text x="${X+tw/2}" y="${Y+H/2}" dy=".35em" text-anchor="middle" font-size="${fs}" font-weight="${n?700:500}" fill="#17233b">${t}</text><circle cx="${q.x}" cy="${q.y}" r="${rr}" style="fill:${col}" stroke="${star?'#ffb800':'#fff'}" stroke-width="${2*u}"/>${n?`<text x="${q.x}" y="${q.y}" dy=".35em" text-anchor="middle" font-size="${12*u}" font-weight="700" fill="#fff">${ok?'✓':n}</text>`:''}${me?`<circle class="pulse" cx="${q.x}" cy="${q.y}" r="${rr}" fill="#1677ff" pointer-events="none"/>`:''}</g>`}
   const d=document.createElement('section');d.className='fo';d.style.setProperty('--c',F[f].c);
   d.innerHTML=`<h3>${F[f].n}${P[st.pos].f==f?' <em class="here">지금 여기</em>':''}</h3><p class="sub fs">${FL[f]}</p><svg viewBox="${B.join(' ')}" role="group" aria-label="${F[f].n} 전체 지도">${h}</svg>`;
@@ -299,25 +299,25 @@ function cards(){
  const ok=st.done.includes(q.t),sk=st.skip.includes(q.t),c=document.createElement('details');c.className='card'+(ok?' done':'')+(q.k?' star':'');c.open=q.t==g;c.style.setProperty('--c',F[q.f].c);
  c.innerHTML=`<summary><span class="num">${ok?'✓':i+1}</span><span class="nm"><b>${q.t}</b>${q.k?' <em class="must">꼭 가기</em>':''}${sk?' (건너뜀)':''}<small>${q.e} · 약 ${q.m}분</small></span></summary>${q.img?`<img loading="lazy" alt="${q.t}" src="${M+q.img}?width=900">`:''}<div class="body"><p>${q.d}</p><p class="sub">${q.w}</p><div class="ls"></div><div class="ms"></div><div class="row"><button class="go">여기로 안내</button><button class="check" aria-pressed="${ok}">${ok?'봤어요 ✓':'봤어요'}</button></div></div>`;
  lesson(c.querySelector('.ls'),q.t);missions(c.querySelector('.ms'),q.t);c.querySelector('.go').onclick=()=>{set({to:q.t,skip:st.skip.filter(x=>x!=q.t)});scrollTo({top:0,behavior:'smooth'})};
- c.querySelector('.check').onclick=()=>ok?set({done:st.done.filter(x=>x!=q.t)}):finish(q.t);
+ c.querySelector('.check').onclick=()=>ok?set({done:st.done.filter(x=>x!=q.t)}):set({done:[...st.done,q.t],skip:st.skip.filter(x=>x!=q.t)});
  $('cards').append(c)});
  $('count').textContent=`${ls.filter(q=>st.done.includes(q.t)).length} / ${ls.length}곳 · 미션 ${st.mis.length}`}
-function pace(){const m=mins(),n=rest().reduce((a,q)=>a+q.m,0);$('left').textContent=m>0&&m<600?`13:20까지 ${m}분 남음`:m<=0&&m>-300?'나설 시각이 지났습니다':'관람 길잡이';
+function pace(){const m=mins(),n=rest().reduce((a,q)=>a+q.m,0);$('left').textContent=m>0&&m<600?`목표 시각까지 ${m}분`:m<=0&&m>-300?'나설 시각이 지났습니다':'관람 길잡이';
  const late=m>0&&m<600&&n>m,end=new Date(Date.now()+n*6e4).toLocaleTimeString('ko-KR',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'});
- $('pace').className=late?'late':'sub';$('pace').textContent=n?`남은 ${rest().length}곳에 약 ${n}분, 다 보면 ${end}쯤입니다(이동과 줄은 뺀 값).${late?(st.core?' 13:20을 넘기니 한 곳을 건너뛰세요.':' 13:20에 나서려면 아래에서 「★ 꼭 할 것만」을 누르세요.'):''}`:'고른 곳을 다 돌았습니다.'}
+ $('pace').className=late?'late':'sub';$('pace').textContent=n?`남은 ${rest().length}곳에 약 ${n}분, 다 보면 ${end}쯤입니다(이동과 줄은 뺀 값).${late?(st.core?' 시간이 모자랍니다. 가장 하고 싶은 곳부터 가고 나머지는 건너뛰세요.':' 시간이 모자라면 아래에서 「★ 꼭 할 것만」을 누르세요.'):''}`:'고른 곳을 다 돌았습니다.'}
 // 회차(at)는 시작 시각, 상시(from~to)는 그 사이 아무 때나
 const TT=[
- {n:'바이오 록스',p:'바이오팅커링 랩',at:['10:30','11:00','11:30','12:00','12:30','14:30','15:00','15:30','16:00'],d:'박테리아와 함께 바이오 돌 만들기. 10세 이상, 10세 미만은 어른과 짝. 바닥의 색깔 점을 따라 줄 섭니다.',k:1},
- {n:'리빙 컬러스 랩',p:'바이오디자인 스튜디오',from:'10:30',to:'16:15',d:'박테리아 DNA에 새 명령을 넣어 색 만들기. 16:30에 닫고 마지막 입장이 16:15. 10세 이상 권장, 10세 미만은 어른과 짝',k:1},
+ {n:'바이오 록스',p:'바이오팅커링 랩',at:['10:30','11:00','11:30','12:00','12:30','14:30','15:00','15:30','16:00'],d:'세균와 함께 바이오 돌 만들기. 10세 미만은 어른과 함께. 바닥의 색깔 점을 따라 줄 섭니다.',k:1},
+ {n:'리빙 컬러스 랩',p:'바이오디자인 스튜디오',from:'10:30',to:'16:15',d:'세균 DNA에 새 명령을 넣어 색 만들기. 16:30에 닫고 마지막 입장이 16:15. 10세 이상 권장, 10세 미만은 어른과 짝',k:1},
  {n:'소셜 로봇',p:'소셜 로봇',from:'10:00',to:'17:00',d:'센서와 모터로 로봇 만들기'},
  {n:'Let’s Kick It',p:'테크 스튜디오',from:'10:00',to:'17:00',d:'골키퍼를 뚫고 공을 차 넣는 장치 만들기'},
  {n:'트링킷 만들기',p:'테크 스튜디오',from:'10:00',to:'12:30',d:'작은 장식을 만들어 가져가거나 남기기'},
  {n:'쿠키 커터 만들기',p:'테크 스튜디오',from:'14:00',to:'16:30',d:'8세 이상, 8세 미만은 어른과 짝. 13:30부터 스튜디오 정문에서 선착순 표'},
- {n:'IMAX 에베레스트',p:'IMAX 돔',at:['10:30','13:30'],d:'입장권에 포함되는지는 안내 데스크에서 확인'},
- {n:'IMAX 슈퍼휴먼 보디',p:'IMAX 돔',at:['11:30'],d:'인체와 의학. 교육 영화는 약 45분, 입장권에 한 편 포함. 표는 안내 데스크에서'},
+ {n:'IMAX 에베레스트',p:'IMAX 돔',at:['10:30','13:30'],d:'등반 다큐멘터리. 입장권에 포함되는 한 편으로 보이나 안내 데스크에서 확인'},
+ {n:'IMAX 슈퍼휴먼 보디',p:'IMAX 돔',at:['11:30'],d:'인체와 의학. 돔 화면이라 어지러울 수 있음. 교육 영화는 약 45분, 입장권에 한 편 포함. 표는 안내 데스크에서'},
  {n:'IMAX 펭귄 러브 스토리',p:'IMAX 돔',at:['12:30','15:30'],d:'남아공과 호주의 펭귄 이야기. 약 45분, 한 편 포함'},
  {n:'IMAX 남극',p:'IMAX 돔',at:['14:30'],d:'남극 다큐멘터리. 약 45분, 한 편 포함'},
- {n:'케이팝 데몬 헌터스 레이저 쇼',p:'IMAX 돔',at:['16:45'],d:'별도 표 $16. 늦으면 들어갈 수 없음'},
+ {n:'케이팝 데몬 헌터스 레이저 쇼',p:'IMAX 돔',at:['16:45'],d:'별도 표. 어른 $16, 어린이 $12. 늦으면 들어갈 수 없음'},
  {n:'양말 스케이트',p:'양말 스케이트장',d:'별도 요금. 회차는 온라인에 없어 현장에서 확인'},
  {n:'아나토마지 시연',p:'아나토마지',d:'시연 시각은 온라인에 없어 현장에서 확인'}];
 const T0=t=>Math.ceil((new Date('2026-12-29T'+t+':00-08:00')-Date.now())/6e4),ago=m=>m>=60?`${Math.floor(m/60)}시간 ${m%60?m%60+'분 ':''}뒤`:`${m}분 뒤`;
