@@ -113,7 +113,7 @@ summary{display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointe
 <a href="https://www.thetech.org/visit/daily-schedule/">공식 시간표</a> · <a href="https://www.thetech.org/explore/floor-maps/">공식 지도</a></p>
 </main>
 <script>
-const M='https://www.thetech.org/media/',END='2026-12-29T12:10:00-08:00';
+const M='https://www.thetech.org/media/',END='2026-12-29T13:00:00-08:00';
 const F={
  up:{n:'위층',c:'var(--up)',img:'5rsl5zuy/artboard-1-100.jpg'},
  gr:{n:'1층',c:'var(--gr)',img:'1nxjefam/artboard-1-copy-100.jpg'},
@@ -169,7 +169,7 @@ const Q={
 '드림 가든':['★팔을 벌려 큰 나무가 되어 보기','생물에게 날갯짓을 가르쳐 날려 보기','떠다니는 것을 잡아 내 모습 바꾸기','★내 움직임으로 지은 하이쿠(짧은 시) 받아 읽기'],
 'AI 샌드박스':['AI가 내 몸을 어떻게 알아보는지 화면에서 찾기'],
 '건강 기술':['★암을 찾는 개처럼 내 코로 냄새 맞히기','아기를 가장 따뜻하게 할 재료 찾기','피부와 장기를 찍어 내는 3D 프린터 이야기 보기','열화상 화면을 찾으면 벽에 손자국 남기기'],
-'바이오디자인 스튜디오':['★나만의 생물을 설계해 큰 화면에 풀어놓기(Creature Creation Station)','내 생물이 다른 생물과 어떻게 노는지 지켜보기','★진짜 실험 도구로 색깔 박테리아 만들기(Living Colors Lab)','동물 털 무늬의 유전 암호 바꿔 보기(Bio Basics)'],
+'바이오디자인 스튜디오':['★나만의 생물을 설계해 큰 화면에 풀어놓기(Creature Creation Station)','내 생물이 다른 생물과 어떻게 노는지 지켜보기','★진짜 실험 도구로 색깔 박테리아 만들기(Living Colors Lab, 10세 미만은 어른과 짝)','동물 털 무늬의 유전 암호 바꿔 보기(Bio Basics)'],
 '바이오팅커링 랩':['★박테리아로 바이오 돌 만들어 보기(오전 마지막 회 12:30)'],
 '테크 포 글로벌 굿':['가장 상 주고 싶은 팀 하나 고르기'],
 '아나토마지':['시연 시간인지 직원에게 물어보기','3D로 심장 찾아보기'],
@@ -251,12 +251,13 @@ function cards(){
  c.querySelector('.check').onclick=()=>ok?set({done:st.done.filter(x=>x!=q.t)}):finish(q.t);
  $('cards').append(c)});
  $('count').textContent=`${ls.filter(q=>st.done.includes(q.t)).length} / ${ls.length}곳 · 미션 ${st.mis.length}`}
-function pace(){const m=mins(),n=rest().reduce((a,q)=>a+q.m,0);$('left').textContent=m>0&&m<600?`12:10까지 ${m}분 남음`:m<=0&&m>-300?'나설 시각이 지났습니다':'관람 길잡이';
+function pace(){const m=mins(),n=rest().reduce((a,q)=>a+q.m,0);$('left').textContent=m>0&&m<600?`13:00까지 ${m}분 남음`:m<=0&&m>-300?'나설 시각이 지났습니다':'관람 길잡이';
  const late=m>0&&m<600&&n>m,end=new Date(Date.now()+n*6e4).toLocaleTimeString('ko-KR',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'});
- $('pace').className=late?'late':'sub';$('pace').textContent=n?`남은 ${rest().length}곳에 약 ${n}분, 다 보면 ${end}쯤입니다(이동과 줄은 뺀 값).${late?(st.core?' 12:10을 넘기니 한 곳을 건너뛰세요.':' 12:10에 나서려면 아래에서 「★ 꼭 할 것만」을 누르세요.'):''}`:'고른 곳을 다 돌았습니다.'}
+ $('pace').className=late?'late':'sub';$('pace').textContent=n?`남은 ${rest().length}곳에 약 ${n}분, 다 보면 ${end}쯤입니다(이동과 줄은 뺀 값).${late?(st.core?' 13:00을 넘기니 한 곳을 건너뛰세요.':' 13:00에 나서려면 아래에서 「★ 꼭 할 것만」을 누르세요.'):''}`:'고른 곳을 다 돌았습니다.'}
 // 회차(at)는 시작 시각, 상시(from~to)는 그 사이 아무 때나
 const TT=[
  {n:'바이오 록스',p:'바이오팅커링 랩',at:['10:30','11:00','11:30','12:00','12:30','14:30','15:00','15:30','16:00'],d:'박테리아와 함께 바이오 돌 만들기. 10세 이상, 10세 미만은 어른과 짝. 바닥의 색깔 점을 따라 줄 섭니다.',k:1},
+ {n:'리빙 컬러스 랩',p:'바이오디자인 스튜디오',from:'10:30',to:'16:15',d:'박테리아 DNA에 새 명령을 넣어 색 만들기. 16:30에 닫고 마지막 입장이 16:15. 10세 이상 권장, 10세 미만은 어른과 짝',k:1},
  {n:'소셜 로봇',p:'소셜 로봇',from:'10:00',to:'17:00',d:'센서와 모터로 로봇 만들기'},
  {n:'Let’s Kick It',p:'테크 스튜디오',from:'10:00',to:'17:00',d:'골키퍼를 뚫고 공을 차 넣는 장치 만들기'},
  {n:'트링킷 만들기',p:'테크 스튜디오',from:'10:00',to:'12:30',d:'작은 장식을 만들어 가져가거나 남기기'},
