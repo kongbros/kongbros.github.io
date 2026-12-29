@@ -65,7 +65,8 @@ function paint() { cx.save(); if (shook && state === 'play') cx.translate(rnd(-s
 
 // 게임을 더하면 여기에 잇는다. SCREENS는 게임 밖 화면, LOBBY는 게임마다 [나가는 단추 글자, 고르는 화면]
 const SCREENS = ['menu', 'map', 'plan', 'album', 'desk', 'sketch', 'files', 'practice', 'places', 'night', 'bus', 'den'], hideScreens = () => { for (const s of SCREENS) $(s).hidden = true; };
-const LOBBY = { run: ['달력으로', () => map()], puzzle: ['사진첩으로', () => album()], brick: ['낙서장으로', () => desk()], clue: ['수첩으로', () => files()], fly: ['시간표로', () => plan()], dance: ['연습장으로', () => danceBook()], roll: ['지도로', () => rollMap()], dash: ['아지트로', () => dashDen()], magic: ['학교로', () => nightBook()] };
+const LOBBY = { run: ['달력으로', () => map()], puzzle: ['사진첩으로', () => album()], brick: ['낙서장으로', () => desk()], clue: ['수첩으로', () => files()], fly: ['시간표로', () => plan()], dance: ['연습장으로', () => danceBook()], roll: ['지도로', () => rollMap()], dash: ['아지트로', () => dashDen()], magic: ['학교로', () => nightBook()],
+  sandwich: ['빵집으로', () => location.assign('sandwich/index.html')] };   // 샌드위치는 파일이 따로다
 const BACK = { sketch: () => desk() };   // 뒤로 가기로 첫 화면이 아닌 곳에 가는 화면
 const DRAG = { brick: 1, fly: 1, dance: 1, roll: 1, puzzle: 1, magic: 1 };   // 대고 있는 게임. 다른 손가락이나 손바닥이 스쳐도 엄지를 놓치지 않는다
 const INKY = { fly: 1, brick: 1, roll: 1, dash: 1 };   // 종이 위의 게임은 점수를 손글씨로
@@ -74,7 +75,7 @@ const NEWS = { run: '4주차가 있다!', fly: '친구가 돕는다!', brick: '�
 const newsSeen = id => { const i = Object.keys(NEWS).indexOf(id); if (i >= 0) save.set('news', record('news') | 1 << i); };
 // 첫 화면의 기록 한 줄: [처음일 때, 모으는 것, 모두 몇 개]. 지금 몇 개인지는 bus.js의 BUS_GAMES가 센다
 const HOME = { run: ['첫 등교 날', '별', () => RUN_DAYS.length * 3], fly: ['첫 비행', '도장', () => 24], brick: ['첫 낙서', '별', () => BK_ART.length * 3], dance: ['새 게임', '별', () => DC_LESSONS.length * 3],
-  roll: ['새 게임', '별', () => RO_PLACES.length * 3], dash: ['새 게임', '친구', () => DH_PALS.length - 1], clue: ['첫 사건', '별', () => CL_CASES.length * 3], puzzle: ['첫 그림', '별', () => PZ_PICS.length * 3], magic: ['새 게임', '별', () => MG_NIGHTS.length * 3] };
+  roll: ['새 게임', '별', () => RO_PLACES.length * 3], dash: ['새 게임', '친구', () => DH_PALS.length - 1], clue: ['첫 사건', '별', () => CL_CASES.length * 3], puzzle: ['첫 그림', '별', () => PZ_PICS.length * 3], magic: ['새 게임', '별', () => MG_NIGHTS.length * 3], sandwich: ['새 게임', '별', () => 30] };
 const lobby = () => LOBBY[name] ? LOBBY[name][1]() : menu();
 let arg, nextArg;
 function start(n, a) {
@@ -167,6 +168,7 @@ addEventListener('keyup', e => { keys[e.key] = false; if (state === 'play') game
 addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 addEventListener('blur', pause);
+addEventListener('pageshow', e => { if (e.persisted && !$('menu').hidden) menu(); });   // 샌드위치에서 돌아오면 별을 다시 센다
 addEventListener('resize', () => { if (state === 'menu') return; pause(); fit(); paint(); });
 
 // 인터넷 없이 열리게 기기에 저장하고, 지금 상태를 첫 화면 맨 위 전광판(#ready)에 알린다. 파일로 직접 열면 이미 기기 안에 있으니 건너뛴다
@@ -198,6 +200,11 @@ function settle() {
       if (r.active) r.update().catch(() => {});
       else if (w) await new Promise((ok, no) => { const see = () => w.state === 'activated' ? ok() : w.state === 'redundant' && no(Error('저장 실패')); w.addEventListener('statechange', see); see(); });
       if (!(await kept())) await (await caches.open('busgame-' + $('ver').dataset.v)).add('./');   // 정말 저장됐는지 보고, 비어 있으면 채운다
+      if (!(await caches.match('sandwich/'))) {   // 따로 있는 샌드위치까지 받아야 저장 끝이다
+        tell('wait', '거의 다 됐어요. 샌드위치를 저장하는 중이에요');
+        const ok = await new Promise(v => { const m = new MessageChannel(); m.port1.onmessage = e => v(e.data); setTimeout(v, 40000); r.active ? r.active.postMessage('sandwich', [m.port2]) : v(); });
+        if (!ok) { $('best-sandwich').textContent = '아직 저장 안 됨'; $('best-sandwich').className = 'new'; }
+      }
       good();
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(look, () => {});
       if (location.pathname.endsWith('/offline/')) sw.register('../sw.js').catch(() => {});   // 대문과 /offline도 열리게

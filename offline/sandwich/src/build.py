@@ -1,4 +1,5 @@
-"""src/를 합쳐 ../index.html과 ../sw.js를 만든다.  실행: python3 -I build.py  (글자가 바뀌면 인터넷이 필요하다)"""
+"""src/를 합쳐 ../index.html을 만든다.  실행: python3 -I build.py  (글자가 바뀌면 인터넷이 필요하다)
+이어서 게임방의 ../../src/build.py도 돌려야 저장한 폰에 새 판이 전해진다."""
 import base64, hashlib, pathlib, re, urllib.parse, urllib.request
 SRC = pathlib.Path(__file__).resolve().parent; OUT = SRC.parent
 UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"}
@@ -18,5 +19,5 @@ for old in (SRC / "fonts").glob("*"):
     if old not in [f for f, _ in faces]: old.unlink()
 css = "\n".join(f"@font-face{{font-family:Jua;src:url(data:font/woff2;base64,{base64.b64encode(f.read_bytes()).decode()}) format('woff2');unicode-range:{u}}}" for f, u in faces)
 html = page.replace("/*FONTS*/", css).replace("/*SCRIPTS*/", code); v = hashlib.sha1(html.encode()).hexdigest()[:10]
-(OUT / "index.html").write_text(html.replace("__VERSION__", v, 1)); (OUT / "sw.js").write_text((SRC / "sw.js").read_text().replace("__VERSION__", v))
+(OUT / "index.html").write_text(html.replace("__VERSION__", v, 1))
 print(f"index.html {len(html.encode()) / 1024:.0f}KB, 판 {v}")

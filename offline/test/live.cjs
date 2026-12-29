@@ -13,8 +13,9 @@ const ok = (n, v, x) => { console.log(v ? '통과' : '실패', n, x === undefine
   await p.goto(SITE); await p.waitForFunction(() => document.getElementById('ready').className === 'ok', null, { timeout: 60000 }).catch(() => {});
   ok('저장이 끝난다', await p.evaluate(v => document.getElementById('ver').dataset.v === v && document.getElementById('ready').className === 'ok', want), await p.textContent('#ready'));
   await c.setOffline(true); await p.reload(); await p.waitForTimeout(1500);
-  const games = await p.evaluate(() => [...document.querySelectorAll('a.route[data-game]')].map(e => e.dataset.game)), dead = [];
+  const games = await p.evaluate(() => [...document.querySelectorAll('a.route[data-game]')].map(e => e.dataset.game).filter(g => g !== 'sandwich')), dead = [];
   for (const g of games) { await p.evaluate(() => menu()); await p.tap('a.route[data-game=' + g + ']'); await p.waitForTimeout(300); if (!await p.evaluate(() => SCREENS.some(s => !document.getElementById(s).hidden) || state === 'play')) dead.push(g); }
   ok('인터넷을 끊고 게임이 모두 열린다', games.length && !dead.length, games.length + '가지' + (dead.length ? ', 안 열림: ' + dead.join() : ''));
+  await p.evaluate(() => menu()); await p.tap('a.route[data-game=sandwich]'); ok('인터넷을 끊고 샌드위치도 열린다', await p.waitForSelector('#list button', { timeout: 8000 }).then(() => 1, () => 0));
   ok('화면 오류 0', !err.length, err[0]); await b.close();
 })();

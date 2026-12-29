@@ -9,6 +9,7 @@ const BUS_GAMES = {   // 게임마다 [성공한 적이 있나, 모은 별]
   clue: () => { const s = clBook().s; return [s.some(m => m & 1), s.reduce((a, m) => a + clStars(m), 0)]; },
   magic: () => { const b = mgBook(); return [b.s.some(m => m & 1), mgStars(b)]; },
   puzzle: () => { const n = pzStars(); return [n > 0, n]; },
+  sandwich: () => { const b = (JSON.parse(localStorage.getItem('runsandwich.v1')) || {}).best || []; return [b.some(n => n >= 3), b.reduce((a, n) => a + (+n || 0), 0)]; },
 };
 const busTry = f => { try { return f(); } catch (e) { return null; } };   // 한 게임이 탈 나도 버스는 선다
 const busCount = f => Object.values(BUS_GAMES).map(g => busTry(g) || [false, 0]).reduce((a, r) => a + f(r), 0);

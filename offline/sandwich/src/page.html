@@ -9,9 +9,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="달려라 샌드위치">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="/offline/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/offline/icon-180.png">
+<link rel="icon" href="/offline/icon-192.png">
 <style>
 /*FONTS*/
 :root { --ink:#4a2c1d; --cream:#fffdf5; --red:#c5322b; --butter:#ffd23e; }
@@ -24,6 +24,7 @@ h1,h2,h3,b { font-weight:400; }
 #bar { position:fixed; top:0; right:0; padding:env(safe-area-inset-top) 0 0; } #bpause { width:56px; height:52px; font-size:22px; } #bpause span { display:block; width:40px; height:40px; line-height:38px; margin:auto; border-radius:12px; background:var(--cream); border:2.5px solid var(--ink); font-size:16px; }
 .scr { position:fixed; inset:0; overflow:auto; background:#ffeccf; padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 24px); touch-action:pan-y; } .in { max-width:440px; margin:auto; }
 #home .awn { height:34px; margin:-14px -16px 12px; background:repeating-linear-gradient(90deg,#ff8f7a 0 40px,#fff 40px 80px); border-radius:0 0 18px 18px; border-bottom:3px solid var(--ink); }
+#broom { min-height:44px; padding:0 12px 0 0; font-size:18px; color:#7a5a45; }
 h1 { font-size:42px; line-height:1.1; } h2 { font-size:22px; margin:16px 0 8px; }
 #who { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; } #who button { padding:4px 0 6px; border-radius:14px; background:var(--cream); border:2.5px solid transparent; font-size:15px; } #who button[aria-pressed=true] { border-color:var(--ink); background:var(--butter); } #who canvas { display:block; width:76px; height:84px; margin:auto; max-width:100%; }
 #list { display:grid; gap:8px; } #list button { display:grid; grid-template-columns:64px 1fr auto; gap:10px; align-items:center; text-align:left; padding:8px 12px 8px 8px; min-height:74px; border-radius:16px; background:var(--cream); border:2.5px solid var(--ink); } #list canvas { width:64px; height:56px; } #list b { display:block; font-size:21px; } #list small { display:block; font-size:15px; line-height:1.3; color:#7a5a45; } #list em,.grid em { font-style:normal; color:#e08a00; font-size:16px; letter-spacing:-1px; } #list u { text-decoration:none; color:#e6d8c2; }
@@ -47,7 +48,7 @@ h1 { font-size:42px; line-height:1.1; } h2 { font-size:22px; margin:16px 0 8px; 
 <body>
 <canvas id="cv"></canvas>
 <div id="bar" hidden><button id="bpause" aria-label="멈춤"><span>Ⅱ</span></button></div>
-<section id="home" class="scr"><div class="in"><div class="awn"></div><h1>달려라 샌드위치</h1><p>빵을 들고 달리면서 재료를 모아요!</p>
+<section id="home" class="scr"><div class="in"><div class="awn"></div><button id="broom">&lt; 버스 게임방</button><h1>달려라 샌드위치</h1><p>빵을 들고 달리면서 재료를 모아요!</p>
 <h2>누가 달릴까?</h2><div id="who"></div><h2>무엇을 만들까?</h2><div id="list"></div>
 <div class="row"><button class="alt" id="bbook"></button><button class="alt" id="bsound"></button></div><p id="off"></p></div></section>
 <section id="book" class="scr" hidden><div class="in"><header><h2>내 메뉴판</h2><button class="alt" id="bback">돌아가기</button></header><div id="pages"></div></div></section>

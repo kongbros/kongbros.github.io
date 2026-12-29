@@ -42,12 +42,14 @@ def font(family, spec, weight):
 
 fonts = font("Do Hyeon", "Do+Hyeon", 400) + "\n" + font("Gaegu", "Gaegu:wght@700", 700)
 html = page.replace("/*FONTS*/", fonts).replace("/*SCRIPTS*/", code)
-version = hashlib.sha1(html.encode()).hexdigest()[:10]
+# 샌드위치는 따로 만든 파일이다(sandwich/src/build.py). 그것만 바뀌어도 새 판이 되게 번호를 섞는다
+sand = re.search(r'data-v="(\w+)"', (OUT / "sandwich/index.html").read_text())[1]
+version = hashlib.sha1((html + sand).encode()).hexdigest()[:10]
 # 첫 화면에 적는 판 날짜. 내용이 그대로면 다시 만들어도 날짜를 바꾸지 않는다
 old = re.search(r'data-v="(\w+)">(.+?) 판<', (OUT / "index.html").read_text()) if (OUT / "index.html").exists() else None
 now = datetime.datetime.now()
 stamp = old[2] if old and old[1] == version else f"{now.month}월 {now.day}일 {now.hour}시 {now.minute}분"
 html = html.replace("__VERSION__", version, 1).replace("__STAMP__", stamp, 1)
 (OUT / "index.html").write_text(html)
-(OUT / "sw.js").write_text((SRC / "sw.js").read_text().replace("__VERSION__", version))
+(OUT / "sw.js").write_text((SRC / "sw.js").read_text().replace("__VERSION__", version).replace("__SAND__", sand))
 print(f"index.html {len(html.encode()) / 1024:.0f}KB, 판 {version}, {stamp}")

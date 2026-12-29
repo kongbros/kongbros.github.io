@@ -208,7 +208,7 @@ document.addEventListener('click', e => {
   const d = b.dataset;
   if (d.c) { D.c = +d.c; save(); document.querySelectorAll('#who button').forEach((x, i) => x.setAttribute('aria-pressed', i === D.c)); note(660, 0, .1); }
   else if (d.s) start(+d.s, d.h);
-  else ({ bbook: () => { if (!history.state) history.pushState('guard', ''); book(); }, bsound: () => { D.sound = !D.sound; save(); $('bsound').textContent = D.sound ? '소리 켜짐' : '소리 꺼짐'; note(660); }, bback: leave, bhome: leave, bquit: leave, bpause: pause, bresume: () => { deep(); paused = false; show(''); }, bnext: () => { stopTimers(); start(R.s + 1); }, bagain: () => { stopTimers(); start(R.s, R.hard); }, bhard: () => { stopTimers(); start(R.s, true); } })[b.id]?.();
+  else ({ broom: toRoom, bbook: () => { if (!history.state) history.pushState('guard', ''); book(); }, bsound: () => { D.sound = !D.sound; save(); $('bsound').textContent = D.sound ? '소리 켜짐' : '소리 꺼짐'; note(660); }, bback: leave, bhome: leave, bquit: leave, bpause: pause, bresume: () => { deep(); paused = false; show(''); }, bnext: () => { stopTimers(); start(R.s + 1); }, bagain: () => { stopTimers(); start(R.s, R.hard); }, bhard: () => { stopTimers(); start(R.s, true); } })[b.id]?.();
 });
 function frame(dt) {
   clock += dt; if (mode === 'home') { drawHome(); return; } if (mode === 'book') return;
@@ -218,5 +218,13 @@ function frame(dt) {
 let prev = 0; const loop = now => { const dt = clamp((now - prev) / 1000, 0, .05); prev = now; try { frame(dt); } catch (e) { console.error(e); } requestAnimationFrame(loop); };
 shallow();   // 새로고침으로 남은 칸을 물린다
 size(); home(); requestAnimationFrame(loop);
-const tell = t => { $('off').textContent = t; };
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { tell('인터넷 없이 열 수 있게 저장하는 중...'); const no = () => tell('이 폰에 저장하지 못했어요. 인터넷이 있을 때 다시 열어 주세요.'); navigator.serviceWorker.register('sw.js').then(r => { const w = r.installing; if (w && !r.active) w.addEventListener('statechange', () => w.state === 'redundant' && no()); return navigator.serviceWorker.ready; }).then(() => tell('저장 끝! 이제 인터넷 없이도 열려요.')).catch(no); }
+// 저장은 버스 게임방(../sw.js)이 맡는다. 옛 주소(/sandwich/)로 저장한 폰에서도 게임방을 가리키게 한다
+const ROOM = location.pathname.startsWith('/sandwich/') ? '/offline/' : '../', tell = t => { $('off').textContent = t; };
+const toRoom = () => { const n = window.navigation, was = n && n.currentEntry && n.entries()[n.currentEntry.index - 1]; if (was && /\/offline\/(index\.html)?$/.test(new URL(was.url).pathname)) history.back(); else location.replace(ROOM + (location.protocol === 'file:' ? 'index.html' : '')); };
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) (async () => {
+  tell('인터넷 없이 열 수 있게 저장하는 중...');
+  const r = await navigator.serviceWorker.register(ROOM + 'sw.js'), w = r.installing || r.waiting;
+  if (!r.active && w) await new Promise((ok, no) => { const see = () => w.state === 'activated' ? ok() : w.state === 'redundant' && no(Error('저장 실패')); w.addEventListener('statechange', see); see(); });
+  if (!(await caches.match(ROOM + 'sandwich/')) && !(await new Promise(v => { const m = new MessageChannel(); m.port1.onmessage = e => v(e.data); setTimeout(v, 40000); r.active ? r.active.postMessage('sandwich', [m.port2]) : v(); }))) throw Error('저장 실패');
+  tell('저장 끝! 이제 인터넷 없이도 열려요.');
+})().catch(() => tell('이 폰에 저장하지 못했어요. 인터넷이 있을 때 다시 열어 주세요.'));
