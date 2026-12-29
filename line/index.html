@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-v="9d09b5fe45">
+<html lang="ko" data-v="d4dea928ac">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -44,7 +44,7 @@ svg.art { display:block; width:100%; height:auto; }
 .col { display:grid; gap:8px; } .hopae { display:flex; justify-content:space-between; align-items:center; min-height:62px; padding:4px 18px; border-radius:10px; background:var(--deep); border:2px solid var(--line); font-size:24px; } .hopae b { font-weight:400; font-size:38px; } .hopae.up { background:var(--wood); border-color:var(--wood); color:var(--ink); } .hopae.bad { background:#ffb3a3; border-color:var(--red); transform:translateX(12px) rotate(2deg); } .hopae.now { animation:flip .3s ease-out; } @keyframes flip { from { transform:scaleY(.1); } }
 .stamp { align-self:center; background:#f7f1e1; color:var(--bg); border:5px solid var(--bg); outline:4px solid #f7f1e1; border-radius:10px; padding:6px 24px; font-size:36px; margin:8px 0; animation:hit .25s ease-in; } .stamp.no { color:var(--red); border-color:var(--red); } @keyframes hit { from { transform:scale(1.25); opacity:0; } }
 .bubble { position:relative; background:#fff; color:#1d2233; border-radius:16px; padding:12px 14px; font-size:18px; } .bubble::after { content:''; position:absolute; left:28px; bottom:-10px; border:10px solid transparent; border-top-color:#fff; border-bottom:0; } .bubble + * { margin-top:6px; } .again { font-size:15px; min-height:40px; color:#4a5570; } .readme { display:none; font-size:14px; font-weight:700; color:#b5341f; } .mute .readme { display:block; } .mute .again { display:none; }
-.note { background:#fff3c4; color:#1d2233; border-radius:12px; padding:12px 14px; } .chs summary { min-height:48px; padding:10px 0; font-size:20px; } .chs .alt { display:block; width:100%; margin-bottom:8px; text-align:left; } .chs small { opacity:.8; }
+.hub { color:inherit; min-height:44px; display:flex; align-items:center; align-self:flex-start; margin:-8px 0 -6px; font-size:17px; } .note { background:#fff3c4; color:#1d2233; border-radius:12px; padding:12px 14px; } .chs summary { min-height:48px; padding:10px 0; font-size:20px; } .chs .alt { display:block; width:100%; margin-bottom:8px; text-align:left; } .chs small { opacity:.8; }
 
 :root:has(body[data-at="quiz2"]) { --bg:#8a6a14; --deep:#6b500c; --line:#e0b84f; --soft:#fff0c2; }
 .coinsum { display:flex; align-items:center; gap:5px; color:#fff; } .coinsum i { width:18px; height:18px; border-radius:50%; background:var(--gold); } .coinsum small { color:var(--soft); }
@@ -456,8 +456,9 @@ const RULES = '줄을 서시오. 운전자는 사또입니다. 화면은 보지 
 //   canRedo()  새로 하기를 해도 되는 화면인가       hasSecret()  다시 볼 비밀이 있는 화면인가     ruleText()  지금 줄의 규칙(읽어 주기용)
 // 끝나면 boot()을 부른다.
 const app = document.getElementById('app');
-const load = (k, d) => { try { return JSON.parse(localStorage.getItem(KEY + k)) ?? d; } catch { return d; } };
-const save = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} };
+const slot = k => k === 'who' ? 'car.who' : KEY + k;       // 같이 탄 사람 이름은 두 게임이 함께 쓴다
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(slot(k)) ?? localStorage.getItem(KEY + k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(slot(k), JSON.stringify(v)); } catch {} };
 const rnd = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 const mixUp = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -499,7 +500,7 @@ const peekBox = () => `<button class="peek" id="peek" aria-label="꾹 누르면 
 
 function homeView() {
   const next = Math.max(0, GAME.chapters.findIndex((_, i) => prog[i] == null)), ch = GAME.chapters[next];
-  return `${GAME.art}<h1>${GAME.title}</h1><p class="soft small" id="off">${offline}</p><p class="drive">${SAFE}</p>
+  return `<a class="hub" href="../car/">‹ 보드게임방</a>${GAME.art}<h1>${GAME.title}</h1><p class="soft small" id="off">${offline}</p><p class="drive">${SAFE}</p>
     ${note ? `<p class="note">${esc(note)}</p>` : ''}${G ? btn('resume', '이어서 하기') : ''}${btn('begin', `${next + 1}${GAME.chUnit || '장'} ${ch.name}`, { i: next, c: G ? 'alt' : 'go' })}
     <h2>같이 탄 사람</h2><p class="soft small">운전자는 빼고 두 명부터 네 명까지예요.</p>
     <div class="names">${who.map((n, i) => `<div><input data-i="${i}" value="${esc(n)}" maxlength="8" aria-label="${i + 1}번째 사람 이름">${who.length > 1 ? `<button data-a="drop" data-i="${i}" aria-label="${esc(n)} 빼기">−</button>` : ''}</div>`).join('')}</div>
@@ -568,7 +569,7 @@ function boot() {
   const tell = t => { offline = t; const o = document.getElementById('off'); if (o) o.textContent = t; };
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     tell('인터넷 없이 열 수 있게 저장하는 중...');
-    navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => tell('✅ 저장 끝. 인터넷 없이도 열려요.')).catch(() => tell('이 폰에 저장하지 못했어요. 이 화면을 닫지 말고 쓰세요.'));
+    navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => { tell('✅ 저장 끝. 인터넷 없이도 열려요.'); navigator.serviceWorker.register('../car/sw.js', { scope: '../car/' }).catch(() => {}); }).catch(() => tell('이 폰에 저장하지 못했어요. 이 화면을 닫지 말고 쓰세요.'));
   }
 }
 

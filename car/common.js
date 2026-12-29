@@ -9,8 +9,9 @@
 //   canRedo()  새로 하기를 해도 되는 화면인가       hasSecret()  다시 볼 비밀이 있는 화면인가     ruleText()  지금 줄의 규칙(읽어 주기용)
 // 끝나면 boot()을 부른다.
 const app = document.getElementById('app');
-const load = (k, d) => { try { return JSON.parse(localStorage.getItem(KEY + k)) ?? d; } catch { return d; } };
-const save = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} };
+const slot = k => k === 'who' ? 'car.who' : KEY + k;       // 같이 탄 사람 이름은 두 게임이 함께 쓴다
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(slot(k)) ?? localStorage.getItem(KEY + k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(slot(k), JSON.stringify(v)); } catch {} };
 const rnd = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 const mixUp = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -52,7 +53,7 @@ const peekBox = () => `<button class="peek" id="peek" aria-label="꾹 누르면 
 
 function homeView() {
   const next = Math.max(0, GAME.chapters.findIndex((_, i) => prog[i] == null)), ch = GAME.chapters[next];
-  return `${GAME.art}<h1>${GAME.title}</h1><p class="soft small" id="off">${offline}</p><p class="drive">${SAFE}</p>
+  return `<a class="hub" href="../car/">‹ 보드게임방</a>${GAME.art}<h1>${GAME.title}</h1><p class="soft small" id="off">${offline}</p><p class="drive">${SAFE}</p>
     ${note ? `<p class="note">${esc(note)}</p>` : ''}${G ? btn('resume', '이어서 하기') : ''}${btn('begin', `${next + 1}${GAME.chUnit || '장'} ${ch.name}`, { i: next, c: G ? 'alt' : 'go' })}
     <h2>같이 탄 사람</h2><p class="soft small">운전자는 빼고 두 명부터 네 명까지예요.</p>
     <div class="names">${who.map((n, i) => `<div><input data-i="${i}" value="${esc(n)}" maxlength="8" aria-label="${i + 1}번째 사람 이름">${who.length > 1 ? `<button data-a="drop" data-i="${i}" aria-label="${esc(n)} 빼기">−</button>` : ''}</div>`).join('')}</div>
@@ -121,6 +122,6 @@ function boot() {
   const tell = t => { offline = t; const o = document.getElementById('off'); if (o) o.textContent = t; };
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     tell('인터넷 없이 열 수 있게 저장하는 중...');
-    navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => tell('✅ 저장 끝. 인터넷 없이도 열려요.')).catch(() => tell('이 폰에 저장하지 못했어요. 이 화면을 닫지 말고 쓰세요.'));
+    navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => { tell('✅ 저장 끝. 인터넷 없이도 열려요.'); navigator.serviceWorker.register('../car/sw.js', { scope: '../car/' }).catch(() => {}); }).catch(() => tell('이 폰에 저장하지 못했어요. 이 화면을 닫지 말고 쓰세요.'));
   }
 }

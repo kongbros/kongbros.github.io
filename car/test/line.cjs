@@ -13,7 +13,7 @@ async function open(browser, w, { tts = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 1 }), page = await ctx.newPage();
   page.on('pageerror', e => ok(false, '자바스크립트 오류: ' + e.message));
   if (!tts) await page.addInitScript(() => { Object.defineProperty(window, 'speechSynthesis', { value: undefined }); });
-  await page.goto(URL); await page.evaluate(n => localStorage.setItem('carline2.who', JSON.stringify(n)), NAMES[w]); await page.reload();
+  await page.goto(URL); await page.evaluate(n => localStorage.setItem('car.who', JSON.stringify(n)), NAMES[w]); await page.reload();
   return page;
 }
 const press = async (page, sel) => { await page.evaluate(() => { last = -1e9; }); await page.click(sel); };

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko" data-v="__VERSION__">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>보드게임방</title>
+<meta name="description" content="차 안에서 폰 하나로 다 같이 하는 말놀이 모음. 인터넷 없이도 된다.">
+<meta name="theme-color" content="#ffc93c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="보드게임방">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/*FONTS*/
+* { box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent; }
+html,body { min-height:100%; background:#ffc93c; }
+body { color:#1d2233; font:18px/1.45 'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif; word-break:keep-all; }
+main { max-width:460px; min-height:100vh; min-height:100dvh; margin:auto; padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 18px); display:flex; flex-direction:column; gap:14px; }
+h1 { font:400 44px/1.1 'Black Han Sans',sans-serif; } h1 + p { margin-top:-6px; }
+#off { font-weight:700; font-size:16px; }
+/* 게임 상자: 뚜껑(그림과 이름)과 옆면(설명) */
+.box { display:block; color:#fff; text-decoration:none; border-radius:10px; box-shadow:0 7px 0 rgba(29,34,51,.35); overflow:hidden; touch-action:manipulation; } .box:active { transform:translateY(5px); box-shadow:0 2px 0 rgba(29,34,51,.35); }
+.box:focus-visible,button:focus-visible,.all:focus-visible { outline:4px solid #1d2233; outline-offset:3px; }
+.box .lid { display:flex; align-items:center; gap:12px; padding:12px 14px; } .box svg { width:104px; flex:none; border-radius:6px; } .box h2 { font-weight:400; font-size:34px; line-height:1.1; } .box .say { font-size:16px; margin-top:4px; }
+.box .side { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 12px; padding:8px 14px; font-size:16px; } .box .go { font-weight:700; }
+.line .lid { background:#0f5c52; } .line .side { background:#0a463f; } .line h2 { font-family:'Yeon Sung',sans-serif; font-size:40px; } .line .go { color:#f6d36b; }
+.mafia .lid { background:#232b45; } .mafia .side { background:#151a2b; } .mafia h2 { font-family:'Black Han Sans',sans-serif; } .mafia .go { color:#ffd766; }
+.tip { border-top:3px solid #1d2233; padding-top:12px; } .tip ul { padding-left:22px; margin-top:4px; }
+#add { min-height:54px; border:3px solid #1d2233; border-radius:12px; background:none; font:700 18px/1.2 inherit; font-family:inherit; color:inherit; } [hidden] { display:none !important; }
+.all { margin-top:auto; color:inherit; min-height:44px; display:flex; align-items:center; }
+@media (orientation:landscape) and (max-height:480px) { main { max-width:760px; } .boxes { grid-template-columns:1fr 1fr; } }
+.boxes { display:grid; gap:18px; }
+@media (max-width:340px) { .box svg { width:72px; } .box h2,.line h2 { font-size:30px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>보드게임방</h1>
+  <p>폰 하나로 다 같이. 운전하는 사람도 귀와 입으로 함께해요.</p>
+  <p id="off" role="status"></p>
+  <div class="boxes">
+    <a class="box line" data-key="carline2." href="../line/"><span class="lid"><svg viewBox="0 0 100 80" aria-hidden="true"><path fill="#e2f0ec" d="M0 0h100v80H0z"/><path fill="#e8b84a" d="M0 68h100v12H0z"/><g><path d="M12 68l4-22h12l4 22z" fill="#3c6fb4"/><circle cx="22" cy="40" r="8" fill="#ffdfc0"/><path d="M9 34h26v3H9zM16 24h12v10H16z" fill="#1d2233"/><path d="M40 68l4-32h12l4 32z" fill="#d8432f"/><circle cx="50" cy="30" r="8" fill="#ffdfc0"/><path d="M37 24h26v3H37zM44 14h12v10H44z" fill="#1d2233"/><path d="M68 68l4-40h12l4 40z" fill="#8a5bb0"/><circle cx="78" cy="22" r="8" fill="#ffdfc0"/><path d="M65 16h26v3H65zM72 6h12v10H72z" fill="#1d2233"/></g></svg>
+      <span><h2>줄을 서시오</h2><p class="say">숫자 대신 한마디! 모두 한편이 되어 줄을 세워요.</p></span></span><span class="side"><span>운전자까지 3~5명 · 6~8분</span><span class="go"></span></span></a>
+    <a class="box mafia" data-key="carmafia2." href="../mafia/"><span class="lid"><svg viewBox="0 0 100 80" aria-hidden="true"><path fill="#2f3a5e" d="M0 0h100v80H0z"/><circle cx="82" cy="16" r="8" fill="#f4e8c9"/><path d="M26 58q-6-34 7-41l9 9h16l9-9q13 7 7 41-24 16-48 0z" fill="#8a93a8"/><path d="M24 36q26-7 52 0v13q-26 7-52 0z" fill="#ffd766"/><circle cx="38" cy="42" r="5" fill="#151a2b"/><circle cx="62" cy="42" r="5" fill="#151a2b"/><ellipse cx="50" cy="57" rx="5" ry="3.500" fill="#151a2b"/></svg>
+      <span><h2>차 안의 도둑</h2><p class="say">시치미 떼는 도둑은 누구? 묻고 속이고 찾아요.</p></span></span><span class="side"><span>운전자까지 3~5명 · 7~8분</span><span class="go"></span></span></a>
+  </div>
+  <button id="add" hidden>홈 화면에 추가</button>
+  <div class="tip"><b>처음이라면</b><ul><li>「줄을 서시오」 1장이 가장 쉬워요.</li><li>폰은 운전하지 않는 사람이 들어요.</li><li>이름은 한 번만 적으면 두 게임이 같이 써요.</li></ul></div>
+  <a class="all" href="../">콩브로스 게임랜드 전체 보기</a>
+</main>
+<script>
+// 상자마다 하던 판과 어디까지 봤는지를 알린다
+function marks() {
+  for (const b of document.querySelectorAll('.box')) { let g, p; try { g = JSON.parse(localStorage.getItem(b.dataset.key + 'game')); p = Object.keys(JSON.parse(localStorage.getItem(b.dataset.key + 'prog')) || {}).length; } catch {}
+    b.querySelector('.go').textContent = g ? '하던 판 이어서 ›' : p ? `이야기 ${p}개 봤어요 ›` : '시작하기 ›'; }
+}
+marks(); addEventListener('pageshow', marks);
+// 여기를 한 번 열면 게임 둘도 폰에 저장한다
+const off = document.getElementById('off');
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  off.textContent = '인터넷 없이 열 수 있게 저장하는 중...';
+  const keep = p => navigator.serviceWorker.register(p + 'sw.js', { scope: p }).then(r => r.active || new Promise((ok, no) => { const w = r.installing || r.waiting; w.addEventListener('statechange', () => { if (w.state === 'activated') ok(); if (w.state === 'redundant') no(Error('저장 실패')); }); }));
+  Promise.all(['./', '../line/', '../mafia/'].map(keep)).then(() => { off.textContent = '✅ 게임 둘 다 저장 끝. 인터넷 없이도 열려요.'; })
+    .catch(() => { off.textContent = '아직 다 저장하지 못했어요. 인터넷이 될 때 다시 열어 주세요.'; });
+}
+let ask; addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; document.getElementById('add').hidden = false; });
+document.getElementById('add').onclick = () => { ask.prompt(); document.getElementById('add').hidden = true; };
+</script>
+</body>
+</html>
