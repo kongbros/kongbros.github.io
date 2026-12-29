@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>더 테크 인터랙티브 관람 길잡이</title>
+<style>
+:root{--ink:#17233b;--sub:#5a6680;--line:#dfe4ee;--bg:#f4f6fb;--up:#7a3a96;--gr:#c85a10;--lo:#0878bf;--ok:#16804a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+main{max-width:640px;margin:auto;padding:20px 16px 60px}
+h1{font-size:24px;line-height:1.3;margin:0 0 6px}h2{font-size:19px;margin:30px 0 10px}
+p{margin:6px 0}.sub{color:var(--sub);font-size:14px}
+.bar{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:calc(9px + env(safe-area-inset-top)) 16px 9px}
+.bar div{max-width:608px;margin:auto;display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.tabs{display:flex;gap:8px;margin-bottom:10px}
+button{font:inherit;cursor:pointer}
+.tabs button{flex:1;min-height:46px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.map{position:relative;aspect-ratio:3/2;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.map img{width:100%;height:100%;display:block}
+.pin{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:var(--c);color:#fff;font-weight:700;font-size:15px;padding:0;box-shadow:0 1px 5px #0005}
+.pin.etc{width:24px;height:24px;font-size:12px;background:#66718a}
+.pin.on{outline:3px solid #ffbf2e}
+.info{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:8px;min-height:74px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:12px 0}
+.card>img{width:100%;height:190px;object-fit:cover;display:block;background:#e6eaf2}
+.body{padding:14px}.card h3{margin:0;font-size:18px}
+.meta{color:var(--c);font-weight:600;font-size:14px}
+.row{display:flex;gap:8px;margin-top:12px}
+.row button{flex:1;min-height:46px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600}
+.card.done .check{background:var(--ok);border-color:var(--ok);color:#fff}.card.done>img{filter:grayscale(1);height:80px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:15px}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{white-space:nowrap;font-weight:600}
+a{color:var(--lo)}.btn{flex:1;min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--gr);color:#fff;font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="bar"><div><span id="left"></span><b id="count"></b></div></div>
+<main>
+<h1>더 테크 인터랙티브 관람 길잡이</h1>
+<p>위층을 먼저 보고 아래층을 한 바퀴 돈 뒤 나옵니다.</p>
+<p class="sub">2026년 12월 29일 시간표 기준. 머무는 시간은 어림이며 대기 줄은 넣지 않았습니다.</p>
+
+<h2>층별 지도</h2>
+<div class="tabs" id="tabs"></div>
+<div class="map" id="map"></div>
+<div class="info" id="info" aria-live="polite"></div>
+<p class="sub">큰 번호는 추천 순서, 작은 점은 그 밖의 곳입니다. 누르면 설명이 나옵니다.</p>
+
+<h2>추천 순서</h2>
+<div class="tabs" id="mode" style="--c:var(--ink)"></div><p id="sum"></p>
+<div id="cards"></div>
+
+<h2 id="skate">양말 스케이트장</h2>
+<div class="card" style="--c:var(--gr)"><div class="body">
+<p class="meta">1층 뉴 벤처 홀 · 1월 3일까지 · 별도 요금</p>
+<p>스케이트화 없이 <b>양말만 신고</b> 미끄러지는 실내 놀이터입니다. 모든 나이가 탈 수 있고, 12세 미만은 부모가 함께 있어야 합니다.</p>
+<p><b>요금</b>: 올해 값은 온라인에서 확인하지 못했습니다. 지난 시즌에는 입장권과 별도로 1인 $12, 30분 예약제였습니다. 직원에게 이렇게 물어보세요.</p>
+<p><i>“How much is sock skating, and when is the next open slot?”</i></p>
+<p><b>QR의 정체</b>: 다칠 위험을 받아들인다는 책임 동의서입니다. 타는 사람마다 필요합니다. 아래 단추가 QR과 같은 곳이고, 첫 화면에서 고르면 됩니다.</p>
+<p>· <b>Myself</b>: 어른 본인만<br>· <b>Minors Only</b>: 아이들만 탈 때<br>· <b>Parent/Guardian and Minors</b>: 부모와 아이가 함께 탈 때</p>
+<div class="row"><a class="btn" href="https://go.adobe.io/r/ePD679iC8oI">동의서 열기</a></div>
+</div></div>
+
+<h2>시간이 정해진 것</h2>
+<table>
+<tr><td>10:00~12:30</td><td><b>트링킷 만들기</b><br>아래층 테크 스튜디오. 작은 장식을 만들어 가져가거나 다른 사람에게 남깁니다.</td></tr>
+<tr><td>10:30~13:00</td><td><b>바이오 록스</b><br>위층 바이오팅커링 랩. 박테리아로 돌을 만드는 실험. 14:30~16:30에도 합니다.</td></tr>
+<tr><td>11:30</td><td><b>IMAX 「Superhuman Body」</b><br>1층. 약 45분이라 보면 전시 두세 곳을 빼야 합니다. 교육 영화 한 편은 입장권에 포함.</td></tr>
+<tr><td>14:00~16:30</td><td><b>쿠키 커터 만들기</b><br>아래층 테크 스튜디오. 13:30부터 선착순 표.</td></tr>
+<tr><td>16:45</td><td><b>케이팝 데몬 헌터스 레이저 쇼</b><br>1층 IMAX 돔. 표를 따로 삽니다.</td></tr>
+</table>
+
+<h2>알아 둘 것</h2>
+<p><b>보디 월드(위층)</b>에는 실제 인체 표본이 있습니다. 아이가 꺼리면 지나치세요.</p>
+<p><b>주차 도장</b>은 나가기 전 1층 안내 데스크에서 받습니다. 컨벤션센터 주차장이 $5가 됩니다.</p>
+<p><b>카페 겨울 메뉴</b>: 진저브레드 라테, 페퍼민트 모카, 캐러멜 브륄레 라테, 레드벨벳 케이크, 치즈케이크. 1층입니다.</p>
+<p><b>바깥 크리스마스 트리</b>는 과학관 앞 세자르 차베스 광장의 「Christmas in the Park」입니다.</p>
+<p><b>화장실</b>은 세 층 모두 있습니다.</p>
+<p class="sub">사진·지도 © The Tech Interactive, 공식 사이트에서 불러옵니다. 개인용 비공식 안내입니다.<br>
+<a href="https://www.thetech.org/visit/daily-schedule/">공식 시간표</a> · <a href="https://www.thetech.org/explore/floor-maps/">공식 지도</a></p>
+</main>
+<script>
+const M='https://www.thetech.org/media/',END='2026-12-29T12:10:00-08:00';
+const F={
+ up:{n:'위층',c:'var(--up)',img:'5rsl5zuy/artboard-1-100.jpg'},
+ gr:{n:'1층',c:'var(--gr)',img:'1nxjefam/artboard-1-copy-100.jpg'},
+ lo:{n:'아래층',c:'var(--lo)',img:'3nzlv20j/artboard-1-copy-2-100.jpg'}};
+const S=[
+ {f:'up',x:383,y:325,t:'드림 가든',e:'Dream Garden',m:20,img:'inlk0fig/dream-garden-lr-19.jpg',d:'몸을 움직이면 화면 속 나무와 생물이 따라 움직이는 방입니다. 큰 나무가 되어 보고, 떠다니는 것을 잡아 모습을 바꿔 보세요.',w:'에스컬레이터로 위층에 올라가 왼쪽 안쪽 방'},
+ {f:'lo',x:392,y:390,t:'소셜 로봇',e:'Social Robots',m:20,img:'23tg5fvs/building-at-social-robots.jpg',d:'센서와 모터를 붙여 일을 하는 로봇을 직접 만듭니다. 10~17시 내내 합니다.',w:'아래층 에스컬레이터 바로 앞'},
+ {f:'lo',x:539,y:347,t:'이노베이터',e:'The Innovator',m:12,img:'',d:'롤러코스터를 설계한 뒤 시뮬레이터로 타 봅니다. 줄이 생길 수 있는 곳입니다.',w:'소셜 로봇 옆 칸의 안쪽'},
+ {f:'lo',x:554,y:450,t:'픽셀 플레이그라운드',e:'Pixel Playground',m:10,img:'0ydlp1nf/pixel-playground-view.jpg',d:'블록으로 만든 동물을 AI가 알아맞히고, 유화처럼 번지는 디지털 붓으로 그림을 그립니다.',w:'이노베이터 바로 앞'},
+ {f:'lo',x:720,y:436,t:'이노베이션 인 블룸',e:'Innovation in Bloom',m:8,img:'br3j3ulp/img_0846-2.jpeg',d:'두 층 높이의 공 굴리기 작품입니다. 공을 쏘아 올리면 꽃이 피고, 여럿이 힘을 합치면 공 200여 개가 한꺼번에 쏟아집니다.',w:'픽셀 플레이그라운드 오른쪽. 가족사진 자리로 좋습니다'}];
+const X=[
+ ['up',569,305,'AI 샌드박스','드림 가든을 나오면 바로 앞입니다.'],
+ ['up',581,398,'테크 포 글로벌 굿','세상을 돕는 기술로 상을 받은 팀들의 전시.'],
+ ['up',381,630,'보디 월드','실제 인체 표본이 있습니다. 아이가 꺼리면 지나치세요.'],
+ ['up',770,620,'아나토마지','인체를 3D로 해부해 보는 화면.'],
+ ['up',863,280,'건강 기술','로봇, 바이오센서, 바이오프린팅 전시.'],
+ ['up',1033,231,'바이오디자인 스튜디오','생물을 재료로 삼는 디자인 체험.'],
+ ['up',1072,300,'바이오팅커링 랩','바이오 록스 10:30~13:00, 14:30~16:30.'],
+ ['up',540,225,'화장실','위층 안쪽, 드림 가든 옆입니다.'],
+ ['gr',540,277,'양말 스케이트장','뉴 벤처 홀. 별도 요금, 동의서 필요. 아래에 설명이 있습니다.'],
+ ['gr',611,440,'안내 데스크','주차 도장을 여기서 받습니다.'],
+ ['gr',391,606,'카페','피자, 치킨, 버거, 샌드위치.'],
+ ['gr',587,626,'기념품 가게','나가는 길에 들르기 좋은 자리입니다.'],
+ ['gr',1115,420,'IMAX 돔','교육 영화 한 편은 입장권에 포함.'],
+ ['gr',1208,298,'공 굴리는 기계','건물 바깥, 파크 애비뉴 쪽에 있습니다.'],
+ ['gr',828,250,'화장실','1층 안쪽 복도입니다.'],
+ ['lo',284,652,'테크 스튜디오','트링킷 만들기 10:00~12:30. 축구공 차는 장치 만들기는 10~17시.'],
+ ['lo',499,615,'큐리오시티 코너','아래층 앞쪽에 있습니다.'],
+ ['lo',658,547,'사이버 탐정','온라인 수사와 인터넷 안전 체험.'],
+ ['lo',950,530,'솔브 포 어스','재생 에너지와 쓰레기 줄이기.'],
+ ['lo',1012,272,'화장실','아래층 오른쪽 안쪽입니다.']];
+const ALL=S.slice(),SHORT=['드림 가든','이노베이터','이노베이션 인 블룸'];let skate=false;
+function mode(v){skate=v;S.length=0;S.push(...ALL.filter(s=>!v||SHORT.includes(s.t)));
+ $('mode').innerHTML='';[['스케이트 안 타요',false],['스케이트 타요',true]].forEach(([t,k])=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',k==v);b.onclick=()=>mode(k);$('mode').append(b)});
+ const m=S.reduce((a,s)=>a+s.m,0);$('sum').innerHTML=v?`1층 스케이트 약 30분을 먼저 타고 세 곳만 봅니다. 모두 약 ${m+30}분. <a href="#skate">스케이트 안내</a>`:`다섯 곳, 약 ${m}분.`;
+ floor(v?'gr':'up',v?'양말 스케이트장':'');cards()}
+const $=i=>document.getElementById(i),K='thetech-1229';
+let done=[];try{done=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
+const pins=f=>[...S.map((s,i)=>({f:s.f,x:s.x,y:s.y,n:i+1,t:s.t,d:s.w+'.'})),...X.map(a=>({f:a[0],x:a[1],y:a[2],n:'',t:a[3],d:a[4]}))].filter(p=>p.f==f);
+function floor(f,sel){
+ $('tabs').innerHTML='';
+ for(const k in F){const b=document.createElement('button');b.textContent=F[k].n;b.style.setProperty('--c',F[k].c);b.setAttribute('aria-pressed',k==f);b.onclick=()=>floor(k);$('tabs').append(b)}
+ const m=$('map');m.style.setProperty('--c',F[f].c);m.innerHTML=`<img alt="${F[f].n} 지도" src="${M+F[f].img}?width=1300">`;
+ const show=(p,b)=>{m.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));b.classList.add('on');$('info').innerHTML=`<b>${p.t}</b><p>${p.d}</p>`};
+ let first;
+ for(const p of pins(f)){const b=document.createElement('button');b.className='pin'+(p.n?'':' etc');b.textContent=p.n;b.setAttribute('aria-label',p.t);b.style.left=p.x/15+'%';b.style.top=p.y/10+'%';b.onclick=()=>show(p,b);m.append(b);if(!first||p.t==sel)first=[p,b]}
+ show(...first);
+}
+function cards(){
+ $('cards').innerHTML='';
+ S.forEach((s,i)=>{const c=document.createElement('article');c.className='card'+(done.includes(s.t)?' done':'');c.style.setProperty('--c',F[s.f].c);
+ c.innerHTML=`${s.img?`<img loading="lazy" alt="${s.t}" src="${M+s.img}?width=900">`:''}<div class="body"><h3>${i+1}. ${s.t}</h3><p class="meta">${F[s.f].n} · 약 ${s.m}분 · ${s.e}</p><p>${s.d}</p><p class="sub">${s.w}</p><div class="row"><button class="go">지도에서 보기</button><button class="check" aria-pressed="${done.includes(s.t)}">${done.includes(s.t)?'봤어요 ✓':'봤어요'}</button></div></div>`;
+ c.querySelector('.go').onclick=()=>{floor(s.f,s.t);$('tabs').scrollIntoView({block:'center'})};
+ c.querySelector('.check').onclick=()=>{done=done.includes(s.t)?done.filter(n=>n!=s.t):[...done,s.t];try{localStorage.setItem(K,JSON.stringify(done))}catch(e){}cards()};
+ $('cards').append(c)});
+ $('count').textContent=`${S.filter(s=>done.includes(s.t)).length} / ${S.length}곳`;
+}
+function tick(){const m=Math.ceil((new Date(END)-Date.now())/6e4);$('left').textContent=m>0&&m<600?`12:10까지 ${m}분 남음`:m<=0&&m>-300?'나설 시각이 지났습니다':'관람 길잡이'}
+mode(false);tick();setInterval(tick,15000);
+</script>
+</body>
+</html>
