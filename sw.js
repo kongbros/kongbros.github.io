@@ -5,6 +5,7 @@ self.addEventListener('fetch', e => {
   if (e.request.mode !== 'navigate') return;
   const u = e.request.url.split(/[?#]/)[0];
   if (u === HOME + 'offline') return e.respondWith(Response.redirect(HOME + 'offline/'));
+  if (u === HOME + 'sandwich') return e.respondWith(Response.redirect(HOME + 'sandwich/'));
   if (u !== HOME && u !== HOME + 'index.html') return;
   // 저장본을 먼저 보여 주고 뒤에서 새것으로 바꿔 둔다
   const fresh = fetch(HOME, { cache: 'no-cache' }).then(async r => { if (r.ok) await (await caches.open(CACHE)).put(HOME, r.clone()); return r; });
