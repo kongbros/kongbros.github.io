@@ -62,20 +62,23 @@ const SIZES = [[360, 640], [360, 780], [390, 844], [844, 390]];
       let ph = await getPhase(p); if (ph === 'fail') { await h.tap(...h.ctr((await h.lay()).btn)); await stepN(p, 2); ph = await getPhase(p); }
       if (ph === 'edit') { await h.tap(...h.ctr((await h.lay()).btn)); await stepN(p, 2); }
       await p.evaluate(({ l, a }) => { const st = __mk.STYLES(l); window.__h = __mk.hand(game.test.sim, l, st[a % st.length], a + 1); }, { l, a });
+      let pend = null;
       for (let k = 0; k < 2400; k++) {
-        const r = await p.evaluate(() => { const g = game.test; if (g.phase !== 'run') return { ph: g.phase }; __h(); const s = g.sim; return { ph: 'run', l: s.light ? [s.light.x, s.light.y] : null, pl: g.lay().plate }; });
+        // 한 걸음 돌리고 길잡이가 비출 자리를 받아 곧바로 진짜 터치로 보낸다(세 걸음마다 터치가 들어간 것을 확인한다. 아주 안 기다리면 입력이 밀려 길잡이가 어긋난다)
+        const r = await p.evaluate(() => { const g = game.test; if (g.phase === 'run') { step(1 / 30); if (g.phase !== 'run') return { ph: g.phase }; __h(); const s = g.sim; return { ph: 'run', l: s.light ? [s.light.x, s.light.y] : null, pl: g.lay().plate }; } return { ph: g.phase }; });
         if (r.ph !== 'run') break;
-        if (r.l) { const x = clamp(r.pl.x + r.l[0] * r.pl.s, r.pl.x + 2, r.pl.x + r.pl.w - 2), y = clamp(r.pl.y + (r.l[1] + 46) * r.pl.s, r.pl.y + 2, r.pl.y + r.pl.h - 2); if (!down) { await T('touchStart', x, y); down = true; } else await T('touchMove', x, y); }
-        else if (down) { await T('touchEnd'); down = false; }
-        await stepN(p, 1);
+        if (r.l) { const x = clamp(r.pl.x + r.l[0] * r.pl.s, r.pl.x + 2, r.pl.x + r.pl.w - 2), y = clamp(r.pl.y + (r.l[1] + 46) * r.pl.s, r.pl.y + 2, r.pl.y + r.pl.h + 44); if (!down) { pend = T('touchStart', x, y); down = true; } else pend = T('touchMove', x, y); if (k % 3 === 2) await pend; }
+        else if (down) { pend = T('touchEnd'); down = false; }
       }
+      if (pend) await pend;
       if (down) { await T('touchEnd'); down = false; }
       ph = await getPhase(p); res = ph; if (ph === 'win' || ph === 'done' || ph === 'parade' || ph === 'final') return { won: true, tries: a + 1, ph };
     }
     return { won: false, ph: res };
   };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  for (let i = 0; i < (process.env.QUICK ? 0 : 12); i++) {   // QUICK=1이면 열두 실험은 건너뛴다(오래 걸린다)
+  for (let i = 0; i < (process.env.QUICK ? 0 : 12); i++) {
+    if (process.env.ONLY && !process.env.ONLY.split(',').includes(String(i + 1))) continue;   // QUICK=1이면 열두 실험은 건너뛴다(오래 걸린다)
     h = await mk(null, { germbook: { s: Array(12).fill(1), oops: 0, pals: 0, prog: {}, end: 0 } });
     const ans = await h.p.evaluate(i => { start('germ', i); return game.test.cfg.map(c => c.ans); }, i); await h.p.waitForTimeout(400);
     for (let k = 0; k < ans.length; k++) { await h.p.evaluate(k => game.test.setSel(k), k); await h.fill(ans[k]); }
@@ -149,6 +152,36 @@ const SIZES = [[360, 640], [360, 780], [390, 844], [844, 390]];
   h = await mk(null, { germbook: { s: Array(12).fill(0), oops: 0, pals: 0, prog: {}, end: 0 } });
   await h.p.evaluate(() => { start('germ', 0); cancelAnimationFrame(raf); const s = game.test.sim; s.ev.push({ k: 'oops', x: 1, y: 1, id: 'rest' }); game.update(0.4); });
   ok('사고 일지: 처음 나면 기록되고 일지 화면에 이름이 보임', await h.p.evaluate(() => { const o = JSON.parse(localStorage.getItem('busgame.germbook')).oops; geLab(); return (o & 2048) > 0 && [...document.querySelectorAll('#oops li:not(.no)')].some(l => l.textContent.includes('열중쉬어')); }));
+  await h.c.close();
+
+  // ---- 2라운드: 3번 손가락, 고리 고르기, 연습 안내, 문장부호, 틀린 고리/맞는 고리의 힌트, 접시 아래 빛, 대회 뒤 칸
+  h = await mk(null, { germbook: { s: Array(12).fill(1), oops: 0, pals: 0, prog: {}, end: 0 } });
+  await h.p.evaluate(() => { start('germ', 2); cancelAnimationFrame(raf); }); await h.p.waitForTimeout(300); await h.fill([['re', 'go']]);
+  await h.p.evaluate(() => { for (let i = 0; i < 60; i++) step(1 / 30); });
+  ok('3번: 1.5초 안 치면 톡톡 치는 손가락이 나옴', await h.p.evaluate(() => game.test.tapHint()));
+  L = await h.lay(); for (let i = 0; i < 2; i++) { await h.tap(L.plate.x + 100 + i * 20, L.plate.y + 100); await h.p.evaluate(() => { for (let k = 0; k < 50; k++) step(1 / 30); }); }
+  ok('3번: 두 번 치면 손가락이 사라짐', !(await h.p.evaluate(() => game.test.tapHint())));
+  await h.p.evaluate(() => { start('germ', 0); cancelAnimationFrame(raf); }); await h.p.waitForTimeout(300); L = await h.lay();
+  await h.T('touchStart', L.plate.x + L.plate.w / 2, L.plate.y + L.plate.h + 30); await h.p.waitForTimeout(100);
+  ok('접시 아래 50px까지 손을 대면 빛이 켜짐', await h.p.evaluate(() => game.test.light())); await h.T('touchEnd');
+  await h.p.evaluate(() => { start('germ', 0); cancelAnimationFrame(raf); game.test.sim.ev.push({ k: 'goal', x: 1, y: 1, id: 0 }); step(1 / 30); step(1 / 30); });
+  ok('연습 중 병에 닿으면 풀어놓기 단추가 튀고 안내가 뜸', await h.p.evaluate(() => game.test.pulse() && /연습이야/.test(game.test.toast().text)));
+  await h.p.evaluate(() => { start('germ', 10); cancelAnimationFrame(raf); }); await h.p.waitForTimeout(300); L = await h.lay();
+  await h.tap(...h.ctr({ x: L.rings[1].x + L.rings[1].w - 24, y: L.rings[1].y + L.rings[1].h - 8, w: 1, h: 1 }));
+  ok('11번: 안 고른 고리는 빈 곳 어디를 눌러도 골라짐', await h.p.evaluate(() => game.test.sel()) === 1);
+  ok('문장부호가 줄 머리로 넘어가지 않음', await h.p.evaluate(() => { const g = document.createElement('canvas').getContext('2d'); g.font = '20px sans-serif'; const w = g.measureText('가나다라마').width; return geWrap(g, '가나다라마. 바사', w).every(l => !/^[.,!?]/.test(l)); }));
+  await h.p.evaluate(() => { start('germ', 1); cancelAnimationFrame(raf); }); await h.p.waitForTimeout(300); await h.fill([['re', 'go'], ['re', 'ea']]);
+  await h.p.evaluate(() => { game.test.release(); for (let i = 0; i < 10; i++) step(1 / 30); game.test.sim.end(-1, 'bell'); step(1 / 30); step(1 / 30); });
+  ok('맞는 고리가 졌을 때는 손놀림 힌트가 나옴', await h.p.evaluate(() => { const t = game.test.toast(); return t.right === true && /고리는 맞아/.test(t.hint); }));
+  await h.p.evaluate(() => { start('germ', 1); cancelAnimationFrame(raf); }); await h.p.waitForTimeout(300); await h.fill([['al', 'go']]);
+  await h.p.evaluate(() => { game.test.release(); for (let i = 0; i < 10; i++) step(1 / 30); game.test.sim.end(-1, 'still'); step(1 / 30); step(1 / 30); });
+  ok('틀린 고리가 졌을 때는 힌트 글이 지금대로', await h.p.evaluate(() => game.test.toast().right === false));
+  await h.p.evaluate(() => { start('germ', 100); cancelAnimationFrame(raf); }); await h.p.waitForTimeout(300); await h.fill([['al', 'go']]);
+  await h.p.evaluate(() => { game.test.release(); for (let i = 0; i < 10; i++) step(1 / 30); game.test.sim.end(-1, 'less'); step(1 / 30); step(1 / 30); });
+  ok('대회에서 지면 먹힌 꼬물이와 마신 국물이 나옴', await h.p.evaluate(() => /먹힌 꼬물이 \d+, 마신 국물 \d+/.test(game.test.toast().text)), await h.p.evaluate(() => game.test.toast().text));
+  ok('대회 뒤 「다른 친구와」는 대회 칸으로 내려감', await h.p.evaluate(() => { geLab('cup'); return document.getElementById('lab').scrollTop > 300; }));
+  ok('옛 기록으로 이긴 금방가 병이 그대로 놓임(자리가 아니라 bit로 읽음)', await h.p.evaluate(() => { const i = GE_PALS.findIndex(p => p.id === 3), old = 1 << GE_PALS[i].bit; localStorage.setItem('busgame.germbook', JSON.stringify({ s: [], oops: 0, pals: old, prog: {}, end: 0 })); geLab(); const won = [...document.querySelectorAll('#cup button')].map(b => b.classList.contains('won')); return won[i] && won.filter(Boolean).length === 1; }));
+  ok('새 까닭 quiet, blink가 글로 나옴', await h.p.evaluate(() => !!GE_WHY.quiet && !!GE_WHY.blink));
   await h.c.close();
 
   // ---- 망가진 저장, 저장이 막힌 기기

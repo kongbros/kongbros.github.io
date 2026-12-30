@@ -25,6 +25,8 @@ const GE_WHY = {
   tail: '모두 자기 꼬리를 쫓느라 바빴다.',
   mouth: '눈앞에 두고 입만 벌렸다.',
   lamp: '빛을 기다리다가 꾸벅 졸았다.',
+  quiet: '한참 멈춰 있어서 정리했다.',
+  blink: '혼자 켠 불은 금방 꺼졌다.',
   less: '세어 보니 저쪽이 더 많다.',
   draw: '세어 보니 똑같다.'
 };
@@ -55,17 +57,20 @@ const geBend = a => { a %= 6.2832; return a > 3.1416 ? a - 6.2832 : a < -3.1416 
 
 // ---- 실험 열둘. make는 배치, rule은 한 걸음마다 목표를 재는 일. 자리는 모두 접시 칸
 const geBlob = (s, n, x, y, w, more) => { for (let i = 0; i < n; i++) { const a = i * 2.4 + s.r(), d = w * Math.sqrt((i + 0.5) / n); s.cell({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, ...more }); } };
+const geSec = v => v.toFixed(1) + '초';
 const GE_LABS = [
   {
     name: '첫 꼬물이', who: 8, open: '움직였다! 아니, 안 움직였다.', goal: '세 마리를 병에 넣기', rows: 1, spin: 9.4, when: ['al', 'li'], do: ['go'], ans: [['li', 'go']],
     win: '시키는 대로 했다. 딱 그대로.', hint: '늘 따라가라니까 따라갈 게 없대. 불빛은 있는데.', time: 40,
-    bonus: { w: '셋을 2초 안에 한꺼번에 넣기', ok: s => s.last - s.first <= 2 },
+    hand: '고리는 맞아. 빛을 꼬물이 옆에 켜고 천천히 끌어 봐.',
+    bonus: { w: '셋을 2초 안에 한꺼번에 넣기', ok: s => s.last - s.first <= 2, now: s => s.gone ? geSec(s.last - s.first) : '' },
     make(s) { s.need = 3; s.cell({ x: 55, y: 170 }); s.cell({ x: 60, y: 345 }); s.cell({ x: 305, y: 345 }); s.goal('jar', 200, 52, 28); }
   },
   {
     name: '떡볶이 국물', who: 13, open: '책상에 흘렸다. 아깝다.', goal: '빨간 얼룩 다 먹기', rows: 2, when: ['al', 'li', 're'], do: ['go', 'ea'], ans: [['re', 'go'], ['re', 'ea']],
     win: '나보다 잘 먹는다.', hint: '입만 있으면 뭐 해. 거기까지 가야 먹지.', time: 40,
-    bonus: { w: '다섯 마리 다 다섯 입 넘게 먹기', ok: s => s.m.every(m => m.ate >= 5) },
+    hand: '고리는 맞아. 배고프니까 조금만 더 기다려.', also: [[['re', 'go'], ['al', 'ea']], [['li', 'go'], ['al', 'ea']], [['li', 'go'], ['re', 'ea']]],
+    bonus: { w: '다섯 마리 다 다섯 입 넘게 먹기', ok: s => s.m.every(m => m.ate >= 5), now: s => s.m.filter(m => m.ate >= 5).length + '/5마리' },
     make(s) {
       geBlob(s, 5, 76, 326, 24);
       for (const [x, y] of [[112, 300], [172, 322], [234, 318], [290, 286], [288, 226], [230, 200], [168, 206], [108, 184], [84, 126], [134, 84], [196, 78], [258, 74]]) for (const d of [-13, 13]) s.spot('r', x + d + s.r() * 10 - 5, y + d + s.r() * 10 - 5, { food: 2 });
@@ -75,8 +80,9 @@ const GE_LABS = [
   },
   {
     name: '스물네 마리', who: 7, open: '우리 반은 열여섯. 여덟이 더 필요해.', goal: '스물네 마리로 늘리기', rows: 3, tap: true, when: ['al', 're', 'fu'], do: ['go', 'ea', 'di'], ans: [['re', 'go'], ['re', 'ea'], ['al', 'di']],
-    win: '세 번 셌다. 스물넷 맞아.', hint: '나누려면 먼저 배가 불러야 해. 계산은 정확해.', time: 45,
-    bonus: { w: '29초 남기기', ok: s => s.left >= 29 },
+    win: '세 번 셌다. 스물넷 맞아.', hint: '접시를 톡톡 쳐 봐. 국물이 떨어져.', time: 45,
+    hand: '고리는 맞아. 배고픈 애 옆을 1초에 한 번씩 톡톡.', also: [[['re', 'go'], ['al', 'ea'], ['al', 'di']], [['re', 'go'], ['re', 'ea'], ['fu', 'di']], [['re', 'go'], ['al', 'ea'], ['fu', 'di']]],
+    bonus: { w: '29초 남기기', ok: s => s.left >= 29, now: s => '남은 ' + Math.floor(s.left) + '초' },
     make(s) {
       s.need = 24; geBlob(s, 8, 180, 200, 130); for (let i = 0; i < 2; i++) s.spot('r', 120 + i * 120, 130 + s.r() * 140, { food: 1 });
     },
@@ -85,7 +91,8 @@ const GE_LABS = [
   {
     name: '비누 조심', who: 15, open: '비누다. 침착해.', goal: '비누 사이를 지나 병까지 여덟 마리', rows: 2, when: ['al', 'li', 'bl'], do: ['go', 'ru'], ans: [['bl', 'ru'], ['li', 'go']],
     win: '봐, 괜찮잖아.', hint: '위에 있는 줄부터 듣는대. 뭐가 더 급한지 봐.', time: 45,
-    bonus: { w: '여덟 마리를 3초 안에 몰아넣기', ok: s => s.last - s.first <= 3 },
+    hand: '고리는 맞아. 비누가 지나간 다음에 빛을 옮겨. 천천히.',
+    bonus: { w: '여덟 마리를 3초 안에 몰아넣기', ok: s => s.last - s.first <= 3, now: s => s.gone ? geSec(s.last - s.first) : '' },
     make(s) {
       s.need = 8; geBlob(s, 12, 70, 345, 40); s.goal('jar', 322, 38, 32);
       const b = (x, y, vx, vy, box) => s.soap.push({ x, y, r: 12, vx: vx || 0, vy: vy || 0, box, id: 900 + s.soap.length });
@@ -93,12 +100,14 @@ const GE_LABS = [
     }
   },
   {
-    name: '이리 와', who: 10, open: '하나가 찾으면 다 같이 와야지.', goal: '숨은 파란 우유 다 먹기', rows: 4, quiet: 22, when: ['al', 're', 'bl'], do: ['go', 'ru', 'ea', 'mr'], ans: [['bl', 'ea'], ['bl', 'mr'], ['re', 'go'], ['al', 'ru']],
+    name: '이리 와', who: 10, open: '하나가 찾으면 다 같이 와야지.', goal: '숨은 파란 우유 다 먹기', rows: 4, quiet: 30, when: ['al', 're', 'bl'], do: ['go', 'ru', 'ea', 'mr'], ans: [['bl', 'ea'], ['bl', 'mr'], ['re', 'go'], ['al', 'ru']],
     win: '부르니까 다 왔다.', hint: '찾은 애가 혼자 먹고 있어. 불러야 오지.', time: 45,
-    bonus: { w: '우유 하나에 여섯 마리 모으기', ok: s => s.crowd >= 6 },
+    hand: '고리는 맞아. 찾을 때까지 기다리면 돼. 이리 와서 기다려.',
+    also: [[['bl', 'go'], ['bl', 'ea'], ['al', 'ru']], [['bl', 'go'], ['al', 'ea'], ['al', 'ru']]],
+    bonus: { w: '우유 하나에 여섯 마리 모으기', ok: s => s.crowd >= 6, now: s => (s.crowd || 0) + '/6마리' },
     make(s) {
       geBlob(s, 12, 180, 200, 40); const at = [[62, 70], [298, 78], [292, 330], [64, 326]], k = Math.floor(s.r() * 4);
-      for (let i = 0; i < 3; i++) { const p = at[(k + i) % 4]; s.spot('b', p[0] + s.r() * 20 - 10, p[1] + s.r() * 20 - 10, { food: 20, r: 18, a: 0.35, see: 0.3, faint: 1 }); }
+      for (let i = 0; i < 3; i++) { const p = at[(k + i) % 4]; s.spot('b', p[0] + s.r() * 20 - 10, p[1] + s.r() * 20 - 10, { food: 20, r: 18, a: 0.35, see: 0.3, faint: 1, heavy: 3 }); }
       s.need = 60; s.crowd = 0;
     },
     rule(s) {
@@ -108,14 +117,16 @@ const GE_LABS = [
   {
     name: '낯선 손님', who: 11, open: '내 과자에 누가 있어. 한 입만 먹으라고 했는데.', goal: '낯선 세균 열 마리를 개수구로', rows: 2, when: ['al', 'li', 'st'], do: ['go', 'ru', 'mr'], ans: [['li', 'go'], ['al', 'mr']],
     win: '줄 서서 나갔다.', hint: '손님을 눌러 봐. 빨간 걸 따라간다고 써 있어.', time: 45, foe: [['re', 'go']],
-    bonus: { w: '한 줄로 세워 3초 안에 열 마리 내보내기', ok: s => s.last - s.first <= 3 },
+    hand: '고리는 맞아. 손님이 따라붙을 때까지 기다렸다 가.', also: [[['li', 'go'], ['li', 'mr']], [['li', 'go'], ['st', 'mr']]],
+    bonus: { w: '한 줄로 세워 3초 안에 열 마리 내보내기', ok: s => s.last - s.first <= 3, now: s => s.gone ? geSec(s.last - s.first) : '' },
     make(s) { s.need = 10; geBlob(s, 3, 70, 330, 18); geBlob(s, 6, 90, 110, 42, { team: 1 }); geBlob(s, 4, 250, 90, 34, { team: 1 }); s.goal('drain', 292, 322, 30, { take: 1 }); s.props.push({ k: 'snack', x: 170, y: 100 }); },
     rule(s) { if (s.got >= s.need) s.end(1); }
   },
   {
     name: '벽의 금', who: 0, open: '소리 안 질렀어!!!!!', goal: '벽돌 벽의 금 메우기', rows: 2, when: ['al', 'li', 're', 'fr'], do: ['go', 'ru', 'ro'], ans: [['li', 'go'], ['re', 'ro']],
     win: '벽이 튼튼해졌다!!!!!', hint: '굳는 건 한 번뿐이야!!! 금 안은 빨갛던데!!!', time: 45, rocks: 1,
-    bonus: { w: '한 마리는 벽 너머로 보내기', ok: s => s.m.some(m => !m.stone && m.y < 150) },
+    hand: '고리는 맞아!!! 금 앞에서 빛을 잠깐 멈춰!!!', also: [[['li', 'ru'], ['re', 'ro']]],
+    bonus: { w: '한 마리는 벽 너머로 보내기', ok: s => s.m.some(m => !m.stone && m.y < 150), now: s => s.m.filter(m => !m.stone && m.y < 150).length + '/1마리' },
     make(s) {
       const G = [70, 180, 290], h = 34, y = 150; let x = 0; geBlob(s, 14, 180, 330, 46); s.need = 6;
       for (const g of G) { s.walls.push({ x, y, w: g - 20 - x, h, c: 'brick' }); x = g + 20; s.goal('crack', g, y + h / 2, 46, { need: 2 }); s.spot('r', g, y + h / 2, { r: 7, a: 0.45, see: 0.4, faint: 1, nail: 1 }); }
@@ -130,21 +141,24 @@ const GE_LABS = [
   {
     name: '정전', who: 2, open: '불 꺼졌어? 자도 돼?', goal: '온 접시를 한꺼번에 밝히기', rows: 2, when: ['al', 'li', 'fr'], do: ['go', 'ru', 'gl'], ans: [['li', 'gl'], ['al', 'ru']],
     win: '눈부셔서 못 자겠다...', hint: '혼자 켠 불은 금방 꺼져... 옮겨 붙은 건 오래가던데...', time: 40, dark: 1,
-    bonus: { w: '손전등은 5초만 켜기', ok: s => s.lampT <= 5 },
+    hand: '고리는 맞아... 어두운 애부터 하나씩 비춰...', also: [[['li', 'go'], ['li', 'gl']]],
+    bonus: { w: '손전등은 5초만 켜기', ok: s => s.lampT <= 5, now: s => geSec(s.lampT) + '/5초' },
     make(s) { s.need = 20; for (let i = 0; i < 20; i++) s.cell({ x: 42 + (i % 4) * 92 + s.r() * 12 - 6, y: 40 + (i >> 2) * 80 + s.r() * 12 - 6, slow: 0.6 }); },
-    rule(s, T) { s.got = s.m.filter(m => m.glow).length; T.hold = s.got >= s.need ? T.hold + GE_DT : 0; if (T.hold > 5) s.end(1); }, late: 'dark'
+    rule(s, T) { s.got = s.m.filter(m => m.glow).length; T.hold = s.got >= s.need ? T.hold + GE_DT : 0; s.hold = T.hold ? Math.max(0, 1.5 - T.hold) : 0; if (T.hold > 1.5) s.end(1); }, late: 'dark'
   },
   {
     name: '곰팡이', who: 1, open: '내 빵에 핀 곰팡이가 제일 크다. 좋은 거 아니야?', goal: '곰팡이 모두 없애기', rows: 3, when: ['al', 'li', 'st', 'fr'], do: ['go', 'ru', 'ea', 'di'], ans: [['st', 'go'], ['st', 'ea'], ['al', 'di']],
     win: '없애는 것도 내가 1등.', hint: '저건 빛을 싫어해. 몰아 주면 내 꼬물이가 1등으로 먹지.', time: 45, foe: [['li', 'ru'], ['fr', 'ru'], ['al', 'di']],
-    bonus: { w: '25초 남기기', ok: s => s.left >= 25 },
+    hand: '고리는 맞아. 곰팡이 뒤에서 비춰서 내 쪽으로 몰아. 1등으로.', also: [[['st', 'go'], ['al', 'ea'], ['al', 'di']], [['st', 'go'], ['st', 'ea'], ['st', 'di']], [['st', 'go'], ['al', 'ea'], ['st', 'di']]],
+    bonus: { w: '25초 남기기', ok: s => s.left >= 25, now: s => '남은 ' + Math.floor(s.left) + '초' },
     make(s) { geBlob(s, 5, 180, 230, 28); for (const [x, y] of [[50, 50], [165, 60], [285, 60], [75, 160], [270, 165], [170, 135]]) s.cell({ x: x + s.r() * 20, y: y + s.r() * 20, team: 1, feed: 29, fed: -s.r() * 6, slow: 0.7 }); s.need = 6; s.props.push({ k: 'bread', x: 180, y: 140 }); },
     rule(s) { const n = s.live(1); s.need = s.ate + n; s.got = s.ate; if (!n) s.end(1); else if (s.m.length >= 30) { s.oops.push('flood'); s.ev.push({ k: 'oops', x: 180, y: 60, id: 'flood' }); s.end(-1, n > s.m.length / 2 ? 'mold' : 'flood'); } }, late: 'mold'
   },
   {
     name: '새싹 지키기', who: 12, open: '비누 구름이 몰려온다. 새싹이 하나 있는데.', goal: '비누 물결에서 새싹 지키기', rows: 3, when: ['al', 'li', 'bl', 'fr'], do: ['go', 'ru', 'ro'], ans: [['li', 'go'], ['bl', 'ro']],
     win: '새싹은 몰랐다.', hint: '구름은 산에 걸리잖아. 미리 굳으면 산이 엉뚱한 데 생겨.', time: 40, rocks: 1,
-    bonus: { w: '세 마리는 안 굳고 남기기', ok: s => s.live(0) >= 3 },
+    hand: '고리는 맞아. 새싹 바로 위에 모아 두고 구름을 기다려.',
+    bonus: { w: '세 마리는 안 굳고 남기기', ok: s => s.live(0) >= 3, now: s => s.live(0) + '/3마리' },
     make(s) { geBlob(s, 16, 80, 210, 42); s.props.push({ k: 'sprout', x: 180, y: 345 }); s.wave = 0; s.waves = 3; s.need = 15; },
     rule(s) {
       const P = s.props[0];
@@ -156,32 +170,61 @@ const GE_LABS = [
   {
     name: '길잡이와 일꾼', who: 6, open: '높은음~ 낮은음~ 둘이 불러야 노래지~', goal: '얼룩 세 곳 지우기', kinds: 2, rows: [2, 2], when: [['al', 'li'], ['re', 'bl', 'fr']], do: [['go', 'mr'], ['go', 'ea']], ans: [[['li', 'go'], ['al', 'mr']], [['bl', 'ea'], ['re', 'go']]],
     win: '둘이라서 됐다~', hint: '일꾼은 빛을 못 봐~ 길잡이가 뭘 흘리면 따라갈 텐데~', time: 45,
-    bonus: { w: '27초 남기기', ok: s => s.left >= 27 },
+    hand: '고리는 맞아~ 길잡이를 얼룩 위에 세워 두고 기다려~', also: [[[['li', 'go'], ['li', 'mr']], [['bl', 'ea'], ['re', 'go']]]],
+    bonus: { w: '27초 남기기', ok: s => s.left >= 27, now: s => '남은 ' + Math.floor(s.left) + '초' },
     make(s) { geBlob(s, 2, 180, 300, 12); geBlob(s, 9, 180, 340, 34, { kind: 1 }); for (const [x, y] of [[64, 210], [180, 70], [300, 190]]) s.spot('b', x, y, { food: 9, r: 20 }); s.need = 27; },
     rule(s) { s.got = s.ate; if (!s.spots.some(p => p.food)) s.end(1); }
   },
   {
     name: '대청소 날', who: 8, open: '내일 과학실을 소독한대. 보내 줘야 해.', goal: '서른 마리 가운데 스무 마리를 창문으로', rows: 3, when: ['al', 'li', 're', 'bl', 'fr', 'st', 'fu'], do: ['go', 'ru', 'ea', 'di', 'mr', 'mb', 'ro', 'gl'], ans: [['bl', 'ru'], ['li', 'go']],
     win: '스무 마리. 두 번 셌어.', hint: '비누 조심하고, 빛 따라가고. 전에 다 해 본 거야.', time: 45, last: 1,
-    bonus: { w: '하나도 안 잃기', ok: s => !s.popped && !s.stones && !s.bitten },
+    hand: '고리는 맞아. 물결이 오면 빛을 멈추고, 지나가면 움직여.', also: [[['li', 'go'], ['bl', 'ro']]],
+    bonus: { w: '셋까지만 잃기', ok: s => s.popped + s.stones + s.bitten <= 3, now: s => '잃은 꼬물이 ' + (s.popped + s.stones + s.bitten) + '/3' },
     make(s) {
       s.need = 20; s.wave = 0; s.waves = 3; geBlob(s, 30, 282, 322, 56, { slow: 0.75 }); s.goal('window', 292, 50, 36, { take: 0 }); s.walls.push({ x: 210, y: 208, w: 150, h: 14, c: 'desk' });
     },
-    rule(s) {   // 비누 물결이 바닥에서 올라온다
-      if (s.wave < 3 && s.t > 8 + s.wave * 7) { const gap = Math.floor(s.r() * 3); for (let i = 0; i < 5; i++) if (i < gap || i >= gap + 3) s.soap.push({ x: 30 + i * 75 + s.r() * 20 - 10, y: GE_H + 14 + s.r() * 40, r: 13, vx: 0, vy: -50, wave: 1, id: 901 + s.wave * 5 + i }); s.wave++; s.ev.push({ k: 'wave', x: 180, y: GE_H, id: s.wave }); }
+    // 비누 물결 셋. 바닥에서 두 번, 마지막은 창문 앞을 가로지른다. 잔거품이라 가까이 와야 보이고, 무리가 있는 쪽으로 천천히 휜다
+    rule(s) {
+      const A = s.m.filter(m => !m.stone), cx = A.reduce((a, m) => a + m.x, 0) / (A.length || 1), cy = A.reduce((a, m) => a + m.y, 0) / (A.length || 1), at = [4, 9, 17], t0 = Math.min(s.lit0 === undefined ? s.t : s.lit0, 8);   // 물결은 빛을 처음 켠 때부터 센다. 생각하는 아이를 8초까지 기다려 준다
+      if (s.wave < 3 && s.t - t0 > at[s.wave]) {
+        const last = s.wave === 2;
+        for (let i = 0; i < 4; i++) { const f = (i - 1.5) * 30 + s.r() * 16 - 8, x = last ? -14 - s.r() * 50 : geClamp(cx + f, 16, GE_W - 16), y = last ? geClamp(70 + f * 0.7, 14, 180) : GE_H + 14 + s.r() * 50; s.soap.push({ x, y, r: 8, see: 0.6, vx: last ? 46 : 0, vy: last ? 0 : -46, wave: 1, id: 901 + s.wave * 10 + i }); }
+        s.wave++; s.ev.push({ k: 'wave', x: last ? 0 : 180, y: last ? 60 : GE_H, id: s.wave });
+      }
+      for (const p of s.soap) { const a = Math.atan2(p.vy, p.vx), d = geBend(Math.atan2(cy - p.y, cx - p.x) - a); if (Math.abs(d) < 1.5) { const b = a + geClamp(d, -0.3, 0.3) * GE_DT; p.vx = Math.cos(b) * 46; p.vy = Math.sin(b) * 46; } }
       if (s.got >= s.need) s.end(1); else if (s.got + s.live(0) < s.need) s.doom();
     }
   }
 ];
 // 대회용 고리는 네 줄이고, 아래 두 줄(GE_BASE)은 누구나 이미 끼워져 있다. 위의 GE_CUP.rows줄로 성격을 짠다. geSim의 duel에는 위의 줄만 넘긴다
 const GE_CUP = { rows: 2, when: ['al', 're', 'bl', 'fr', 'st'], do: ['go', 'ru', 'mr', 'ro'] }, GE_BASE = [['al', 'ea'], ['al', 'di']];
-// 배양 대회의 친구들. id는 우리 반 번호. dish: { c: 떨어지는 국물 'r' 빨강 'b' 파랑 'rb' 번갈아, soap: 떠다니는 비누 }, tip: 접시를 알리는 한 줄
+// 배양 대회의 친구들. id는 우리 반 번호. dish: { c: 떨어지는 국물 'r' 빨강 'b' 파랑 'rb' 번갈아, soap: 떠다니는 비누 }, tip: 접시를 알리는 한 줄, weak: 약점 귀띔, bit: 이긴 친구 기록의 비트. 쉬운 친구부터 늘어놓는다. 차례를 바꿔도 bit는 그대로 둔다(저장이 이어진다)
 const GE_PALS = [
-  [3, 'bl go,al ru', 'b', 0, '파란 우유 접시. 이미 반은 마셨다.'], [2, 'fr go,st mr', 'b', 0, '파란 우유 접시. 자기 전에 마신다.'], [0, 're go,st mr', 'r', 0, '빨간 국물 접시. 매워서 소리친다.'], [1, 'st go,al go', 'rb', 0, '두 국물 다 자기 거라고 한다.'],
-  [13, 're go,al ru', 'r', 1, '빨간 국물에 비누 하나. 비누도 먹고 싶다.'], [14, 'fr go,st go', 'rb', 1, '비누 하나가 굴러다닌다. 그게 웃기대.'], [5, 'st go,al ru', 'r', 2, '빨간 국물에 비누 둘. 미끄러져도 신난다.'], [9, 're go,fr ru', 'r', 3, '빨간 국물에 비누 셋. 가만히 있을 수가 없다.'],
-  [10, 'al mr,fr go', 'b', 0, '파란 우유 접시. 빨간 냄새는 부르는 소리다.'], [12, 'al ru', 'b', 2, '비누 둘이 구름처럼 떠다닌다. 국물은 파랑.'], [8, 'bl go,st ru', 'b', 0, '파란 우유 접시. 벌써 다 봐 뒀다.'], [4, 'st ro,re go', 'r', 3, '...빨간 국물. 비누 셋.'],
-  [15, 'st ru,re go', 'r', 2, '비누 둘. 침착하면 안 닿는다.'], [7, 'al go,fr mr', 'rb', 0, '빨강 하나, 파랑 하나. 정확히 번갈아.'], [11, 'st go,fr ru', 'r', 0, '빨간 국물 접시. 남의 것부터 한 입.'], [6, 'al ru,fr mr', 'rb', 0, '빨강은 높은음~ 파랑은 낮은음~']
-].map(p => ({ id: p[0], prog: p[1].split(',').map(r => r.split(' ')), dish: { c: p[2], soap: p[3] }, tip: p[4] }));
+  [6, 'al ru,fr mr', 'rb', 0, '빨강은 높은음~ 파랑은 낮은음~', '발길 닿는 대로 다닌다. 비누도 없는데 국물을 자주 지나친다.', 15],
+  [1, 'st go,al go', 'rb', 0, '두 국물 다 자기 거라고 한다.', '따라올 상대가 없으면 제자리에서 돈다.', 3],
+  [10, 'al mr,fr go', 'b', 0, '파란 우유 접시. 빨간 냄새는 부르는 소리다.', '모여서 냄새만 피운다. 우유 쪽은 안 본다.', 8],
+  [14, 'fr go,st go', 'rb', 1, '비누 하나가 굴러다닌다. 그게 웃기대.', '몰려다니느라 멀리 있는 국물은 못 본다.', 5],
+  [2, 'fr go,st mr', 'b', 0, '파란 우유 접시. 자기 전에 마신다.', '친구 옆에서 잠만 잔다. 우유가 떨어져도 안 일어난다.', 1],
+  [7, 'al go,fr mr', 'rb', 0, '빨강 하나, 파랑 하나. 정확히 번갈아.', '정확히 제자리만 돈다. 국물이 앞에 떨어져야 마신다.', 13],
+  [12, 'al ru', 'b', 2, '비누 둘이 구름처럼 떠다닌다. 국물은 파랑.', '아무 데나 떠다닌다. 우유를 찾아가지는 않는다.', 9],
+  [4, 'st ro,re go', 'r', 3, '...빨간 국물. 비누 셋.', '돌은 세지 않는다. 낯선 애가 오면 저 혼자 굳는다.', 11],
+  [13, 're go,al ru', 'r', 1, '빨간 국물에 비누 하나. 비누도 먹고 싶다.', '빨간 것이면 냄새에도 달려간다. 싸움은 안 한다.', 4],
+  [3, 'bl go,al ru', 'b', 0, '파란 우유 접시. 이미 반은 마셨다.', '빠르지만 싸울 줄 모른다. 뒤를 조심하지 않는다.', 0],
+  [0, 're go,st mr', 'r', 0, '빨간 국물 접시. 매워서 소리친다.', '빨간 국물만 본다. 빨간 냄새에도 달려간다.', 2],
+  [11, 'st go,fr ru', 'r', 0, '빨간 국물 접시. 남의 것부터 한 입.', '국물이 옆에 있어도 남의 것만 본다. 뭉쳐 있으면 못 문다.', 14],
+  [8, 'bl go,st ru', 'b', 0, '파란 우유 접시. 벌써 다 봐 뒀다.', '겁이 많다. 다가가면 마시다가도 도망간다.', 10],
+  [15, 'st ru,re go', 'r', 2, '비누 둘. 침착하면 안 닿는다.', '침착하게 피하느라 못 마신다. 자꾸 다가가 봐.', 12],
+  [5, 'st go,al ru', 'r', 2, '빨간 국물에 비누 둘. 미끄러져도 신난다.', '혼자 다니는 애만 노린다. 뭉치면 못 문다.', 6],
+  [9, 're go,fr ru', 'r', 3, '빨간 국물에 비누 셋. 가만히 있을 수가 없다.', '친구를 피해 다녀서 늘 혼자다. 혼자면 물기 쉽다.', 7]
+].map(p => ({ id: p[0], prog: p[1].split(',').map(r => r.split(' ')), dish: { c: p[2], soap: p[3] }, tip: p[4], weak: p[5], bit: p[6] }));
+// 고리가 이미 정답인가. 본보기(ans)와, 재서 통하는 것을 확인한 다른 답(also)과 하는 짓이 같으면 참이다. 움직임 줄은 차례까지 같아야 하고 나머지 줄은 차례를 따지지 않는다
+function geMean(p) {
+  const mv = [], ac = []; for (const R of geClean(p)) if (R) { const k = R.join(''); if (R[1] === 'go' || R[1] === 'ru') { if (!mv.some(q => q.slice(0, 2) === R[0] || q.slice(0, 2) === 'al')) mv.push(k); } else if (!ac.includes(k)) ac.push(k); }
+  return mv.join() + '|' + ac.sort().join();
+}
+function geRight(lab, prog) {
+  const L = GE_LABS[lab], key = p => (L.kinds === 2 ? [0, 1].map(k => geMean(p && p[k])).join('/') : geMean(p)), k = key(prog); return [L.ans, ...(L.also || [])].some(a => key(a) === k);
+}
 
 // ---- 셈
 function geSim(o) {
@@ -190,7 +233,7 @@ function geSim(o) {
   const mine = o.duel ? [pro(o.duel[0])] : two ? [0, 1].map(k => geClean(o.prog && o.prog[k])) : [geClean(o.prog)], other = [o.duel ? pro(o.duel[1]) : geClean(L && L.foe)];
   const s = {
     r, t: 0, left: 0, time: o.duel ? 45 : L ? L.time : 1e9, done: 0, why: '', got: 0, need: 1, light: null, m: [], spots: [], soap: [], walls: [], goals: [], props: [], ev: [], oops: [],
-    lab: L, duel: !!o.duel, play: !!o.play, progs: [mine, other], ate: 0, split: 0, popped: 0, bitten: 0, gone: 0, stones: 0, cnt: [0, 0], n: 0, hear: [], taps: 0, lampT: 0, at: []
+    lab: L, duel: !!o.duel, play: !!o.play, progs: [mine, other], ate: 0, split: 0, popped: 0, bitten: 0, gone: 0, stones: 0, cnt: [0, 0], n: 0, hear: [], taps: 0, lampT: 0, at: [], hold: 0, bonus: '', tally: [0, 1].map(() => ({ ate: 0, bit: 0, born: 0, popped: 0 }))
   };
   s.hear = two ? mine.map(p => p.map(() => 0)) : mine[0].map(() => 0);
   s.left = s.time; s.dish = o.duel ? { c: 'rb', soap: 0, ...o.dish } : null;
@@ -205,7 +248,7 @@ function geSim(o) {
   s.spot = (c, x, y, q) => { const p = { x, y, c, food: 0, r: 9, a: 1, see: 1, by: 0, end: 0, id: ids++, ...q }; if (p.food) { p.full = p.food; p.big = p.r; } s.spots.push(p); return p; };
   s.goal = (kind, x, y, rad, q) => { const g = { kind, x, y, r: rad, got: 0, ...q }; s.goals.push(g); return g; };
   s.live = team => { let n = 0; for (const m of s.m) if (m.team === team && !m.stone) n++; return n; };
-  s.end = (d, why) => { if (s.done) return; s.done = d; s.why = d > 0 ? '' : why || 'time'; s.ev.push({ k: d > 0 ? 'win' : 'fail', x: 180, y: 200, id: 0 }); };
+  s.end = (d, why) => { if (s.done) return; if (L) s.bonus = L.bonus.now(s); s.hold = 0; s.done = d; s.why = d > 0 ? '' : why || 'time'; s.ev.push({ k: d > 0 ? 'win' : 'fail', x: 180, y: 200, id: 0 }); };
   const ev = (k, x, y, id) => { s.ev.push({ k, x, y, id }); if (k !== 'oops' && k !== 'lick') T.act = s.t; };   // 무슨 일이 났으면 아직 볼 것이 있다
   // 목표를 못 이루게 됐다. 무슨 일이 났는지 볼 틈(1.5초)을 주고 끝낸다
   s.doom = why => { if (!T.doom) { T.doom = s.t; T.why = why; } };
@@ -231,7 +274,7 @@ function geSim(o) {
     else if (w === 're' || w === 'bl') {
       const c = w === 're' ? 'r' : 'b';
       for (const p of S[c]) if (p.by !== m.id) look(p, GE_SEE[w] * p.see, p.r);
-      if (w === 'bl') for (const p of s.soap) look(p, GE_SEE.bl, p.r);
+      if (w === 'bl') for (const p of s.soap) look(p, GE_SEE.bl * (p.see || 1), p.r);
     } else for (const q of s.m) if (q !== m && (w === 'fr') === (q.team === m.team)) look(q, GE_SEE[w], 0);
     return best;
   }
@@ -241,7 +284,7 @@ function geSim(o) {
   }
   function bite(m, w, tg) {
     let q = null, bd = 1e9; const near = p => { const dx = p.x - m.x, dy = p.y - m.y, d = dx * dx + dy * dy; if (d < bd) { bd = d; q = p; } }, any = w === 'al' || w === 'fu';
-    if (any || w === 're' || w === 'bl') for (const p of S.bin[(m.y / 45 | 0) * 8 + (m.x / 45 | 0)]) if (!p.dead && p.by !== m.id && (any || p.c === (w === 're' ? 'r' : 'b')) && !p.nail && mouth(m, p)) near(p);
+    if (any || w === 're' || w === 'bl') for (const p of S.bin[(m.y / 45 | 0) * 8 + (m.x / 45 | 0)]) if (!p.dead && p.by !== m.id && (any || p.c === (w === 're' ? 'r' : 'b')) && !p.nail && mouth(m, p)) { if (p.heavy && p.crew < p.heavy) m.solo = s.t; else near(p); }
     if (any || w === 'st' || w === 'fr' || w === 'li') for (const c of s.m) if (c !== m && !c.dead && !c.stone && (w === 'li' ? c.glow : (c.team === m.team) === (w === 'fr')) && (c.team === m.team || c.pack < GE_PACK) && mouth(m, c, m.pack < GE_PACK)) near(c);
     if (!q) return false;
     if (q.prog && q.team === m.team) {   // 친구는 입을 0.5초 벌렸다가 삼킨다. 접시 전체에서 0.25초에 한 마리만
@@ -250,14 +293,14 @@ function geSim(o) {
     }
     m.bite = q.prog && q.team !== m.team ? GE_GULP : GE_CHEW; m.ate++;
     if (q.prog) {
-      q.dead = 1; if (q.team === m.team || (m.half = !m.half) === false) m.full = true; m.fed = s.t; ev('eat', q.x, q.y, m.id);
+      q.dead = 1; if (q.team === m.team || (m.half = !m.half) === false) m.full = true; m.fed = s.t; ev('eat', q.x, q.y, m.id); if (q.team !== m.team) s.tally[m.team].bit++;
       if (q.team === m.team) { if (!m.team) { s.bitten++; oops('bite'); } } else if (!m.team) s.ate++;
     } else if (q.food) {
-      q.food--; q.r = q.big * (0.55 + 0.45 * q.food / q.full); if (!q.food) q.dead = 1; m.full = true; m.fed = s.t; if (!m.team) s.ate++; ev('eat', q.x, q.y, m.id);
+      q.food--; q.r = q.big * (0.55 + 0.45 * q.food / q.full); if (!q.food) q.dead = 1; m.full = true; m.fed = s.t; s.tally[m.team].ate++; if (!m.team) s.ate++; ev('eat', q.x, q.y, m.id);
     } else { q.dead = 1; ev('lick', q.x, q.y, m.id); }
     return true;
   }
-  function pop(m) { if (m.dead) return; m.dead = 1; ev('pop', m.x, m.y, m.id); if (!m.team) { s.popped++; pops.push(s.t); if (pops.length > 4 && s.t - pops[pops.length - 5] < 3) oops('soap'); } }
+  function pop(m) { if (m.dead) return; m.dead = 1; ev('pop', m.x, m.y, m.id); s.tally[m.team].popped++; if (!m.team) { s.popped++; pops.push(s.t); if (pops.length > 4 && s.t - pops[pops.length - 5] < 3) oops('soap'); } }
 
   function think(m) {
     const P = m.prog; let mv = -1, tg = null; m.on.length = 0; m.cry = 0; m.miss = -1; if (m.gape && s.t - m.wide > 0.1) m.gape = 0;
@@ -272,7 +315,7 @@ function geSim(o) {
       else if (a === 'mr' || a === 'mb') { if (yes && m.puff <= 0 && smell < 100) { m.puff = GE_PUFF; s.spot(a === 'mr' ? 'r' : 'b', m.x - Math.cos(m.dir) * 8, m.y - Math.sin(m.dir) * 8, { by: m.id, end: s.t + GE_SMELL, team: m.team, r: 7 }); smell++; } }
       else if (a === 'ro') { if (yes) { m.hard += GE_DT; if (m.hard > 0.2) { m.stone = true; m.v = 0; m.glow = false; m.full = false; if (!m.team) s.stones++; ev('stone', m.x, m.y, m.id); m.on.push(i); m.cry = 2; return; } } else m.hard = 0; }
       else if (a === 'gl' && yes) {   // 빛을 받아 켠 불은 오래가고, 저 혼자 켠 불은 1초 켜졌다 3초 쉰다
-        if (w === 'li') { m.warm = (m.warm || 0) + GE_DT; if (m.glow || m.warm > 0.5) m.lit = s.t + GE_LINGER; else lit = false; } else if (s.t - (m.flash === undefined ? -9 : m.flash) > 4) { m.flash = s.t; m.lit = Math.max(m.lit, s.t + 1); } else lit = s.t < m.lit;
+        if (w === 'li') { m.warm = (m.warm || 0) + GE_DT; if (m.glow || m.warm > 1.1) m.lit = s.t + GE_LINGER; else lit = false; } else if (s.t - (m.flash === undefined ? -9 : m.flash) > 4) { m.flash = s.t; m.lit = Math.max(m.lit, s.t + 1); m.blink = (m.blink || 0) + 1; } else { lit = s.t < m.lit; if (!lit) m.cry = 7; }
       }
       if (a === 'gl' && !yes) m.warm = 0;
       if (lit) m.hot[i] = s.t + more;
@@ -292,7 +335,7 @@ function geSim(o) {
         want = GE_RUN; m.spin = 0;
         if (tg) {
           let vx = 0, vy = 0; const add = (q, R) => { const dx = m.x - q.x, dy = m.y - q.y, d2 = dx * dx + dy * dy + 1; if (d2 < R * R) { vx += dx / d2; vy += dy / d2; } };
-          if (P[mv][0] === 'bl') { for (const p of s.soap) add(p, 90); for (const p of s.spots) if (p.c === 'b' && p.by !== m.id) add(p, 80); }
+          if (P[mv][0] === 'bl') { for (const p of s.soap) add(p, p.see ? 60 : 90); for (const p of s.spots) if (p.c === 'b' && p.by !== m.id) add(p, 80); }
           if (!vx && !vy) add(tg, 1e4);
           // 벽에 몰리면 벽을 따라 미끄러진다
           const e = 24; if ((m.x < e && vx < 0) || (m.x > GE_W - e && vx > 0)) { vx = 0; vy = vy || 0.01; vy += Math.sign(vy) * 0.01; } if ((m.y < e && vy < 0) || (m.y > GE_H - e && vy > 0)) { vy = 0; if (!vx) vx = m.id % 2 ? 0.01 : -0.01; }
@@ -305,16 +348,20 @@ function geSim(o) {
   }
   function half(m) {
     if (s.m.length + born.length >= GE_MAX) { if (!s.duel) { oops('flood'); if (L) s.end(-1, 'flood'); } return; }
-    m.full = false; m.cut = true; m.fed = s.t; const a = m.dir + 1.57; if (!m.team) s.split++;
+    m.full = false; m.cut = true; m.fed = s.t; const a = m.dir + 1.57; s.tally[m.team].born++; if (!m.team) s.split++;
     born.push({ pack: 0, cut: true, x: m.x + Math.cos(a) * 8, y: m.y + Math.sin(a) * 8, team: m.team, kind: m.kind, prog: m.prog, dir: m.dir + 0.8, slow: m.slow, feed: m.feed, from: m.id }); m.x -= Math.cos(a) * 6; m.y -= Math.sin(a) * 6; m.born = s.t; ev('split', m.x, m.y, m.id);
   }
   const born = [];
-  const SAY = { 1: '배고파서 못 나눠', 2: '돌이 됐다', 3: '꼬리다! 잡아라', 4: '일단 뛰어', 6: '입이 안 닿아' }, MISS = { li: '빛이 안 보여', re: '빨강이 없네', bl: '파랑이 없네', fr: '다들 어디 갔어?', st: '낯선 애 없는데', fu: '배고파' };
+  const SAY = { 1: '배고파서 못 나눠', 2: '돌이 됐다', 3: '꼬리다! 잡아라', 4: '일단 뛰어', 6: '입이 안 닿아', 7: '헉헉, 쉬는 중' }, MISS = { li: '빛이 안 보여', re: '빨강이 없네', bl: '파랑이 없네', fr: '다들 어디 갔어?', st: '낯선 애 없는데', fu: '배고파' };
+  // 옅은 색이 보일 듯 말 듯한 데(보이는 거리에서 60 더)까지 왔나
+  const far = m => s.spots.some(p => { if (!p.faint || !m.prog.some((R, k) => R && R[0] === (p.c === 'r' ? 're' : 'bl') && !m.tg[k])) return false; const d = Math.hypot(p.x - m.x, p.y - m.y) - p.r, v = GE_SEE[p.c === 'r' ? 're' : 'bl'] * p.see; return d > v && d < v + 60; });
   function talk() {   // 혼잣말. 한 번에 둘까지
     let n = 0; for (const m of s.m) if (m.say) { if (s.t > m.hush) m.say = ''; else n++; }
     if (n > 1 || s.n % 24 || !s.m.length) return;
     const m = s.m[Math.floor(r() * s.m.length)]; if (m.say || m.team || m.dead) return;
     let w = !m.acts ? '...' : SAY[m.cry] || ''; if (m.cry === 3 && r() < 0.5) w = '누구를 따라가?';
+    if (m.solo && s.t - m.solo < 1) w = '혼자선 못 마시겠어';
+    else if ((!w || m.cry === 4) && !m.stone && far(m)) w = '너무 멀어서 안 보여';
     if (!w && !m.stone) { const i = m.on[0], R = i === undefined ? null : m.prog[i], q = R && m.tg[i]; if (!R) { const n = m.prog.find((p, k) => p && p[0] !== 'al' && !(p[0] === 'fu' ? m.full : m.tg[k])); w = n && r() < 0.5 ? MISS[n[0]] : ''; } else if (q && q.vx !== undefined && R[1] === 'go') w = '비누 냄새 좋다'; else if (q && q.vx !== undefined && R[1] === 'ru') w = '비누다!'; else if (R[1] === 'gl') w = '내가 전구다'; else if (R[1] === 'go' && q && q.lamp && r() < 0.4) w = '빛이다'; }
     if (w) { m.say = w; m.hush = s.t + 1.6; }
   }
@@ -322,10 +369,10 @@ function geSim(o) {
   s.step = () => {
     if (s.done) return;
     const M = s.m; s.n++; s.t = s.n * GE_DT; s.left = Math.max(0, s.time - s.t);
-    if (s.light) { lamp.x = s.light.x; lamp.y = s.light.y; T.off = s.t; T.lit = 1; s.lampT += GE_DT; }
+    if (s.light) { lamp.x = s.light.x; lamp.y = s.light.y; T.off = s.t; if (!T.lit) { T.lit = 1; s.lit0 = s.t; } s.lampT += GE_DT; }
     // 얼룩을 색깔별로, 그리고 입이 닿을 만한 칸(45×45)별로 미리 나눠 둔다. 80마리가 모든 얼룩을 다 훑지 않게
     S.r.length = S.b.length = 0; for (const b of S.bin) b.length = 0;
-    for (const p of s.spots) { S[p.c].push(p); const R = p.r + 14, x1 = Math.min(7, (p.x + R) / 45 | 0), y1 = Math.min(8, (p.y + R) / 45 | 0); for (let y = Math.max(0, (p.y - R) / 45 | 0); y <= y1; y++) for (let x = Math.max(0, (p.x - R) / 45 | 0); x <= x1; x++) S.bin[y * 8 + x].push(p); }
+    for (const p of s.spots) { S[p.c].push(p); if (p.heavy) { p.crew = 0; for (const m of M) { const dx = m.x - p.x, dy = m.y - p.y, R = m.r + p.r + 10; if (!m.team && !m.stone && dx * dx + dy * dy < R * R) p.crew++; } } const R = p.r + 14, x1 = Math.min(7, (p.x + R) / 45 | 0), y1 = Math.min(8, (p.y + R) / 45 | 0); for (let y = Math.max(0, (p.y - R) / 45 | 0); y <= y1; y++) for (let x = Math.max(0, (p.x - R) / 45 | 0); x <= x1; x++) S.bin[y * 8 + x].push(p); }
     S.glow = 0; for (const m of M) if (m.glow) { S.glow = 1; break; }
     // 누가 먼저 움직이는지로 유리해지지 않게 걸음마다 거꾸로 돈다
     for (let k = 0; k < M.length; k++) {
@@ -346,7 +393,7 @@ function geSim(o) {
       }
     }
     for (const p of s.soap) {
-      if (p.wave) { if (p.y < -60 || p.y > GE_H + 90) p.dead = 1; for (const w of s.walls) if (p.x > w.x - p.r && p.x < w.x + w.w + p.r && p.y > w.y - p.r && p.y < w.y + w.h + p.r) { p.dead = 1; ev('block', p.x, p.y, 0); } if (p.dead) continue; }
+      if (p.wave) { if (p.y < -60 || p.y > GE_H + 90 || p.x < -90 || p.x > GE_W + 40) p.dead = 1; for (const w of s.walls) if (p.x > w.x - p.r && p.x < w.x + w.w + p.r && p.y > w.y - p.r && p.y < w.y + w.h + p.r) { p.dead = 1; ev('block', p.x, p.y, 0); } if (p.dead) continue; }
       if (p.vx || p.vy) {
         p.x += p.vx * GE_DT; p.y += p.vy * GE_DT;
         if (!p.wave) { const X = p.box || [p.r, p.r, GE_W - p.r, GE_H - p.r]; if (p.x < X[0]) { p.x = X[0]; p.vx = Math.abs(p.vx); } if (p.x > X[2]) { p.x = X[2]; p.vx = -Math.abs(p.vx); } if (p.y < X[1]) { p.y = X[1]; p.vy = Math.abs(p.vy); } if (p.y > X[3]) { p.y = X[3]; p.vy = -Math.abs(p.vy); } }
@@ -399,6 +446,7 @@ function geSim(o) {
       s.got = s.cnt[0]; s.need = s.cnt[1] + 1; const d = s.cnt[0] - s.cnt[1];
       if (s.left <= 0 || !s.cnt[0] || !s.cnt[1]) s.end(d > 0 ? 1 : -1, d ? 'less' : 'draw'); return;
     }
+    if (s.n % 5 === 1) s.bonus = L.bonus.now(s);
     if (L.rule) L.rule(s, T);
     else if (s.got >= s.need) s.end(1);
     if (s.done) return;
@@ -412,9 +460,11 @@ function geSim(o) {
     if (s.left <= 0) return s.end(-1, s.bitten > 2 ? 'bite' : dull());
     // 더 볼 것이 없으면 종을 기다리지 않는다. 올 물결이 남았으면 기다린다. 빛을 보는 고리(남의 고리도)는 아직 빛을 안 켰으면 15초까지 기다려 준다
     if (T.doom || s.n % 5 || (s.waves && (s.wave < s.waves || s.soap.some(p => p.wave)))) return;
+    const soon = () => { const w = dull(); return w === 'time' || w === L.late ? 'quiet' : w; };   // 시간이 남았으면 종이 쳤다고 하지 않는다
+    if (L.dark && !has('li', 'gl') && A.length && A.every(m => m.blink > 1 && !m.glow)) return s.end(-1, 'blink');
     const eye = has('li') || (L.foe || []).some(R => R[0] === 'li'), rest = s.t - T.act;
-    if (rest > 8 && A.every(m => m.v < 5 || m.spin > 0) && (!eye || (T.lit ? s.t - T.off > 4 : s.t > 15))) s.end(-1, dull());
-    else if (rest > (L.quiet || 12) && !L.when.flat().includes('li')) s.end(-1, dull());
+    if (rest > 8 && A.every(m => m.v < 5 || m.spin > 0) && (!eye || (T.lit ? s.t - T.off > (s.got > 0 ? 10 : 4) && (!s.got || rest > 10) : s.t > 15))) s.end(-1, soon());
+    else if (rest > (L.quiet || 12) && !L.when.flat().includes('li')) s.end(-1, soon());
   }
 
   if (L) L.make(s);

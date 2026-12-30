@@ -221,12 +221,13 @@ function geProp(g, o, t) {
 // ---- 글을 칸에 맞춰 줄바꿈
 function geWrap(g, s, w) {
   const out = []; let line = '';
-  for (const ch of s) { if (g.measureText(line + ch).width > w && line) { out.push(line); line = ch === ' ' ? '' : ch; } else line += ch; }
+  for (const ch of s) { if (g.measureText(line + ch).width > w && line && !/[.,!?;:)…~。]/.test(ch)) { out.push(line); line = ch === ' ' ? '' : ch; } else line += ch; }
   if (line) out.push(line); return out;
 }
 const geSentence = r => (r && r[0] && r[1] ? GE_WHEN[r[0]].w + ' ' + GE_DO[r[1]].w : '');
 const geRev = a => a.slice().reverse();
 
+const gePrac = {};   // 연습 중 병에 닿으면 알려 준 실험(한 번씩)
 Games.germ = function (arg) {
   const book = geBook(), mode = arg >= 200 ? 'two' : arg >= 100 ? 'cup' : arg >= 40 ? 'play' : 'lab';
   const no = mode === 'lab' ? clamp(arg | 0, 0, GE_LABS.length - 1) : mode === 'play' ? GE_FREE : GE_CUPK, L = mode === 'lab' ? GE_LABS[no] : null, cfg = geCfg(no), fr = mode === 'cup' ? GE_PALS[clamp(arg - 100, 0, GE_PALS.length - 1)] : null;
@@ -240,7 +241,7 @@ Games.germ = function (arg) {
   const sentFor = k => rings[k].map(geSentence);
   let phase = 'edit', phaseT = 0, sel = 0, side = 0, progA = null, t = 0, sim = null, acc = 0, loops = 0, lightOn = false, lightAt = null, touched = false, popAt = -9, trayOff = 0, runs = 0, fails = 0, finMade = 0;
   let toast = null, peek = null, tool = '', drag = null, rowDrag = null, press = null, lastBuzz = -9, fx = [], pad = null, lit = cfg.map(c => Array(c.rows + baseRows.length).fill(0)), hearTot = [], topRow = [], hearN = cfg.map(c => Array(c.rows + baseRows.length).fill(0)), liAt = -9, freshAt = {}, lastUp = -9, showAt = -9, acts = [], prevAct = {}, zoom = null, bothAt = -1, tailSeen = false, parade = null, relAt = -9, guideT = 0, slotPop = {}, hintT = 0, say = '', sayT = 0, fin = null, prevSig = sig();
-  let LY = null, shake1 = 0, ratioT = 0;
+  let LY = null, shake1 = 0, ratioT = 0, tapsDone = 0, btnPulse = -9, lastTapT = -9, waveArrow = null;
   const okMercy = () => { const m = mercyAt('germ'); return m[0] === no ? m[1] : 0; };
   if (L && !book.s[no]) toast = { text: L.open, face: L.who, t: 0, ttl: 3, kind: 'say' };
   const tut = () => mode === 'lab' && no === 0 && !book.s[0];
@@ -301,8 +302,8 @@ Games.germ = function (arg) {
     else if (k === 'pop') { for (let i = 0; i < 8; i++) { const a = i * 0.785, v = 50 + Math.random() * 40; fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, m: 0.55, r: 3 + Math.random() * 3, c: 'rgba(255,255,255,.95)', k: 'bub' }); } ring(x, y, '#bfe3ff', 24); if (phase === 'run') { shake(4); bz(25, 0.15); beep(180, 0.1, 'sine', 0.06, 0.5); } }
     else if (k === 'stone') { spark(x, y, '#c9ced6', 7, 50, 0.6); bz(12, 0.3); beep(140, 0.12, 'square', 0.04, 0.6); }
     else if (k === 'glow') { ring(x, y, '#ffe27a', 28); beep(880, 0.1, 'sine', 0.04, 1.3); }
-    else if (k === 'goal') { spark(x, y, '#ffe27a', 7, 60, 0.7); beep(780, 0.12, 'triangle', 0.06, 1.5); bz(10, 0.2); }
-    else if (k === 'wave') { toast = { text: '비누 구름이 몰려온다!', face: -1, t: 0, ttl: 2.2, kind: 'say' }; }
+    else if (k === 'goal') { if (phase === 'edit' && mode === 'lab' && !gePrac[no]) { gePrac[no] = 1; btnPulse = t; toast = { text: '연습이야. 풀어놓기를 눌러!', face: -1, t: 0, ttl: 4, kind: 'say' }; } spark(x, y, '#ffe27a', 7, 60, 0.7); beep(780, 0.12, 'triangle', 0.06, 1.5); bz(10, 0.2); }
+    else if (k === 'wave') { const side = e.x <= 8 ? 'L' : e.x >= 352 ? 'R' : e.y <= 20 ? 'T' : 'B'; waveArrow = { side, t: 0 }; toast = { text: '비누 구름이 ' + { L: '왼쪽', R: '오른쪽', T: '위', B: '아래' }[side] + '에서 몰려온다!', face: -1, t: 0, ttl: 2.4, kind: 'say' }; }
     else if (k === 'oops') { const i = GE_OOPS.findIndex(o => o.id === e.id); if (e.id === 'tail' && bothAt >= 0 && !tailSeen) { tailSeen = true; bothAt = t; }
       if (i >= 0 && !(book.oops >> i & 1) && mode !== 'cup' && mode !== 'two') { if (!calm) { const me = sim.m.filter(m => m.team === 0); if (me.length) zoom = { x: me.reduce((a, m) => a + m.x, 0) / me.length, y: me.reduce((a, m) => a + m.y, 0) / me.length, t: 0 }; } book.oops |= 1 << i; geSaveBook(book); toast = { text: GE_OOPS[i].name, line: GE_OOPSLINE[GE_OOPS[i].id] || '', face: -1, t: 0, ttl: 3.4, kind: 'oops', id: GE_OOPS[i].id }; beep(330, 0.14, 'square', 0.05, 1.5); bz([20, 40, 20], 0); } }
   }
@@ -353,15 +354,17 @@ Games.germ = function (arg) {
   function failNow() {
     phase = 'fail'; phaseT = 0; fails++; shake(6); buzz(60); beep(180, 0.2, 'sawtooth', 0.05, 0.5);
     let k = 0, open = false; if (mode === 'lab') { open = mercy('germ', no); k = okMercy(); }
-    const why = GE_WHY[sim.why] || '잘 안 됐다.', hint = mode === 'lab' && k >= 2 && L.hint ? L.hint : '';
-    toast = { text: why, face: asker ? asker.id : -1, t: 0, ttl: 99, kind: 'fail', hint, who: asker ? asker.name : '' }; if (open) toast.open = 1;
+    const right = mode === 'lab' && typeof geRight === 'function' && !!geRight(no, cfg.length > 1 ? clone() : clone()[0]);
+    let why = GE_WHY[sim.why] || '잘 안 됐다.', hint = mode === 'lab' ? (right && L.hand ? L.hand : k >= 2 && L.hint ? L.hint : '') : '';
+    if (mode === 'cup') { const T = sim.tally; if (T && T[0] && T[1]) why += ' 먹힌 꼬물이 ' + (T[1].bit | 0) + ', 마신 국물 ' + (T[0].ate | 0); if (fails >= 2 && fr.weak) hint = fr.weak; }
+    toast = { text: why, face: asker ? asker.id : -1, t: 0, ttl: 99, kind: 'fail', hint, right, who: asker ? asker.name : '' }; if (open) toast.open = 1;
   }
   function winNow() {
     const s = sim, o = book.s.slice();
     if (mode === 'lab') {
       const bonus = !!L.bonus.ok(s), used = rowsUsed(), lim = cfg.reduce((a, c) => a + c.ans.length, 0), thrift = used <= lim;
       book.s[no] |= 1 | (bonus ? 2 : 0) | (thrift ? 4 : 0); geSaveBook(book); winInfo = { bonus, thrift, used, lim, left: Math.round(s.left) };
-    } else if (mode === 'cup') { book.pals |= 1 << (arg - 100); geSaveBook(book); }
+    } else if (mode === 'cup') { book.pals |= 1 << fr.bit; geSaveBook(book); }
     phase = 'win'; phaseT = 0; for (let i = 0; i < 24; i++) { const [x, y] = screen(180, 120); fx.push({ x, y, vx: (Math.random() - 0.5) * 240, vy: -Math.random() * 200 - 40, t: 0, m: 1.3, r: 3 + Math.random() * 3, c: ['#ffd23e', '#ff7aa8', '#6fd0ff', '#8be28b'][i % 4], k: 'dot' }); } beep(660, 0.12, 'triangle', 0.07, 1.5); setTimeout(() => beep(880, 0.2, 'triangle', 0.07, 1.4), 120);
     toast = null;
   }
@@ -372,7 +375,7 @@ Games.germ = function (arg) {
       const w = winInfo, st = [1, w.bonus, w.thrift];
       return end(L.name + ', 성공!', { win: 1, big: sim.got + '/' + sim.need, say: asker.name + ': ' + L.win, stars: st, tags: ['성공', L.bonus.w, '줄 ' + w.used + '/' + w.lim], next: no + 1, go: '다음 실험으로', redo: '이 실험 다시' });
     }
-    if (mode === 'cup') return end(asker.name + '한테 이겼다!', { win: 1, big: sim.cnt[0] + ' : ' + sim.cnt[1], say: asker.name + '의 병이 선반에 놓였다.', next: -1, go: '다른 친구와', act: () => geLab(), also: ['다시 겨루기', arg] });
+    if (mode === 'cup') return end(asker.name + '한테 이겼다!', { win: 1, big: sim.cnt[0] + ' : ' + sim.cnt[1], say: asker.name + '의 병이 선반에 놓였다.', next: -1, go: '다른 친구와', act: () => geLab('cup'), also: ['다시 겨루기', arg] });
     const a = sim.cnt[0], b = sim.cnt[1], w = a > b ? 0 : b > a ? 1 : -1;
     end(w < 0 ? '비겼다' : SIDE[w][0] + ' 승리!', { win: 1, big: a + ' : ' + b, say: w < 0 ? '세어 보니 똑같다.' : SIDE[w][0] + ' 꼬물이가 더 많이 남았다.', next: -1, go: '한 번 더', act: () => start('germ', 200) });
   }
@@ -429,16 +432,16 @@ Games.germ = function (arg) {
     if (phase === 'edit') {
       if (L && book.s[no] === 0 && okMercy() >= 3 && inRect(x, y, LY.teach, 3)) { press = { k: 'teach' }; return; }
       if (mode === 'play') for (const b of LY.tools) if (inRect(x, y, b, 2)) { press = { k: 'tool', v: b.k }; return; }
-      if (cfg.length > 1) for (let k = 0; k < LY.rings.length; k++) if (inRect(x, y, LY.rings[k]) && !slotAt(x, y) && !gripAt(x, y) && sel !== k) { sel = k; return; }
+      if (cfg.length > 1) for (let k = 0; k < LY.rings.length; k++) if (sel !== k && inRect(x, y, LY.rings[k], 3)) { const sl = slotAt(x, y); if (!sl || !rings[sl.k][sl.i][sl.d]) { sel = k; return; } }
       for (const it of LY.tray.items) if (inRect(x, y, it, 1)) { press = { k: 'piece', key: it.key, d: it.d, x0: x, y0: y, moved: false, from: 'tray' }; drag = { key: it.key, d: it.d, x, y, from: 'tray' }; return; }
       const gp = gripAt(x, y); if (gp) { rowDrag = { k: gp.k, i: gp.i, y0: y, dy: 0, to: gp.i }; press = { k: 'row' }; return; }
       const sl = slotAt(x, y); if (sl) { const key = rings[sl.k][sl.i][sl.d]; if (key) { press = { k: 'slot', sl, x0: x, y0: y, moved: false, key }; drag = { key, d: sl.d, x, y, from: 'slot' }; sel = sl.k; return; } }
     }
-    if (inRect(x, y, P, 6) && (phase === 'edit' || phase === 'run') && !((mode === 'cup' || mode === 'two') && phase === 'run')) {
+    if (inRect(x, y, { x: P.x, y: P.y, w: P.w, h: P.h + 50 }, 6) && (phase === 'edit' || phase === 'run') && !((mode === 'cup' || mode === 'two') && phase === 'run')) {
       const [px, py] = toPlate(x, y); touched = true; sayT = 0;
       if (mode === 'play' && tool) { if (tool === 'st') sim.put('st', px, py); else sim.put(tool, px, py); spark(x, y, '#fff', 4, 40, 0.3); return; }
       if (phase === 'edit' && mode === 'lab') { let best = null, bd = 22 * 22; for (const m of sim.m) if (m.team === 1) { const d = (m.x - px) ** 2 + (m.y - py) ** 2; if (d < bd) { bd = d; best = m; } } if (best) { peek = { m: best, t: 0 }; sayT = 0; toast = null; } else peek = null; }
-      if (L && L.tap && sim.tap) { sim.tap(px, py); }
+      if (L && L.tap && sim.tap) { sim.tap(px, py); tapsDone++; lastTapT = t; }
       lightOn = true; lightAt = [clamp(px, 0, 360), clamp(py - 46, 0, 400)]; press = { k: 'light' };
     }
   }
@@ -494,7 +497,7 @@ Games.germ = function (arg) {
     // 행동이 바뀌면 머리 위에 행동 그림이 잠깐 뜬다
     if (live && sim.t > 0.8) { for (const m of sim.m) if (m.team === 0 && m.prog) { const r = m.on && m.on.length ? m.prog[m.on[0]] : null, key = r ? r[1] : ''; if (key !== (prevAct[m.id] || '') && key && acts.length < 6) acts.push({ id: m.id, key, t: 0 }); prevAct[m.id] = key; } }
     for (const a of acts) a.t += dt; acts = acts.filter(a => a.t < 0.6);
-    if (zoom && (zoom.t += dt) > 0.8) zoom = null;
+    if (zoom && (zoom.t += dt) > 0.8) zoom = null; if (waveArrow && (waveArrow.t += dt) > 1.6) waveArrow = null;
     if (tut() && !liOut && bothAt >= 0 && t - bothAt > (tailSeen ? 1.5 : 4)) { liOut = true; liAt = t; toast = { text: '늘 따라가래. 뭘?', face: 8, t: 0, ttl: 4, kind: 'say' }; }
     if (phase === 'edit') { pump(dt); if (sim.done || (sim.t >= 6 && mode !== 'play' && !lightOn && t - lastUp > 3)) { restart(); loops++; } }
     else if (phase === 'run') {
@@ -545,6 +548,10 @@ Games.germ = function (arg) {
     }
     if (hold) { const [x, y] = lightAt; geDot(g, x, y, 9, '#fffbe0', '#e0a800', 2.4); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1.5; g.setLineDash([4, 6]); g.beginPath(); g.arc(x, y, 110, 0, 6.2832); g.stroke(); g.setLineDash([]); }
     g.restore();
+    if (waveArrow) {   // 물결이 오는 쪽 가장자리에 화살표
+      const W2 = waveArrow, a = Math.sin(Math.min(1, W2.t / 1.6) * 3.1416), dx = { L: 1, R: -1, T: 0, B: 0 }[W2.side], dy = { L: 0, R: 0, T: 1, B: -1 }[W2.side], cx0 = { L: P.x + 18, R: P.x + P.w - 18, T: P.x + P.w / 2, B: P.x + P.w / 2 }[W2.side], cy0 = { L: P.y + P.h * 0.3, R: P.y + P.h * 0.3, T: P.y + 18, B: P.y + P.h - 18 }[W2.side];
+      g.save(); g.globalAlpha = a; g.fillStyle = '#ff7a59'; g.strokeStyle = '#fff'; g.lineWidth = 2.5; for (let i = 0; i < 3; i++) { const o = i * 14 + (W2.t * 40) % 14, x = cx0 + dx * o + (dy ? (i - 1) * 40 : 0), y = cy0 + dy * o + (dx ? (i - 1) * 40 : 0); g.beginPath(); g.moveTo(x + dx * 14, y + dy * 14); g.lineTo(x - dy * 11 - dx * 6, y + dx * 11 - dy * 6); g.lineTo(x + dy * 11 - dx * 6, y - dx * 11 - dy * 6); g.closePath(); g.fill(); g.stroke(); } g.restore();
+    }
     // 혼잣말 풍선(접시 밖에 글자 크기를 지켜 그린다)
     for (const m of s.m) if (m.say && phase !== 'win') {
       const [x, y] = screen(m.x, m.y); g.font = '700 15px Gaegu'; const w = Math.min(g.measureText(m.say).width + 16, P.w - 10), bx = clamp(x - w / 2, P.x + 4, P.x + P.w - w - 4), by = y - 34;
@@ -554,7 +561,7 @@ Games.germ = function (arg) {
   let geDark = null;
   function drawRing(g, k, a) {
     const R = LY.rings[k], act = cfg.length === 1 || sel === k, pitch = LY.pitch, mine = sim && (phase === 'run' || phase === 'edit');
-    const tint = cfg.length > 1 ? (k ? ['#f0b48a', '#ffd9b8'] : ['#7fc3e6', '#c4e8fa']) : ['#c9a56e', '#c9a56e'];
+    const tint = cfg.length > 1 ? (k ? ['#f0b48a', '#ffd9b8'] : ['#7fc3e6', '#c4e8fa']) : baseRows.length ? ['#e8a77a', '#ffcfa6'] : ['#c9a56e', '#c9a56e'];
     g.save(); g.globalAlpha = a * (act || phase === 'run' || phase === 'parade' ? 1 : 0.66);
     g.fillStyle = 'rgba(10,22,48,.66)'; rr2(g, R.x, R.y, R.w, R.h, 16); g.fill();
     rr2(g, R.x + 3, R.y + 3, R.w - 6, R.h - 6, 14); g.lineWidth = 5; g.strokeStyle = act ? tint[1] : tint[0]; g.stroke(); g.setLineDash([2.5, 5]); g.strokeStyle = 'rgba(122,86,40,.8)'; g.stroke();
@@ -592,7 +599,7 @@ Games.germ = function (arg) {
     let label = phase === 'edit' ? (mode === 'two' && side === 0 ? '가리기' : '풀어놓기!') : phase === 'win' || phase === 'done' ? '성공!' : '고치기', col = phase === 'edit' ? '#ffd23e' : phase === 'win' ? '#8be28b' : '#ff8a65';
     if (mode === 'two' && side === 0 && phase === 'edit') col = '#c8b6ff';
     if (mode === 'play') { label = '비우기'; col = '#cfe6f3'; }
-    const dn = press && press.k === 'btn' ? 0.95 : 1; g.save(); g.translate(B.x + B.w / 2, B.y + B.h / 2); g.scale(dn, dn); rr2(g, -B.w / 2, -B.h / 2, B.w, B.h, 16); g.fillStyle = col; g.fill(); g.strokeStyle = GE_INK; g.lineWidth = 3; g.stroke(); g.fillStyle = 'rgba(255,255,255,.35)'; rr2(g, -B.w / 2 + 6, -B.h / 2 + 5, B.w - 12, 10, 5); g.fill();
+    const pl = btnPulse > 0 && t - btnPulse < 4 && phase === 'edit' && !calm ? 1 + 0.09 * Math.abs(Math.sin((t - btnPulse) * 7)) : 1, dn = (press && press.k === 'btn' ? 0.95 : 1) * pl; g.save(); g.translate(B.x + B.w / 2, B.y + B.h / 2); g.scale(dn, dn); rr2(g, -B.w / 2, -B.h / 2, B.w, B.h, 16); g.fillStyle = col; g.fill(); g.strokeStyle = GE_INK; g.lineWidth = 3; g.stroke(); g.fillStyle = 'rgba(255,255,255,.35)'; rr2(g, -B.w / 2 + 6, -B.h / 2 + 5, B.w - 12, 10, 5); g.fill();
     g.fillStyle = GE_INK; g.font = '25px "Do Hyeon"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, 0, 3); g.restore();
     if (hidden) return;
     g.textAlign = 'center'; g.textBaseline = 'top';
@@ -600,7 +607,7 @@ Games.germ = function (arg) {
       const k = okMercy(), done = book.s[no] & 1;
       if (!done && k >= 3 && phase === 'edit') { const b = LY.teach; pill(g, b.x, b.y, b.w, b.h, '#cfe6f3', GE_INK); g.fillStyle = GE_INK; g.font = '19px "Do Hyeon"'; g.textBaseline = 'middle'; g.fillText('본보기 끼우기', b.x + b.w / 2, b.y + b.h / 2); }
       else { g.textAlign = 'left'; g.font = '13px "Do Hyeon"'; let y = B.y + 64; const lim = cfg.reduce((a, c) => a + c.ans.length, 0), got = book.s[no];
-        for (const [n, tx] of [[2, L.bonus.w], [3, '줄 ' + lim + '개 이하']]) { star(g, sd.x + 7, y + 8, 7, got >> (n - 1) & 1 ? '#ffd23e' : '#5a7099'); g.fillStyle = got >> (n - 1) & 1 ? '#ffe9a8' : '#a9c0e0'; const lines = geWrap(g, tx, sd.w - 20); lines.slice(0, 2).forEach((l, j) => g.fillText(l, sd.x + 18, y + j * 15)); y += Math.max(1, Math.min(2, lines.length)) * 15 + 6; } }
+        for (const [n, tx] of [[2, L.bonus.w], [3, '줄 ' + lim + '개 이하']]) { star(g, sd.x + 7, y + 8, 7, got >> (n - 1) & 1 ? '#ffd23e' : '#5a7099'); g.fillStyle = got >> (n - 1) & 1 ? '#ffe9a8' : '#a9c0e0'; const lines = geWrap(g, tx, sd.w - 20), pr = n === 2 && sim.bonus && (phase === 'run' || phase === 'fail') ? String(sim.bonus) : ''; lines.slice(0, 2).forEach((l, j) => g.fillText(l, sd.x + 18, y + j * 15)); let cnt = Math.max(1, Math.min(2, lines.length)); if (pr) { g.fillStyle = '#ffe27a'; g.fillText('· ' + pr, sd.x + 18, y + cnt * 15); cnt++; } y += cnt * 15 + 6; } }
     } else if (mode === 'play') { for (const b of LY.tools) { const on = tool === b.k; rr2(g, b.x, b.y, b.w, b.h, 12); g.fillStyle = on ? '#ffd23e' : 'rgba(255,255,255,.12)'; g.fill(); g.strokeStyle = on ? GE_INK : 'rgba(190,210,240,.6)'; g.lineWidth = 2; g.stroke(); const cx0 = b.x + b.w / 2, cy0 = b.y + 18; if (b.k === 'r') geIcon(g, 0, 're', cx0, cy0, 11); else if (b.k === 'b') geIcon(g, 0, 'bl', cx0, cy0, 11); else if (b.k === 'st') geIcon(g, 0, 'st', cx0, cy0, 11); else { geSoap(g, { x: cx0, y: cy0, r: 10, id: 1 }, t); } g.fillStyle = on ? GE_INK : '#dfeaf7'; g.font = '12px "Do Hyeon"'; g.textBaseline = 'alphabetic'; g.fillText({ r: '빨강', b: '파랑', soap: '비누', st: '낯선 것' }[b.k], cx0, b.y + b.h - 4); } }
     else { g.fillStyle = '#a9c0e0'; g.font = '14px "Do Hyeon"'; g.textBaseline = 'top'; const ls = geWrap(g, mode === 'cup' ? '손은 못 댄다. 45초 안에 더 많이 살아남자.' : '손은 못 댄다. 보기만 한다.', sd.w - 4); ls.forEach((l, j) => g.fillText(l, sd.x + sd.w / 2, B.y + 64 + j * 17)); }
   }
@@ -615,7 +622,7 @@ Games.germ = function (arg) {
     if (toast && toast.kind === 'say') { const T = toast, a = Math.min(1, T.t * 5, (T.ttl - T.t) * 3); g.globalAlpha = a; pill(g, b.x + 52, b.y + 2, b.w - 52 - pw, 44, '#fff', GE_INK); if (T.face >= 0) { g.save(); g.beginPath(); g.arc(b.x + 72, b.y + 24, 18, 0, 6.2832); g.fillStyle = '#e8f4fb'; g.fill(); g.clip(); castHead(g, CAST[T.face], b.x + 72, b.y + 26, 0.78); g.restore(); } g.fillStyle = GE_INK; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = '700 17px Gaegu'; const tl = geWrap(g, T.text, b.w - 52 - pw - (T.face >= 0 ? 58 : 20)); tl.slice(0, 2).forEach((l, i) => g.fillText(l, b.x + (T.face >= 0 ? 96 : 66), b.y + 24 + (i - (Math.min(2, tl.length) - 1) / 2) * 18)); g.globalAlpha = 1; g.restore(); return; } g.fillStyle = '#e4f2fb'; g.textAlign = 'left'; g.textBaseline = 'middle'; let f = 17; g.font = f + 'px "Do Hyeon"'; const w = b.w - 56 - pw - 4;
     let lines = geWrap(g, goal, w); if (lines.length > 1) { f = 15; g.font = f + 'px "Do Hyeon"'; lines = geWrap(g, goal, w); }
     if (lines.length === 1) { g.fillText(lines[0], x0, b.y + 16); g.font = '700 15px Gaegu'; g.fillStyle = '#ffdcb8'; g.fillText(geName(rings[sel]), x0, b.y + 37, w); } else lines.slice(0, 3).forEach((l, i) => g.fillText(l, x0, b.y + 12 + i * 17));
-    if (run) { const sc = sim.got + '/' + sim.need, tm = Math.ceil(sim.left); pill(g, b.x + b.w - pw, b.y + 3, pw, 42, 'rgba(10,22,48,.7)', '#4d6a96'); g.textAlign = 'center'; g.fillStyle = '#fff3a0'; g.font = '20px "Do Hyeon"'; if (mode === 'two' || mode === 'cup') { const cl = colors(); g.fillStyle = cl[0]; g.textAlign = 'right'; g.fillText(sim.cnt[0], b.x + b.w - pw / 2 - 6, b.y + 18); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(':', b.x + b.w - pw / 2, b.y + 17); g.fillStyle = cl[1]; g.textAlign = 'left'; g.fillText(sim.cnt[1], b.x + b.w - pw / 2 + 6, b.y + 18); g.textAlign = 'center'; } else g.fillText(mode === 'lab' ? sc : sim.cnt[0] + ':' + sim.cnt[1], b.x + b.w - pw / 2, b.y + 18); g.fillStyle = tm <= 8 ? '#ff9c8a' : '#a9c0e0'; g.font = '14px "Do Hyeon"'; g.fillText(tm + '초', b.x + b.w - pw / 2, b.y + 36); }
+    if (run) { const sc = sim.got + '/' + sim.need, tm = Math.ceil(sim.left); pill(g, b.x + b.w - pw, b.y + 3, pw, 42, 'rgba(10,22,48,.7)', '#4d6a96'); g.textAlign = 'center'; g.fillStyle = '#fff3a0'; g.font = '20px "Do Hyeon"'; if (mode === 'two' || mode === 'cup') { const cl = colors(); g.fillStyle = cl[0]; g.textAlign = 'right'; g.fillText(sim.cnt[0], b.x + b.w - pw / 2 - 6, b.y + 18); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(':', b.x + b.w - pw / 2, b.y + 17); g.fillStyle = cl[1]; g.textAlign = 'left'; g.fillText(sim.cnt[1], b.x + b.w - pw / 2 + 6, b.y + 18); g.textAlign = 'center'; } else g.fillText(mode === 'lab' ? (sim.hold > 0 ? '그대로!' : sc) : sim.cnt[0] + ':' + sim.cnt[1], b.x + b.w - pw / 2, b.y + 18); g.fillStyle = tm <= 8 ? '#ff9c8a' : '#a9c0e0'; g.font = '14px "Do Hyeon"'; if (sim.hold > 0) { g.fillStyle = '#ffe27a'; g.fillText(sim.hold.toFixed(1) + '초', b.x + b.w - pw / 2, b.y + 36); } else g.fillText(tm + '초', b.x + b.w - pw / 2, b.y + 36); }
     g.restore();
   }
   function drawToast(g) {
@@ -628,11 +635,19 @@ Games.germ = function (arg) {
       g.fillStyle = T.kind === 'fail' ? '#fff3df' : GE_INK; g.textAlign = 'left'; g.textBaseline = 'top'; g.font = '700 19px Gaegu'; lines.forEach((l, i) => g.fillText(l, x + (T.face >= 0 ? 56 : 14), y + 8 + i * 24)); if (hl.length) { g.fillStyle = '#ffdcb8'; g.font = '700 17px Gaegu'; hl.forEach((l, i) => g.fillText(l, x + 56, y + 14 + lines.length * 24 + i * 20)); } }
     g.restore();
   }
-  function drawFoeRing(g) {   // 대회: 상대의 고리도 같은 모양(위 두 줄은 짠 것, 아래 두 줄은 잠긴 것)
-    const P = LY.plate, rows = [...fr.prog.map(r => [r, 0]), ...GE_BASE.map(r => [r, 1])], pw = 58, rh = 32, w = pw * 2 + 40, h = rows.length * rh + 26 + (fr.tip ? 34 : 0), x = P.x + 8, y = P.y + 8;
-    g.save(); g.globalAlpha = 0.96; pill(g, x, y, w, h, 'rgba(10,22,48,.86)', '#c9a56e'); g.fillStyle = '#ffdcb8'; g.font = '13px "Do Hyeon"'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(asker.name + '의 고리', x + 10, y + 6);
-    rows.forEach(([r, lock], i) => { const yy = y + 22 + i * rh; g.globalAlpha = lock ? 0.7 : 1; gePiece(g, 0, r[0], x + 10, yy, pw, rh - 3, { row: true }); gePiece(g, 1, r[1], x + 10 + pw + 4, yy, pw + 6, rh - 3, { row: true }); });
-    if (fr.tip) { g.globalAlpha = 1; g.fillStyle = '#cfe6f3'; g.font = '700 14px Gaegu'; geWrap(g, '접시: ' + fr.tip, w - 16).slice(0, 2).forEach((l, i) => g.fillText(l, x + 10, y + h - 34 + i * 16)); }
+  function drawFoeRing(g) {   // 대회: 상대의 고리도 같은 모양(위 두 줄은 짠 것, 아래 두 줄은 잠긴 것). 풀어놓으면 접고 조각 칸 자리에 나란히 보인다
+    const P = LY.plate, run = phase !== 'edit', rows = [...fr.prog.map(r => [r, 0]), ...GE_BASE.map(r => [r, 1])], tip = !run && fr.tip;
+    if (run) {
+      const T = LY.tray, rh = 29, pw = Math.floor((T.w - 40) / 4), x = T.x, y = T.y + T.h - (rh * 2 + 26);
+      g.save(); rr2(g, x, y, T.w, rh * 2 + 24, 14); g.fillStyle = 'rgba(10,22,48,.66)'; g.fill(); rr2(g, x + 3, y + 3, T.w - 6, rh * 2 + 18, 12); g.lineWidth = 4; g.strokeStyle = '#9ad28a'; g.stroke();
+      g.fillStyle = '#c9f0b8'; g.font = '13px "Do Hyeon"'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(asker.name + '의 고리', x + 12, y + 5);
+      rows.forEach(([r, lock], i) => { const col = i >> 1, row = i & 1, xx = x + 10 + col * (pw * 2 + 8), yy = y + 20 + row * rh; g.globalAlpha = lock ? 0.7 : 1; gePiece(g, 0, r[0], xx, yy, pw, rh - 3, { row: true }); gePiece(g, 1, r[1], xx + pw + 2, yy, pw + 2, rh - 3, { row: true }); });
+      g.restore(); return;
+    }
+    const pw = 46, rh = 24, w = pw * 2 + 36, h = rows.length * rh + 22 + (tip ? 32 : 0), x = P.x + 6, y = P.y + 6;
+    g.save(); g.globalAlpha = 0.94; pill(g, x, y, w, h, 'rgba(10,22,48,.86)', '#9ad28a'); g.fillStyle = '#c9f0b8'; g.font = '13px "Do Hyeon"'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(asker.name + '의 고리', x + 10, y + 5);
+    rows.forEach(([r, lock], i) => { const yy = y + 21 + i * rh; g.globalAlpha = lock ? 0.7 : 0.95; gePiece(g, 0, r[0], x + 8, yy, pw, rh - 2, { row: true }); gePiece(g, 1, r[1], x + 8 + pw + 3, yy, pw + 8, rh - 2, { row: true }); });
+    if (tip) { g.globalAlpha = 1; g.fillStyle = '#cfe6f3'; g.font = '700 14px Gaegu'; geWrap(g, '접시: ' + fr.tip, w - 14).slice(0, 2).forEach((l, i) => g.fillText(l, x + 9, y + h - 32 + i * 15)); }
     g.restore();
   }
   function drawPeek(g) {
@@ -654,6 +669,11 @@ Games.germ = function (arg) {
     return null;
   }
   let touchedOnce = false;
+  function tapHint(g) {   // 3번: 접시를 안 치면 꼬물이 옆 빈 곳을 톡톡 치는 손가락. 두 번 치면 사라진다
+    if (!(mode === 'lab' && L.tap && (phase === 'edit' || phase === 'run')) || tapsDone >= 2 || sim.t < 1.5 || t - lastTapT < 1.5 || press && press.k === 'light') return;
+    const m = sim.m.find(q => q.team === 0); if (!m) return; const [x, y] = screen(clamp(m.x + 34, 20, 340), clamp(m.y + 26, 20, 380)), k = (t % 1.2) / 1.2;
+    geHand(g, x + 6, y + 30 - (k < 0.4 ? 14 * (1 - k / 0.4) : 0), k > 0.4 && k < 0.8 ? (k - 0.4) / 0.4 : 0);
+  }
   function draw() {
     const g = cx; g.save(); g.scale(1 / scale, 1 / scale); LY = LY || lay(); const Wc = LY.Wc, Hc = LY.Hc;
     const bg = g.createLinearGradient(0, 0, 0, Hc); bg.addColorStop(0, '#1d3158'); bg.addColorStop(1, '#101b34'); g.fillStyle = bg; g.fillRect(0, 0, Wc, Hc); g.strokeStyle = 'rgba(140,180,225,.06)'; g.lineWidth = 1; for (let x = 0; x < Wc; x += 26) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, Hc); g.stroke(); } for (let y = 0; y < Hc; y += 26) { g.beginPath(); g.moveTo(0, y); g.lineTo(Wc, y); g.stroke(); }
@@ -662,7 +682,7 @@ Games.germ = function (arg) {
     drawBar(g); drawPlate(g, sim); drawRibbon(g); drawPeek(g); drawToast(g);
     const ra = phase === 'edit' ? 1 : phase === 'fail' ? 1 : 1; for (let k = 0; k < cfg.length; k++) drawRing(g, k, ra); drawTray(g, 1 - trayOff); drawSide(g);
     if (drag && (drag.from === 'tray' || press && press.moved)) { const pw = LY.pw + 8, sl = near(drag.x, drag.y - 34); if (sl && sl.d === drag.d && allowed(sl.k, drag.d, drag.key)) { const r = LY.rings[sl.k].rows[sl.i], x = drag.d ? r.dx : r.wx; gePath(g, drag.d, x, r.y, r.sw, r.h, 9, 6); g.strokeStyle = '#ffd23e'; g.lineWidth = 3.5; g.stroke(); } if (press && press.moved) gePiece(g, drag.d, drag.key, drag.x - pw / 2, drag.y - 34 - 25, pw, 50, { sc: 1.1, row: false }); }
-    const h = tutor(); if (h && !drag && !lightOn) { const k = (hintT % 2.2) / 2.2, near2 = k < 0.45 ? 1 - Math.pow(1 - k / 0.45, 3) : 1; geHand(g, h[0] + 26 * (1 - near2), h[1] + 56 * (1 - near2), k > 0.45 && k < 0.8 ? (k - 0.45) / 0.35 : 0); }
+    tapHint(g); const h = tutor(); if (h && !drag && !lightOn) { const k = (hintT % 2.2) / 2.2, near2 = k < 0.45 ? 1 - Math.pow(1 - k / 0.45, 3) : 1; geHand(g, h[0] + 26 * (1 - near2), h[1] + 56 * (1 - near2), k > 0.45 && k < 0.8 ? (k - 0.45) / 0.35 : 0); }
     for (const p of fx) { g.globalAlpha = 1 - p.t / p.m; if (p.k === 'ring') { g.strokeStyle = p.c; g.lineWidth = 3; g.beginPath(); g.arc(p.x, p.y, p.r * (0.3 + p.t / p.m), 0, 6.2832); g.stroke(); } else if (p.k === 'bub') { geDot(g, p.x, p.y, p.r, 'rgba(255,255,255,.35)', 'rgba(255,255,255,.95)', 1.5); } else geDot(g, p.x, p.y, p.r, p.c); } g.globalAlpha = 1;
     g.restore();
   }
@@ -689,7 +709,7 @@ Games.germ = function (arg) {
     update, draw, score: () => 0, unit: '', best: 'germbest', mid: () => (L ? L.name : '꼬물이'), key() {},
     down(x, y) { press0(x, y); if (press && press.k === 'light') touchedOnce = true; },
     move: move0, up: up0, cancel: up0,
-    test: { hand: (x, y) => { lightOn = x != null; lightAt = x == null ? null : [x, y]; if (x != null) touchedOnce = true; }, get phase() { return phase; }, get sim() { return sim; }, rings: () => rings, lay: () => (LY = lay()), cfg, book: () => book, sel: () => sel, setSel: k => { sel = k; }, release, fix, fin: () => fin, toast: () => toast, lit: () => lit, drag: () => drag, fails: () => fails, mode, no, dump: () => ({ phase, t, fx: fx.length }), winNow, failNow, afterWin, startFinal, sigOf: sig },
+    test: { tapHint: () => mode === 'lab' && !!L.tap && (phase === 'edit' || phase === 'run') && tapsDone < 2 && sim.t >= 1.5 && t - lastTapT >= 1.5, light: () => lightOn, pulse: () => btnPulse > 0 && t - btnPulse < 4, hand: (x, y) => { lightOn = x != null; lightAt = x == null ? null : [x, y]; if (x != null) touchedOnce = true; }, get phase() { return phase; }, get sim() { return sim; }, rings: () => rings, lay: () => (LY = lay()), cfg, book: () => book, sel: () => sel, setSel: k => { sel = k; }, release, fix, fin: () => fin, toast: () => toast, lit: () => lit, drag: () => drag, fails: () => fails, mode, no, dump: () => ({ phase, t, fx: fx.length }), winNow, failNow, afterWin, startFinal, sigOf: sig },
   };
   return api;
 };
@@ -702,7 +722,7 @@ function geDish(g, x, y, r, lit) {
 function geLabSay(b, n) {
   return b.end ? '아무것도 안 시켰는데. 그래도 오네.' : n >= 11 ? '내일은 대청소 날이야. 보내 줘야 해.' : n >= 4 ? '배양 대회가 열렸어. 친구 고리를 먼저 읽어 봐.' : n >= 1 ? '조각을 끼우면 딱 그대로만 해. 딱.' : '현미경에 한 마리 찾았어. 근데 아무것도 안 해.';
 }
-function geLab() {
+function geLab(to) {
   openPage('lab');
   const b = geBook(), n = geDone(b), open = opened('germ', b.s.map(m => m & 1)), now = b.s.findIndex((m, i) => open[i] && !(m & 1)), stars = b.s.reduce((a, m) => a + geStarN(m), 0);
   $('labstars').textContent = '별 ' + stars + '/' + GE_LABS.length * 3; $('labsay').textContent = geLabSay(b, n);
@@ -718,10 +738,10 @@ function geLab() {
   for (const c of $('oops').querySelectorAll('canvas')) { const g = c.getContext('2d'), id = c.dataset.oops, P = { tail: [['al', 'go']], stone: [['al', 'ro']], bite: [['fr', 'ea']], soap: [['bl', 'go']], flood: [['al', 'di']], fast: [['al', 'di']], snot: [['al', 'mr']], cheer: [['re', 'go']], apart: [['fr', 'ru']], night: [['al', 'gl']], jail: [['fr', 'ro']], rest: [] }[id] || []; g.scale(2, 2); geGerm(g, 22, 25, 15, { dir: 0.5, v: 0.3, look: geLook(P), col: GE_BODY, t: 1.3, id: 5, eyes: id === 'rest' || id === 'stone' ? 1 : 2, stone: id === 'stone', gape: id === 'bite' ? 1 : 0, full: id === 'flood' || id === 'fast', glow: id === 'night' }); }
   const cupOpen = n >= 4; $('cuphd').textContent = '배양 대회 ' + geBits(b.pals) + '/' + GE_PALS.length;
   $('cupsay').textContent = cupOpen ? '친구의 고리를 먼저 읽고, 거기에 맞춰 내 것을 짠다. 이기면 병이 선반에 놓인다.' : '실험 넷을 끝내면 우리 반이 도전해 온다.';
-  $('cup').innerHTML = GE_PALS.map((p, i) => '<button data-pal="' + i + '"' + (cupOpen ? '' : ' disabled') + ' class="' + (b.pals >> i & 1 ? 'won' : '') + '" aria-label="' + CAST[p.id].name + '과 겨루기"><canvas width="124" height="124"></canvas><b>' + CAST[p.id].name + '</b></button>').join('');
-  [...$('cup').querySelectorAll('canvas')].forEach((c, i) => { const g = c.getContext('2d'), k = CAST[GE_PALS[i].id]; g.scale(2, 2); if (!cupOpen) g.globalAlpha = 0.5; castHead(g, k, 31, 33, 0.95); if (b.pals >> i & 1) { g.globalAlpha = 1; g.fillStyle = '#ffd23e'; g.strokeStyle = GE_INK; g.lineWidth = 2; rr2(g, 44, 40, 15, 18, 4); g.fill(); g.stroke(); g.fillStyle = '#ffc7a6'; g.fillRect(46, 48, 11, 8); } });
+  $('cup').innerHTML = GE_PALS.map((p, i) => '<button data-pal="' + i + '"' + (cupOpen ? '' : ' disabled') + ' class="' + (b.pals >> GE_PALS[i].bit & 1 ? 'won' : '') + '" aria-label="' + CAST[p.id].name + '과 겨루기"><canvas width="124" height="124"></canvas><b>' + CAST[p.id].name + '</b></button>').join('');
+  [...$('cup').querySelectorAll('canvas')].forEach((c, i) => { const g = c.getContext('2d'), k = CAST[GE_PALS[i].id]; g.scale(2, 2); if (!cupOpen) g.globalAlpha = 0.5; castHead(g, k, 31, 33, 0.95); if (b.pals >> GE_PALS[i].bit & 1) { g.globalAlpha = 1; g.fillStyle = '#ffd23e'; g.strokeStyle = GE_INK; g.lineWidth = 2; rr2(g, 44, 40, 15, 18, 4); g.fill(); g.stroke(); g.fillStyle = '#ffc7a6'; g.fillRect(46, 48, 11, 8); } });
   $('labplay').disabled = n < 3; $('labduel').disabled = n < 3; $('labplay').textContent = n < 3 ? '실험 셋을 끝내면' : '놀이 접시'; $('labduel').textContent = n < 3 ? '실험 셋을 끝내면' : '둘이 겨루기';
-  $('lab').scrollTop = 0;
+  $('lab').scrollTop = 0; if (to === 'cup') $('lab').scrollTop = Math.max(0, $('cuphd').offsetTop - 12);
 }
 $('labback').onclick = () => menu();
 $('labs').onclick = e => { const b = e.target.closest('[data-lab]'); if (b && !b.disabled) start('germ', +b.dataset.lab); };
