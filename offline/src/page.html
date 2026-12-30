@@ -296,6 +296,37 @@ h1 { font-size:28px; font-weight:400; line-height:1.05; }
 @media (min-width:700px) { #panel { align-items:center; } #panel .box { border-radius:24px; } }
 @media (prefers-reduced-motion:reduce) { #panel .box, #pgot canvas { animation:none; } }
 @media (max-height:480px) { #panel .box { max-width:640px; padding:12px 22px; } #psay { font-size:22px; } #pstars u { width:30px; height:30px; } #pscore { font-size:34px; } #pgot canvas { height:40px; } #go { min-height:48px; margin-top:8px; font-size:22px; } .pbtn { margin-top:5px; } .pbtn button { min-height:40px; } }
+
+/* 우리 반 소풍: 모눈종이에 사진을 붙인 사진첩 */
+#bussay.seat { color:var(--yellow); animation:seat 1.6s steps(1) infinite; } @keyframes seat { 50% { opacity:.4; } } @media (prefers-reduced-motion:reduce) { #bussay.seat { animation:none; } }
+#picnic { background-color:#f8f2de; background-image:linear-gradient(rgba(96,150,112,.17) 1px,transparent 1px),linear-gradient(90deg,rgba(96,150,112,.17) 1px,transparent 1px); background-size:22px 22px; color:#2c2140; word-break:keep-all; }
+#picnic header h2 { font-family:'Gaegu','Do Hyeon',sans-serif; font-weight:700; font-size:32px; white-space:nowrap; } #pcn { white-space:nowrap; font-family:'Gaegu','Do Hyeon',sans-serif; font-weight:700; font-size:24px; color:#b8620a; }
+#picnic .busart { display:block; width:100%; height:auto; aspect-ratio:390/132; margin:2px auto 0; border-radius:12px; } #pcbody > .busart.small { width:64%; } #pcbody { display:block; }
+#pcgo { display:block; width:100%; min-height:58px; margin:8px 0 4px; border-radius:16px 14px 18px 12px; background:var(--yellow); color:var(--navy); font-size:24px; box-shadow:0 4px 0 #c49a1a; border:3px solid #2c2140; }
+.pcstop { margin-top:14px; padding:6px 8px 8px; border:3px solid #2c2140; border-radius:18px 10px 16px 12px / 12px 16px 10px 18px; background:rgba(255,255,255,.62); }
+.pcstop.lock { border-style:dashed; border-color:#8a8aa4; background:rgba(255,255,255,.3); } .pcstop.lock .pcrow { opacity:.45; }
+.pcstop h3 { display:flex; align-items:center; gap:8px; font-family:'Gaegu','Do Hyeon',sans-serif; font-weight:700; font-size:27px; line-height:1.1; padding:2px 2px 0; }
+.pcstop h3 b { display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:#2c2140; color:#fff; font:400 18px 'Do Hyeon',sans-serif; } .pcstop h3 em { margin-left:auto; font-style:normal; font-size:19px; color:#6a6486; }
+.pcrow { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2px; margin-top:2px; } .pcc { display:flex; flex-direction:column; align-items:center; min-height:44px; padding:0; color:#2c2140; }
+.pcc canvas { width:100%; max-width:74px; height:auto; aspect-ratio:148/176; } .pcc i { font-style:normal; font-family:'Gaegu','Do Hyeon',sans-serif; font-weight:700; font-size:19px; line-height:1; margin-top:-2px; }
+#pcgroup { display:flex; align-items:center; gap:10px; width:100%; margin-top:14px; padding:6px 12px 6px 6px; border:3px solid #2c2140; border-radius:12px 18px 12px 16px; background:rgba(255,246,200,.8); text-align:left; } #pcgroup:disabled { border-style:dashed; border-color:#8a8aa4; background:rgba(255,255,255,.3); }
+#pcgroup canvas { flex:none; width:96px; height:auto; aspect-ratio:240/260; } #pcgroup b, #pcrun b { display:block; font-family:'Gaegu','Do Hyeon',sans-serif; font-weight:700; font-size:28px; line-height:1.1; } #pcgroup i, #pcrun i { font-style:normal; font-size:17px; color:#6a6486; }
+#pcrun { display:block; width:100%; margin-top:10px; padding:8px 14px; min-height:56px; border:3px solid #2c2140; border-radius:16px 12px 16px 12px; background:#bfe6f5; text-align:left; } #pcrun:disabled { border-style:dashed; border-color:#8a8aa4; background:rgba(255,255,255,.3); }
+.pcfoot { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; } .pcfoot button { min-height:50px; border:3px solid #2c2140; border-radius:14px; background:#fff; font-size:20px; }
+/* 타기 화면 */
+#pcsay { display:flex; gap:6px; align-items:center; margin-top:2px; } #pcface { flex:none; width:132px; height:140px; } .pcbub { position:relative; flex:1; display:flex; gap:6px; align-items:center; padding:8px 10px; border:3px solid #2c2140; border-radius:16px 14px 16px 6px; background:#fff; } .pcbub canvas { flex:none; width:44px; height:44px; position:static; } .pcbub p { flex:1; min-width:0; font-family:'Gaegu','Do Hyeon',sans-serif; font-weight:700; font-size:21px; line-height:1.15; } .pcbub b { display:block; font:400 16px 'Do Hyeon',sans-serif; color:#b8620a; }
+.pcopt { display:grid; grid-template-columns:70px 1fr; align-items:center; margin-top:4px; } .pcopt > b { font-family:'Gaegu','Do Hyeon',sans-serif; font-weight:700; font-size:20px; white-space:nowrap; } .pcopt button { border:3px solid transparent; border-radius:14px; min-height:44px; } .pcopt button[aria-pressed=true] { border-color:#2c2140; background:var(--yellow); box-shadow:0 0 0 3px #fff, 0 0 0 5px #2c2140; }
+.pcrow5, .pcrow3, .pcrow4 { display:grid; gap:6px; margin-top:2px; } .pcrow5 { grid-template-columns:repeat(5,minmax(0,1fr)); } .pcrow3 { grid-template-columns:repeat(3,minmax(0,1fr)); } .pcrow4 { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.pcopt canvas { display:block; margin:auto; width:44px; height:49px; } .pcbar { margin-top:8px; } .pcopt .dots button { display:grid; place-items:center; min-height:44px; background:rgba(255,255,255,.55); } .pcopt .dots s { display:block; width:30px; height:30px; border-radius:50%; background:var(--c); border:3px solid #2c2140; }
+.pcbar { position:sticky; bottom:0; display:flex; gap:8px; margin:12px -6px 0; padding:8px 6px calc(env(safe-area-inset-bottom) + 6px); background:linear-gradient(transparent,#f8f2de 30%); } .pcbar button { min-height:56px; border:3px solid #2c2140; border-radius:16px; font-size:21px; background:#fff; } #pcrand { flex:1; } #pcride { flex:2; background:var(--yellow); font-size:25px; box-shadow:0 4px 0 #c49a1a; }
+/* 크게 보기 */
+#pcpop { position:fixed; inset:0; z-index:5; display:grid; place-items:center; padding:14px; background:rgba(20,14,40,.6); overflow:auto; } .pcbox { width:100%; max-width:380px; padding:14px 14px 12px; border:3px solid #2c2140; border-radius:18px 12px 18px 12px; background:#fffdf3; text-align:center; }
+.pcbox h3 { font-family:'Gaegu','Do Hyeon',sans-serif; font-weight:700; font-size:30px; line-height:1.1; } .pcbox h3 em { margin-left:8px; font-style:normal; font-size:19px; color:#6a6486; } .pcbox p { font-family:'Gaegu','Do Hyeon',sans-serif; font-weight:700; font-size:22px; line-height:1.2; margin:6px 0; }
+.pcpair { display:flex; gap:6px; justify-content:center; margin-top:6px; } .pcpair div { flex:1; } .pcpair canvas { display:block; width:100%; height:auto; aspect-ratio:264/312; } .pcpair i { font-style:normal; font-size:17px; color:#6a6486; } .pcpair.one div { max-width:60%; } .pcpair.big div { max-width:100%; } .pcpair.big canvas { aspect-ratio:auto; }
+.pcbox button { display:block; width:100%; min-height:48px; margin-top:6px; border:3px solid #2c2140; border-radius:14px; background:#fff; font-size:20px; } .pcbox button#pcsolo, .pcbox button#pcsave { background:var(--yellow); font-size:22px; } .pcbox button:disabled { opacity:.4; }
+#pfour,#pshade { position:static; display:block; width:100%; height:auto; margin-top:6px; touch-action:auto; } #pfour { aspect-ratio:324/64; } #pshade { aspect-ratio:324/52; margin-top:10px; }
+#pcn.gold { color:#d99a12; text-shadow:0 0 6px #fff3b0; } .pcstop { position:relative; } .pcstamp { position:absolute; right:10px; top:28px; transform:rotate(-12deg); padding:0 8px; border:3px solid #2fa35a; border-radius:8px; color:#2fa35a; font:400 18px 'Do Hyeon',sans-serif; opacity:.85; pointer-events:none; }
+#pcfin { display:block; width:100%; min-height:48px; margin-top:10px; border:3px solid #2c2140; border-radius:14px; background:#ffe9a0; font-size:20px; }
 </style>
 </head>
 <body>
@@ -460,11 +491,16 @@ h1 { font-size:28px; font-weight:400; line-height:1.05; }
   <h3 id="gotn"></h3><div id="caught"></div>
 </div></section>
 
+<section id="picnic" class="scr" hidden><div class="in">
+  <header><button id="pcback" aria-label="뒤로">&lt;</button><h2 id="pctitle">우리 반 소풍</h2><span id="pcn"></span></header>
+  <div id="pcbody"></div>
+</div><div id="pcpop" hidden></div></section>
+
 <div id="hud" hidden><div class="l"><div id="score">0</div><div id="extra"></div></div><button id="pause" aria-label="잠깐 멈춤"></button></div>
 <div id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="ptitle"><div class="box">
   <h2 id="ptitle"></h2><p id="psay"></p><div id="pstars" hidden><div><u></u><small></small></div><div><u></u><small></small></div><div><u></u><small></small></div></div>
-  <div class="prow"><div id="pscore"></div><div id="pbest"></div></div><div id="pgot" hidden><canvas></canvas><div><p id="gotsay"></p><p id="gothi"></p></div></div><div id="pnote"></div>
-  <button id="go"></button><div class="pbtn"><button id="again" hidden>이 날 다시</button><button id="home">처음으로</button></div>
+  <div class="prow"><div id="pscore"></div><div id="pbest"></div></div><canvas id="pfour" hidden aria-label="이번 정류장의 사진"></canvas><div id="pgot" hidden><canvas></canvas><div><p id="gotsay"></p><p id="gothi"></p></div></div><div id="pnote"></div>
+  <canvas id="pshade" hidden aria-label="다음 정류장의 친구들"></canvas><button id="go"></button><div class="pbtn"><button id="again" hidden>이 날 다시</button><button id="home">처음으로</button></div>
 </div></div>
 
 <a id="dead" href="https://kongbros.github.io/offline/?go">멈춰 있는 저장 화면이에요. 여기나 게임을 누르면 진짜 게임방이 열려요. 안 열리면 와이파이 되는 곳에서 눌러 주세요.</a>

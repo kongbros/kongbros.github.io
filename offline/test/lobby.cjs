@@ -47,7 +47,10 @@ const ok = (n, v, x) => { console.log(v ? '통과' : '실패', n, x === undefine
   p = await mk(near); const n11 = parseInt(await count(p));
   await p.evaluate(() => { start('run', 5); cancelAnimationFrame(raf); BUS.slice(0).forEach(() => {}); for (const k of ['test', 'final', 'pals', 'gift', 'way', 'night']) save.set('pz-' + k + '-turn-12', 1); const k = roBook(); save.set('rollbook', JSON.stringify({ s: k.s.map(() => 1) })); end('끝', { win: true, next: 6 }); }); await p.waitForTimeout(1500);
   ok('열두 명째에 소풍 단추', n11 < 12 && await p.textContent('#go') === '소풍 보러 가기' && await p.textContent('#again') === '다음 날로', n11 + '명에서 ' + await p.evaluate(() => busN()) + '명');
-  await p.tap('#go'); await p.waitForTimeout(300); ok('소풍 장면이 열림', await p.evaluate(() => !$('bus').hidden && $('crewsay').textContent.includes('출발') || $('crewsay').textContent.includes('탑승')), await p.textContent('#crewsay'));
+  await p.tap('#go'); await p.waitForTimeout(300); ok('소풍 지도(처음이면 타기 화면)가 열림', await p.evaluate(() => !$('picnic').hidden && !!$('pcride')), await p.textContent('#pctitle'));
+  await p.evaluate(() => { menu(); menu(); }); ok('열두 명부터 /17이고 빈 자리 안내', /^\d+\/17$/.test(await p.textContent('#busn')) && await p.textContent('#bussay') === '네 자리가 비어 있어! 타기 >', await p.textContent('#busn'));
+  await p.tap('#busgo'); await p.waitForTimeout(200); ok('열두 명이면 버스를 누르면 소풍', await p.evaluate(() => !$('picnic').hidden && $('bus').hidden));
+  await p.evaluate(() => history.back()); await p.waitForTimeout(150); await p.evaluate(() => busCrew()); ok('명단은 따로 열린다(소풍 지도의 「명단」)', await p.evaluate(() => !$('bus').hidden));
   // 하던 아이에게만 새 소식, 그 게임을 열면 사라진다
   p = await mk({ brickbook: [3, 2] }); ok('새 소식 딱지', await p.textContent('#best-brick') === '낙서가 움직인다!' && await p.textContent('#best-run') === '첫 등교 날');
   await p.tap('[data-game=brick]'); await p.waitForTimeout(150); await p.evaluate(() => menu()); ok('열어 보면 사라진다', (await p.textContent('#best-brick')).startsWith('별 5'), await p.textContent('#best-brick'));

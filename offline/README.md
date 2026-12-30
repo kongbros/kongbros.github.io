@@ -12,6 +12,7 @@
 | 게임방 공통: 구성, 고치는 법, 새 게임 더하는 법 | 이 문서 |
 | 인터넷 없이 여는 원리와 첫 화면에서 지킬 약속 | 아래 「인터넷 없이 열기」 |
 | 게임마다의 설계, 조작, 기록, 시험 | `docs/games/<이름>.md` |
+| 버스에 누가 언제 타나, 게임들을 잇는 세계, **새 게임을 버스에 잇는 법** | `docs/games/bus.md` |
 | 어떻게 바뀌어 왔나, 넣지 않은 것과 이유(모든 게임) | `docs/history.md` |
 | 배운 규칙과 함정 | `docs/lessons.md` |
 | 다음 판의 설계, 새 게임 후보, 미룬 것 | `docs/plan.md` |
@@ -32,8 +33,10 @@
 | 직소 퍼즐 | 퍼즐 | `src/puzzle.js` | `docs/games/puzzle.md` |
 | 달그락 마법학교 | 그리기 주문 | `src/magic.js` | `docs/games/magic.md` |
 | 꼬물이는 시키는 대로 | 조건·행동 짜기 | `src/germ-sim.js`(셈), `src/germ.js`(그림·화면) | `docs/games/germ.md` |
+| 우리 반 소풍 (버스가 떠나면 열린다. 노선에는 없다) | 짧은 놀이 모음 | `src/picnic.js`(뼈대), `src/picnic-a.js`·`src/picnic-b.js`(놀이) | `docs/games/picnic.md` |
 
 - 고칠 때는 `src/`만 고치고 `python3 -I src/build.py`를 돌린다. `index.html`과 `sw.js`는 만들어지는 파일이다.
+- **새 게임은 짓기 전에 버스와 어떻게 이어지는지부터 정한다**(`docs/games/bus.md`의 「새 게임을 더할 때」). 연결 없이 내지 않는다.
 - 새 게임은 `src/<이름>.js`에 `Games.<이름>`으로 짓고 아래 자리에 잇는다.
   - `build.py`: `FILES`
   - `page.html`: 첫 화면 단추(아래 약속대로 링크로), 고르는 화면(`class="scr"`)과 꾸밈

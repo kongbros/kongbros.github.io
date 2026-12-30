@@ -42,11 +42,15 @@ function busNews() {
   if (fresh.length) save.set('busseen', now | seen);
   return fresh;
 }
+// 열두 명부터는 내 자리가 하나 더 있어 /17이다(내가 탔으면 하나 더 센다)
+const busNum = n => n >= BUS_GO ? n + (busTry(pcBoarded) ? 1 : 0) + '/' + (BUS.length + 1) : n + '/' + BUS.length;
+// 첫 화면의 버스 아래 한 줄: 소풍 가는 길의 소식
+function pcHomeLine() { const b = pcBook(); return !b.me ? '네 자리가 비어 있어! 타기 >' : b.done >> 4 & 1 ? '소풍 사진 ' + pcCount(b) + '/' + PC_N + ' >' : '소풍 이어 가기 >'; }
 // 결과창에 붙일 한 줄
 function busLine(fresh, short) {
   const n = busN(), end = id => (CAST[id].name.charCodeAt(CAST[id].name.length - 1) - 44032) % 28, a = CAST[fresh[0]].name, b = fresh[1] !== undefined && CAST[fresh[1]].name;
   const who = !b ? a + (end(fresh[0]) ? '이' : '가') : a + (end(fresh[0]) ? '이랑 ' : '랑 ') + (fresh.length > 2 ? '친구 ' + (fresh.length - 1) + '명이' : b + (end(fresh[1]) ? '이' : '가'));
-  return who + ' 버스에 탔다!' + (short ? '' : n >= BUS_GO && n - fresh.length < BUS_GO ? ' 소풍 출발!' : ' ' + n + '/' + BUS.length);
+  return who + ' 버스에 탔다!' + (short ? '' : n >= BUS_GO && n - fresh.length < BUS_GO ? ' 소풍 출발!' : ' ' + busNum(n));
 }
 
 // 2층 버스 옆모습. 가로 390, 세로 128 칸에 그린다. 떠난 뒤에는 산과 바다 앞을 작게 달린다. leave는 막 떠나는 장면
@@ -62,13 +66,14 @@ function busArt(g, on, t, fresh, leave) {
   g.strokeStyle = '#fff'; g.lineWidth = 4; g.setLineDash([22, 14]); g.lineDashOffset = full ? t * 160 : 0; g.beginPath(); g.moveTo(full ? -600 : 0, 124); g.lineTo(full ? 900 : 390, 124); g.stroke(); g.setLineDash([]);
   g.save(); g.translate(0, full ? Math.sin(t * 9) * 0.8 : 0);
   inkLine(g, [[14, 14], [22, 6], [352, 6], [368, 18], [376, 62], [380, 70], [380, 108], [14, 108]], 2, Y, CAST_INK, 3);
-  inkLine(g, [[16, 58], [376, 58]], 5, null, '#e09a12', 3, true);
+  inkLine(g, [[16, 58], [376, 58]], 5, null, '#e09a12', 3, true); if (full) { pcRoof(g, t); if (pcAll) pcDecor(g, t, false); }
   on.forEach((v, i) => {
     const x = 24 + i % 8 * 41, y = i < 8 ? 14 : 64, c = CAST[BUS[i][0]], late = fresh ? fresh.indexOf(BUS[i][0]) : -1, age = t - late * 0.12, pop = late >= 0 && age > 0 ? Math.abs(Math.sin(age * 6)) * 12 * Math.max(0, 1 - age / 4) : 0;
     g.save(); rr2(g, x, y, 36, 38, 7); g.fillStyle = v ? '#d8f0ff' : '#33477a'; g.fill(); g.clip();
     if (v) castHead(g, c, x + 18, y + 24 - pop, 0.78, fresh && fresh.includes(c.id) || full ? 7 : undefined);
     g.restore(); rr2(g, x, y, 36, 38, 7); g.strokeStyle = CAST_INK; g.lineWidth = 2.4; g.stroke();
   });
+  if (full && pcAll) pcDecor(g, t, true);
   inkLine(g, inkBox(354, 26, 14, 26), 7, '#d8f0ff', CAST_INK, 2.2); inkDots(g, [[374, 92]], 5, '#fff3b0');   // 앞 유리와 등
   for (const x of [84, 306]) { inkLine(g, inkRound(x, 110, 15, 14), 1, '#3d3753', CAST_INK, 2.6); g.save(); g.translate(x, 110); g.rotate(full ? t * 8 : 0); inkLine(g, inkRound(0, 0, 6, 8), 2, '#cfd6e6', CAST_INK, 1.6); inkLine(g, [[-6, 0], [6, 0]], 3, null, CAST_INK, 1.4, true); g.restore(); }
   g.restore(); g.restore();
@@ -87,7 +92,7 @@ function busShow(id, fresh, leave) {
 function busCrew(leave) {
   openPage('bus');
   const on = busOn(), n = busShow('crewart', busNews(), leave);
-  $('crewn').textContent = n + '/' + BUS.length;
+  $('crewn').textContent = busNum(n);
   $('crewsay').textContent = n === BUS.length ? '전원 탑승! 우리 반 소풍이 제일 신난다!' : n >= BUS_GO ? '소풍 출발! 남은 친구는 달리는 버스에 올라타요' : n ? BUS_GO + '명이 타면 소풍을 떠나요' : '게임을 하다 보면 우리 반 친구가 한 명씩 타요';
   $('crew').innerHTML = BUS.map((b, i) => { const c = CAST[b[0]], [k, all] = busHave(b); return '<li' + (on[i] ? ' class="on"' : '') + '><canvas width="112" height="112"></canvas><div><b>' + c.name + '</b><span>' + (on[i] ? '"' + c.hi + '"' : b[1]) + '</span></div>' + (on[i] || all < 2 ? '' : '<em>' + k + '/' + all + '</em>') + '</li>'; }).join('');
   [...$('crew').querySelectorAll('canvas')].forEach((c, i) => { const g = c.getContext('2d'), k = CAST[BUS[i][0]]; g.scale(2, 2); if (!on[i]) g.globalAlpha = 0.35; castHead(g, k, 28, 30, k.hs === 2 ? 0.82 : 0.95); });
