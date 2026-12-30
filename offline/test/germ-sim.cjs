@@ -142,6 +142,12 @@ async function check(full, seat) {
   // 더 볼 것이 없으면 일찍, 까닭에 맞는 글로 끝난다. 정답을 끼우고 빛만 안 켠 아이는 15초까지 기다려 준다
   const soon = (l, p, st) => { const s = play(l, p, 1, st); return s.why + Math.round(s.t); }, Z = [soon(0, [['al', 'go']], 'hold'), soon(1, [['re', 'ea']], 'hold'), soon(2, [['al', 'di']]), soon(0, [['li', 'go']]), soon(8, GE_LABS[8].ans.slice(0, 1))];
   ok(/^tail8,mouth8,hungry8,lamp15/.test(Z.join()), '할 일이 없으면 일찍 끝난다: ' + Z.join(', '));
+  {   // 까닭은 본 것과 맞아야 한다
+    const end = (lab, prog, w) => { const s = geSim({ lab, prog, seed: 1 }); s.end(-1, w); return s.why; }, E = play(4, [['al', 'ru'], ['al', 'mr']], 1), Z = geSim({ lab: 7, prog: [['li', 'gl']], seed: 1 });
+    Z.light = { x: 180, y: 200 }; for (let i = 0; i < 5; i++) Z.step(); Z.light = null; for (const m of Z.m) m.lit = Z.t + 0.8; while (!Z.done) Z.step();
+    const got = [end(6, [['re', 'ro']], 'stone'), end(3, [['bl', 'ru'], ['li', 'go']], 'soap'), end(3, [['bl', 'go']], 'soap'), E.why, Z.why].join();
+    ok(got === 'stiff,bump,soap,roam,dim', '까닭이 본 것과 맞는다(산 것이 있으면 전부 돌이 아니고, 피하던 꼬물이는 걸어간 것이 아니고, 뛰어다녔으면 멈춘 것이 아니고, 다 켜졌으면 켜진 적이 있다) ' + got);
+  }
   { const s = play(7, [['al', 'gl']], 1); ok(s.why === 'blink' && s.t < 10, '저 혼자 켠 불은 두 번 깜박이고 끝난다(' + s.t.toFixed(1) + '초)'); }
   { const s = geSim({ lab: 7, prog: GE_LABS[7].ans, seed: 2 }), h = hand(s, 7, 'spot', 2); let top = 0, low = 9; while (!s.done) { h(); s.step(); if (s.hold) { top = Math.max(top, s.hold); low = Math.min(low, s.hold); } } ok(s.done > 0 && top > 1.4 && top <= 1.5 && low < 0.1 && s.hold === 0 && /초$/.test(s.bonus), '8번의 버티는 시간이 1.5초에서 0으로 준다'); }
   { const s = geSim({ lab: 5, prog: GE_LABS[5].ans, seed: 1 }), h = hand(s, 5, 'lead', 1); while (!s.got) { h(); s.step(); } s.light = null; const t = s.t; while (!s.done) s.step(); ok(s.t - t >= 10 && (s.left <= 0 || GE_WHY[s.why] !== GE_WHY.time), '조금이라도 채웠으면 손을 떼도 10초는 기다린다(' + (s.t - t).toFixed(1) + '초 뒤 ' + s.why + ')'); }

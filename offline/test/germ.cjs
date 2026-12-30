@@ -11,7 +11,7 @@ const SIZES = [[360, 640], [360, 780], [390, 844], [844, 390]];
     if (keep) await p.addInitScript(k => { if (!sessionStorage.once) { sessionStorage.once = 1; for (const n in k) localStorage.setItem('busgame.' + n, typeof k[n] === 'string' ? k[n] : JSON.stringify(k[n])); } }, keep);
     if (blocked) await p.addInitScript(() => { Storage.prototype.setItem = () => { throw new Error('막힘'); }; });
     await p.goto(PAGE); await p.waitForTimeout(1500);
-    const cd = await c.newCDPSession(p), T = (type, x, y) => cd.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
+    const cd = await c.newCDPSession(p), T = (type, x, y) => cd.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' || type === 'touchCancel' ? [] : [{ x, y, id: 1 }] });
     const h = {
       p, c, T, lay: () => p.evaluate(() => game.test.lay()),
       tap: async (x, y) => { await T('touchStart', x, y); await T('touchEnd'); },   // 응답을 기다리지 않고 보낸다(진짜 손가락처럼)
@@ -150,7 +150,9 @@ const SIZES = [[360, 640], [360, 780], [390, 844], [844, 390]];
   ok('놀이 접시: 빨강을 떨어뜨릴 수 있음', await h.p.evaluate(() => game.test.sim.spots.length) === 1);
   await h.c.close();
   h = await mk(null, { germbook: { s: Array(12).fill(0), oops: 0, pals: 0, prog: {}, end: 0 } });
-  await h.p.evaluate(() => { start('germ', 0); cancelAnimationFrame(raf); const s = game.test.sim; s.ev.push({ k: 'oops', x: 1, y: 1, id: 'rest' }); game.update(0.4); });
+  await h.p.evaluate(() => { start('germ', 0); cancelAnimationFrame(raf); for (let i = 0; i < 90; i++) step(1 / 30); });
+  ok('조각을 고르는 동안에는 열중쉬어가 적히지 않고 시작 글이 남음', await h.p.evaluate(() => !(JSON.parse(localStorage.getItem('busgame.germbook')).oops & 2048) && !(game.test.toast() && game.test.toast().kind === 'oops')));
+  await h.p.evaluate(() => { game.test.release(); for (let i = 0; i < 90; i++) step(1 / 30); });
   ok('사고 일지: 처음 나면 기록되고 일지 화면에 이름이 보임', await h.p.evaluate(() => { const o = JSON.parse(localStorage.getItem('busgame.germbook')).oops; geLab(); return (o & 2048) > 0 && [...document.querySelectorAll('#oops li:not(.no)')].some(l => l.textContent.includes('열중쉬어')); }));
   await h.c.close();
 
@@ -183,6 +185,32 @@ const SIZES = [[360, 640], [360, 780], [390, 844], [844, 390]];
   ok('옛 기록으로 이긴 금방가 병이 그대로 놓임(자리가 아니라 bit로 읽음)', await h.p.evaluate(() => { const i = GE_PALS.findIndex(p => p.id === 3), old = 1 << GE_PALS[i].bit; localStorage.setItem('busgame.germbook', JSON.stringify({ s: [], oops: 0, pals: old, prog: {}, end: 0 })); geLab(); const won = [...document.querySelectorAll('#cup button')].map(b => b.classList.contains('won')); return won[i] && won.filter(Boolean).length === 1; }));
   ok('새 까닭 quiet, blink가 글로 나옴', await h.p.evaluate(() => !!GE_WHY.quiet && !!GE_WHY.blink));
   await h.c.close();
+
+  // ---- 3라운드(QA): 끊김과 손, 겨루기의 불, 글 잘림, 눕힌 폰
+  h = await mk(null, { germbook: { s: [], oops: 0, pals: 0, prog: { 0: [[['al', 'go']]] }, end: 0 } });
+  await h.p.evaluate(() => { start('germ', 0); cancelAnimationFrame(raf); for (let i = 0; i < 180; i++) step(1 / 30); });
+  ok('1번: 「늘→따라간다」를 끼운 채 나갔다 와도 빛 조각이 나옴', !!(await h.lay()).tray.items.find(i => i.key === 'li')); await h.c.close();
+  h = await mk(null, ALL); await h.p.evaluate(() => start('germ', 1)); await h.p.waitForTimeout(300); await h.fill([['re', 'go']]); await rest(h.p);
+  const blur = () => h.p.evaluate(() => { dispatchEvent(new Event('blur')); }), back = async () => { await h.T('touchEnd').catch(() => {}); await h.p.evaluate(() => start('germ', 1)); await rest(h.p); };   // 앞 시험이 남긴 상태에 기대지 않게 새로 연다
+  L = await h.lay(); await h.T('touchStart', ...h.ctr(L.btn)); await rest(h.p); await blur(); ok('풀어놓기를 누른 채 멈추면 풀어놓지 않음', await h.p.evaluate(() => game.test.phase) === 'edit'); await back();
+  r0 = (await h.lay()).rings[0].rows[0]; await h.T('touchStart', r0.wx + 20, r0.y + 20); await rest(h.p); await blur(); ok('끼운 조각에 손을 댄 채 멈춰도 안 빠짐', JSON.parse(await h.rings())[0][0][0] === 're'); await back();
+  await h.T('touchStart', ...await h.piece('ea', 1)); await h.T('touchCancel'); await rest(h.p); ok('터치가 취소되면 조각이 안 끼워짐', JSON.parse(await h.rings())[0][1][1] === null); await back();
+  L = await h.lay(); await h.tap(...h.ctr(L.btn)); await h.p.waitForTimeout(80); await h.tap(...h.ctr(L.btn)); await rest(h.p); ok('풀어놓기를 두 번 톡 쳐도 풀어놓은 채', await h.p.evaluate(() => game.test.phase) === 'run'); await h.c.close();
+  h = await mk(null, ALL); await h.p.evaluate(() => { start('germ', 11); cancelAnimationFrame(raf); step(1 / 30); const r = game.test.rings()[0]; r[0] = ['bl', 'ru']; r[1] = ['li', 'go']; game.test.release(); step(1 / 30); game.test.sim.end(1); let i = 0; while (game.test.phase !== 'final' && i++ < 400) step(1 / 30); });
+  for (let n = 0; n < 4; n++) { const R0 = (await h.lay()).rings[0].rows[n >> 1]; await h.tap((n & 1 ? R0.dx : R0.wx) + R0.sw / 2, R0.y + R0.h / 2); await h.p.evaluate(() => step(1 / 30)); }
+  ok('마지막 장면에서 조각을 빼도 이긴 고리는 저장에 남음', await h.p.evaluate(() => game.test.fin().k === 1 && JSON.stringify(JSON.parse(localStorage.getItem('busgame.germbook')).prog[11][0].slice(0, 2)) === '[["bl","ru"],["li","go"]]'));
+  await h.p.evaluate(() => { for (let i = 0; i < 60; i++) step(1 / 30); }); L = await h.lay(); const pt = (x, y) => [L.plate.x + x * L.plate.s, L.plate.y + y * L.plate.s];
+  await h.T('touchStart', ...pt(90, 320)); await h.p.evaluate(() => step(1 / 30)); for (let i = 1; i <= 6; i++) await h.T('touchMove', ...pt(90 + i * 25, 320 - i * 30)); await rest(h.p);
+  ok('마지막 장면: 손을 끌면 끄는 대로 따라옴', await h.p.evaluate(() => { const f = game.test.fin(); return Math.hypot(f.tx - 240, f.ty - 140) < 12; }), await h.p.evaluate(() => [game.test.fin().tx, game.test.fin().ty])); await h.T('touchEnd'); await h.c.close();
+  h = await mk(null, ALL); await h.p.evaluate(() => { start('germ', 200); cancelAnimationFrame(raf); step(1 / 30); game.test.release(); for (let i = 0; i < 20; i++) step(1 / 30); }); await h.tap(180, 300);
+  ok('겨루기: 풀어놓으면 보이는 고리(초록 편)에 초록 편의 불이 켜짐', await h.p.evaluate(() => { for (let i = 0; i < 5; i++) step(1 / 30); game.test.rings()[0][0] = ['al', 'ru']; game.test.release(); for (let i = 0; i < 40; i++) step(1 / 30); return game.test.phase === 'run' && game.test.lit()[0][0] > 0.9; })); await h.c.close();
+  // 글이 잘리지 않나: 줄을 나눈 글이 모두 그려졌는지 본다
+  h = await mk([360, 640], ALL); const cut = await h.p.evaluate(() => { const F = CanvasRenderingContext2D.prototype.fillText, W0 = geWrap, bad = []; let drawn = [], wraps = []; CanvasRenderingContext2D.prototype.fillText = function (s) { drawn.push(String(s)); return F.apply(this, arguments); }; geWrap = (g, s, w) => { const r = W0(g, s, w); wraps.push([s, r]); return r; };
+    for (const n of [5, ...GE_PALS.map((_, i) => 100 + i)]) { start('germ', n); cancelAnimationFrame(raf); for (let i = 0; i < 110; i++) game.update(1 / 30); drawn = []; wraps = []; paint(); for (const [s, r] of wraps) if (n >= 100 ? s.startsWith('접시') : s === GE_LABS[5].bonus.w) if (!r.every(l => drawn.includes(l))) bad.push(s); } CanvasRenderingContext2D.prototype.fillText = F; geWrap = W0; return bad; });
+  ok('접시를 알리는 글과 별 조건이 끝까지 보임', !cut.length, cut.join(' / ')); await h.c.close();
+  for (const [w, hh] of [[780, 300], [640, 360]]) { h = await mk([w, hh], ALL); let out = 0; for (const n of [4, 10, 11, 100]) { await h.p.evaluate(n => { start('germ', n); cancelAnimationFrame(raf); step(1 / 30); }, n); L = await h.lay(); const Hc = L.Hc || hh, Wc = L.Wc || w; for (const i of L.tray.items) if (i.y + i.h > Hc || i.x + i.w > Wc) out++; }
+    await h.p.evaluate(() => { start('germ', 100); game.test.rings()[0].forEach(r => { r[0] = r[1] = null; }); }); await rest(h.p); L = await h.lay(); const k = w / (L.Wc || w), q = await h.piece('st', 0); await h.tap(q[0] * k, q[1] * k); await rest(h.p);
+    ok(w + 'x' + hh + ' 눕힌 폰: 조각이 모두 화면 안에 있고 눌림', !out && JSON.parse(await h.rings())[0][0][0] === 'st', '화면 밖 ' + out); await h.c.close(); }
 
   // ---- 망가진 저장, 저장이 막힌 기기
   h = await mk(null, { germbook: '{망가짐', mercy: 'x' }); ok('망가진 저장에도 열림', await h.p.evaluate(() => { geLab(); start('germ', 0); return game.test.phase === 'edit'; }));

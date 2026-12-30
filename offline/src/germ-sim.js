@@ -28,7 +28,11 @@ const GE_WHY = {
   quiet: '한참 멈춰 있어서 정리했다.',
   blink: '혼자 켠 불은 금방 꺼졌다.',
   less: '세어 보니 저쪽이 더 많다.',
-  draw: '세어 보니 똑같다.'
+  draw: '세어 보니 똑같다.',
+  stiff: '너무 많이 굳어서 모자란다.',
+  bump: '피하다가 비누에 부딪혔다.',
+  dim: '다 켜졌는데 오래 못 버텼다.',
+  roam: '한참 돌아다녔는데 아무 일이 없었다.'
 };
 // 사고 일지. 차례가 곧 기록의 비트다
 const GE_OOPS = [
@@ -81,7 +85,7 @@ const GE_LABS = [
   {
     name: '스물네 마리', who: 7, open: '우리 반은 열여섯. 여덟이 더 필요해.', goal: '스물네 마리로 늘리기', rows: 3, tap: true, when: ['al', 're', 'fu'], do: ['go', 'ea', 'di'], ans: [['re', 'go'], ['re', 'ea'], ['al', 'di']],
     win: '세 번 셌다. 스물넷 맞아.', hint: '접시를 톡톡 쳐 봐. 국물이 떨어져.', time: 45,
-    hand: '고리는 맞아. 배고픈 애 옆을 1초에 한 번씩 톡톡.', also: [[['re', 'go'], ['al', 'ea'], ['al', 'di']], [['re', 'go'], ['re', 'ea'], ['fu', 'di']], [['re', 'go'], ['al', 'ea'], ['fu', 'di']]],
+    hand: '고리는 맞아. 배고픈 애 옆을 1초에 한 번씩 톡톡.', also: [[['re', 'go'], ['al', 'ea'], ['al', 'di']], [['re', 'go'], ['re', 'ea'], ['fu', 'di']], [['re', 'go'], ['al', 'ea'], ['fu', 'di']], [['re', 'go'], ['re', 'ea'], ['re', 'di']], [['re', 'go'], ['al', 'ea'], ['re', 'di']]],
     bonus: { w: '29초 남기기', ok: s => s.left >= 29, now: s => '남은 ' + Math.floor(s.left) + '초' },
     make(s) {
       s.need = 24; geBlob(s, 8, 180, 200, 130); for (let i = 0; i < 2; i++) s.spot('r', 120 + i * 120, 130 + s.r() * 140, { food: 1 });
@@ -103,7 +107,7 @@ const GE_LABS = [
     name: '이리 와', who: 10, open: '하나가 찾으면 다 같이 와야지.', goal: '숨은 파란 우유 다 먹기', rows: 4, quiet: 30, when: ['al', 're', 'bl'], do: ['go', 'ru', 'ea', 'mr'], ans: [['bl', 'ea'], ['bl', 'mr'], ['re', 'go'], ['al', 'ru']],
     win: '부르니까 다 왔다.', hint: '찾은 애가 혼자 먹고 있어. 불러야 오지.', time: 45,
     hand: '고리는 맞아. 찾을 때까지 기다리면 돼. 이리 와서 기다려.',
-    also: [[['bl', 'go'], ['bl', 'ea'], ['al', 'ru']], [['bl', 'go'], ['al', 'ea'], ['al', 'ru']]],
+    also: [[['bl', 'go'], ['bl', 'ea'], ['al', 'ru']], [['bl', 'go'], ['al', 'ea'], ['al', 'ru']], ...['al mr', 'bl mr', 're go'].flatMap(x => ['al', 'bl'].map(e => [['bl', 'go'], x.split(' '), [e, 'ea'], ['al', 'ru']])), [['al', 'ea'], ['bl', 'mr'], ['re', 'go'], ['al', 'ru']]],
     bonus: { w: '우유 하나에 여섯 마리 모으기', ok: s => s.crowd >= 6, now: s => (s.crowd || 0) + '/6마리' },
     make(s) {
       geBlob(s, 12, 180, 200, 40); const at = [[62, 70], [298, 78], [292, 330], [64, 326]], k = Math.floor(s.r() * 4);
@@ -117,7 +121,7 @@ const GE_LABS = [
   {
     name: '낯선 손님', who: 11, open: '내 과자에 누가 있어. 한 입만 먹으라고 했는데.', goal: '낯선 세균 열 마리를 개수구로', rows: 2, when: ['al', 'li', 'st'], do: ['go', 'ru', 'mr'], ans: [['li', 'go'], ['al', 'mr']],
     win: '줄 서서 나갔다.', hint: '손님을 눌러 봐. 빨간 걸 따라간다고 써 있어.', time: 45, foe: [['re', 'go']],
-    hand: '고리는 맞아. 손님이 따라붙을 때까지 기다렸다 가.', also: [[['li', 'go'], ['li', 'mr']], [['li', 'go'], ['st', 'mr']]],
+    hand: '고리는 맞아. 손님이 따라붙을 때까지 기다렸다 가.', also: [[['li', 'go'], ['li', 'mr']], [['li', 'go'], ['st', 'mr']], [['li', 'ru'], ['li', 'mr']]],
     bonus: { w: '한 줄로 세워 3초 안에 열 마리 내보내기', ok: s => s.last - s.first <= 3, now: s => s.gone ? geSec(s.last - s.first) : '' },
     make(s) { s.need = 10; geBlob(s, 3, 70, 330, 18); geBlob(s, 6, 90, 110, 42, { team: 1 }); geBlob(s, 4, 250, 90, 34, { team: 1 }); s.goal('drain', 292, 322, 30, { take: 1 }); s.props.push({ k: 'snack', x: 170, y: 100 }); },
     rule(s) { if (s.got >= s.need) s.end(1); }
@@ -125,7 +129,7 @@ const GE_LABS = [
   {
     name: '벽의 금', who: 0, open: '소리 안 질렀어!!!!!', goal: '벽돌 벽의 금 메우기', rows: 2, when: ['al', 'li', 're', 'fr'], do: ['go', 'ru', 'ro'], ans: [['li', 'go'], ['re', 'ro']],
     win: '벽이 튼튼해졌다!!!!!', hint: '굳는 건 한 번뿐이야!!! 금 안은 빨갛던데!!!', time: 45, rocks: 1,
-    hand: '고리는 맞아!!! 금 앞에서 빛을 잠깐 멈춰!!!', also: [[['li', 'ru'], ['re', 'ro']]],
+    hand: '고리는 맞아!!! 금 앞에서 빛을 잠깐 멈춰!!!', also: [[['li', 'ru'], ['re', 'ro']], [['al', 'ru'], ['re', 'ro']]],
     bonus: { w: '한 마리는 벽 너머로 보내기', ok: s => s.m.some(m => !m.stone && m.y < 150), now: s => s.m.filter(m => !m.stone && m.y < 150).length + '/1마리' },
     make(s) {
       const G = [70, 180, 290], h = 34, y = 150; let x = 0; geBlob(s, 14, 180, 330, 46); s.need = 6;
@@ -144,7 +148,7 @@ const GE_LABS = [
     hand: '고리는 맞아... 어두운 애부터 하나씩 비춰...', also: [[['li', 'go'], ['li', 'gl']]],
     bonus: { w: '손전등은 5초만 켜기', ok: s => s.lampT <= 5, now: s => geSec(s.lampT) + '/5초' },
     make(s) { s.need = 20; for (let i = 0; i < 20; i++) s.cell({ x: 42 + (i % 4) * 92 + s.r() * 12 - 6, y: 40 + (i >> 2) * 80 + s.r() * 12 - 6, slow: 0.6 }); },
-    rule(s, T) { s.got = s.m.filter(m => m.glow).length; T.hold = s.got >= s.need ? T.hold + GE_DT : 0; s.hold = T.hold ? Math.max(0, 1.5 - T.hold) : 0; if (T.hold > 1.5) s.end(1); }, late: 'dark'
+    rule(s, T) { s.got = s.m.filter(m => m.glow).length; T.hold = s.got >= s.need ? T.hold + GE_DT : 0; if (T.hold) T.full = 1; s.hold = T.hold ? Math.max(0, 1.5 - T.hold) : 0; if (T.hold > 1.5) s.end(1); }, late: 'dark'
   },
   {
     name: '곰팡이', who: 1, open: '내 빵에 핀 곰팡이가 제일 크다. 좋은 거 아니야?', goal: '곰팡이 모두 없애기', rows: 3, when: ['al', 'li', 'st', 'fr'], do: ['go', 'ru', 'ea', 'di'], ans: [['st', 'go'], ['st', 'ea'], ['al', 'di']],
@@ -157,7 +161,7 @@ const GE_LABS = [
   {
     name: '새싹 지키기', who: 12, open: '비누 구름이 몰려온다. 새싹이 하나 있는데.', goal: '비누 물결에서 새싹 지키기', rows: 3, when: ['al', 'li', 'bl', 'fr'], do: ['go', 'ru', 'ro'], ans: [['li', 'go'], ['bl', 'ro']],
     win: '새싹은 몰랐다.', hint: '구름은 산에 걸리잖아. 미리 굳으면 산이 엉뚱한 데 생겨.', time: 40, rocks: 1,
-    hand: '고리는 맞아. 새싹 바로 위에 모아 두고 구름을 기다려.',
+    hand: '고리는 맞아. 새싹 바로 위에 모아 두고 구름을 기다려.', also: ['al go', 'al ru', 'fr go', 'fr ru', 'bl go', 'bl ru', 'li ro', 'fr ro'].map(x => [['li', 'go'], x.split(' '), ['bl', 'ro']]),   // 남는 줄에 무엇을 더해도 통한다
     bonus: { w: '세 마리는 안 굳고 남기기', ok: s => s.live(0) >= 3, now: s => s.live(0) + '/3마리' },
     make(s) { geBlob(s, 16, 80, 210, 42); s.props.push({ k: 'sprout', x: 180, y: 345 }); s.wave = 0; s.waves = 3; s.need = 15; },
     rule(s) {
@@ -248,7 +252,9 @@ function geSim(o) {
   s.spot = (c, x, y, q) => { const p = { x, y, c, food: 0, r: 9, a: 1, see: 1, by: 0, end: 0, id: ids++, ...q }; if (p.food) { p.full = p.food; p.big = p.r; } s.spots.push(p); return p; };
   s.goal = (kind, x, y, rad, q) => { const g = { kind, x, y, r: rad, got: 0, ...q }; s.goals.push(g); return g; };
   s.live = team => { let n = 0; for (const m of s.m) if (m.team === team && !m.stone) n++; return n; };
-  s.end = (d, why) => { if (s.done) return; if (L) s.bonus = L.bonus.now(s); s.hold = 0; s.done = d; s.why = d > 0 ? '' : why || 'time'; s.ev.push({ k: d > 0 ? 'win' : 'fail', x: 180, y: 200, id: 0 }); };
+  // 까닭은 본 것과 맞아야 한다. 산 꼬물이가 있으면 전부 돌이 아니고, 피하던 꼬물이는 비누로 걸어간 것이 아니다
+  const fact = w => { const P = mine.flat(), on = a => P.some(R => R && R[0] === 'bl' && R[1] === a); return w === 'stone' && s.live(0) ? 'stiff' : w === 'soap' && on('ru') && !on('go') ? 'bump' : L && L.dark && /dark|idle|quiet/.test(w) && T.full ? 'dim' : w === 'idle' && T.glown ? 'dark' : w === 'quiet' && s.m.some(m => !m.team && !m.stone && m.v > 20 && !m.spin) ? 'roam' : w; };
+  s.end = (d, why) => { if (s.done) return; if (L) s.bonus = L.bonus.now(s); s.hold = 0; s.done = d; s.why = d > 0 ? '' : fact(why || 'time'); s.ev.push({ k: d > 0 ? 'win' : 'fail', x: 180, y: 200, id: 0 }); };
   const ev = (k, x, y, id) => { s.ev.push({ k, x, y, id }); if (k !== 'oops' && k !== 'lick') T.act = s.t; };   // 무슨 일이 났으면 아직 볼 것이 있다
   // 목표를 못 이루게 됐다. 무슨 일이 났는지 볼 틈(1.5초)을 주고 끝낸다
   s.doom = why => { if (!T.doom) { T.doom = s.t; T.why = why; } };
@@ -322,7 +328,7 @@ function geSim(o) {
       if (s.t - m.hot[i] < 0.25 && !((a === 'go' || a === 'ru') && mv !== i)) m.on.push(i);
     }
     if (m.miss >= 0 && mv < 0) m.cry = 6;
-    const glow = s.t < m.lit; if (glow && !m.glow) ev('glow', m.x, m.y, m.id); m.glow = glow;
+    const glow = s.t < m.lit; if (glow && !m.glow && L && L.dark) T.glown = 1; if (glow && !m.glow) ev('glow', m.x, m.y, m.id); m.glow = glow;
     // 움직임. 방향은 천천히 돌고 빠르기는 부드럽게 붙는다
     let want = 0, to = m.dir, turn = 7;
     if (mv >= 0) {
