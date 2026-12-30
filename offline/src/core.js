@@ -86,9 +86,10 @@ function start(n, a) {
 function panel(title, big, best, go, x) {
   x = x || {}; $('pnote').textContent = x.note || ''; $('psay').textContent = x.say || ''; $('pstars').hidden = !x.stars; if (x.stars) x.stars.forEach((g, i) => { const s = $('pstars').children[i]; s.className = g ? 'on' : ''; s.lastChild.textContent = x.tags ? x.tags[i] : ''; });
   $('pfour').hidden = !x.four; $('pshade').hidden = !x.shade; document.querySelector('#panel .prow').hidden = !!x.four; if (x.four) x.four($('pfour')); if (x.shade) x.shade($('pshade'));   // 소풍: 정류장 사진 칸과 다음 친구 그림자
-  $('pgot').hidden = !x.got; if (x.got) {
-    const c = $('pgot').firstChild, g = c.getContext('2d'), L = x.got.slice(0, 4), one = L.length === 1, w = one ? 58 : 42; c.width = L.length * w * 2; c.height = 116; c.style.width = L.length * w + 'px'; g.scale(2, 2);
-    L.forEach((id, i) => castHead(g, CAST[id], w * (i + 0.5), one ? 32 : 34, one ? 1.05 : 0.76, 7)); $('gotsay').textContent = x.gotSay; $('gothi').textContent = one ? CAST[L[0]].hi : '';
+  $('pgot').hidden = !x.got; if (x.got) {   // 새로 탄 친구와 몰래 탄 손님. 손님은 더 크게 그려 처음 보는 아이도 알아본다
+    const c = $('pgot').firstChild, g = c.getContext('2d'), gs = x.got.filter(i => i >= BUS_G), L = x.got.filter(i => i < BUS_G).slice(0, Math.max(1, 4 - gs.length)).concat(gs).slice(0, 4), one = L.length === 1, w = gs.length ? (one ? 84 : 66) : one ? 58 : 42, ch = gs.length ? 78 : 58;
+    c.width = L.length * w * 2; c.height = ch * 2; c.style.width = L.length * w + 'px'; $('pgot').classList.toggle('big', !!gs.length); g.scale(2, 2);
+    L.forEach((id, i) => id >= BUS_G ? guestPut(g, id - BUS_G, w * (i + 0.5), ch / 2, Math.min(ch, w - 2), 0) : castHead(g, CAST[id], w * (i + 0.5), (ch - 58) / 2 + (one ? 32 : 34), one ? 1.05 : 0.76, 7)); $('gotsay').textContent = x.gotSay; $('gothi').textContent = one ? (L[0] >= BUS_G ? GUEST[L[0] - BUS_G].hi : CAST[L[0]].hi) : '';
   }
   // 노란 단추(go)와 작은 단추(again). 봐줄 때는 넘어가기가 노란 단추다. act가 있으면 노란 단추가 그 일을 한다
   const skip = x.pass >= 0, onward = x.win && x.next >= 0; goAct = x.act || null; if (skip) { nextArg = x.pass; go = x.passGo || '다음 판으로'; }
@@ -103,7 +104,7 @@ function end(msg, x) {
   buzz(x.win ? [25, 60, 25, 60, 45] : 60);
   const got = busNews(); busPop.push(...got); if (got.length) x = Object.assign({}, x, { got, gotSay: busLine(got) });
   let go = x.win ? (x.next >= 0 || x.act ? x.go || '다음 날로' : '한 번 더') : name === 'run' && arg >= 0 ? '다시 뛰기' : '한 판 더';
-  if (got.length && busN() >= BUS_GO && busN() - got.length < BUS_GO) { x.also = x.act ? null : [x.pass >= 0 ? x.passGo : go, x.pass >= 0 ? x.pass : nextArg]; x.act = () => picnic(); x.pass = -1; go = '소풍 보러 가기'; }   // 열두 명째: 소풍 지도(처음이면 타기 화면)로
+  if (got.length && busN() >= BUS_GO && busN() - got.filter(i => i < BUS_G).length < BUS_GO) { x.also = x.act ? null : [x.pass >= 0 ? x.passGo : go, x.pass >= 0 ? x.pass : nextArg]; x.act = () => picnic(); x.pass = -1; go = '소풍 보러 가기'; }   // 열두 명째: 소풍 지도(처음이면 타기 화면)로
   setTimeout(() => { if (state === 'over') { panel(msg, x.big || s + game.unit, x.big ? '' : s > b ? '최고 기록!' : b ? '최고 ' + b + game.unit : '', go, x); $('go').focus({ preventScroll: true }); } }, 450);
 }
 function pause() { if (state !== 'play') return; state = 'pause'; finger = null; if (game.up) game.up(); panel('잠깐 멈춤', game.mid ? game.mid() : game.score() + game.unit, '', '이어서 하기'); }
