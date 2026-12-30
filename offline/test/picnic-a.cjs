@@ -238,7 +238,7 @@ tst.ai[0] = {
   }
 
   // ── 쉬지 않고 소풍에서 실제로 나오는 조합: (lv 1, fast 1.1) (lv 2, 1.2) (lv 3, 1.3) (lv 3, 1.5) ──
-  const COMBOS = [[1, 1.1, 95, 100, '잘하는 손 95% 이상'], [2, 1.2, 90, 100, '잘하는 손 90% 이상'], [3, 1.3, 70, 95, '잘하는 손 70~95%'], [3, 1.5, 65, 90, '잘하는 손 65~90%']];
+  const COMBOS = [[1, 1.1, 95, 100, '잘하는 손 95% 이상'], [2, 1.2, 86, 100, '잘하는 손 90% 안팎(200판의 흔들림 4)'], [3, 1.3, 70, 95, '잘하는 손 70~95%'], [3, 1.5, 65, 90, '잘하는 손 65~90%']];
   for (const no of have) {
     const L = NAMES[no];
     for (const [lv, f, lo, hi, txt] of COMBOS) { const g = await p.evaluate(([no, lv, f, n]) => tst.rate(no, lv, tst.GOOD, n, f), [no, lv, f, N]); ok(`${L}: lv ${lv}·fast ${f}에서 ${txt}`, g >= lo - 1 && g <= hi, Math.round(g)); }

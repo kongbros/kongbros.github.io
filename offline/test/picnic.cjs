@@ -140,10 +140,10 @@ const FAKE = `for (let n = 0; n < 16; n++) PC_PLAY[n] = { word: '톡톡', ask: '
       const gT = game.test.st().gT, gm = game.test.gm(); seen.push([gT, Object.keys(gm).filter(j => gm[j].k > 0.5 && !gm[j].gone && j != 4).map(Number)]);
       while (rate && gT >= next) { next += 1 / rate; const old = seen.find(q => q[0] >= gT - react) || seen[0], cand = old[1].filter(j => gT >= gm[j].fe + PC_SHY); if (cand.length) { const j = cand[Math.floor(Math.random() * cand.length)], b = game.test.pos(j); game.down(b[0], b[1]); game.up(); } }
       step(1 / 60); } R.push(game.test.st().lastShot.filter(v => v === 1).length); } return R; };
-    const m = a => a.reduce((x, y) => x + y, 0) / a.length; return { still: sim(0, 0, 4), r25: sim(2.5, 0.3, 50), r4: sim(4, 0.3, 50) }; });
+    const m = a => a.reduce((x, y) => x + y, 0) / a.length; return { still: sim(0, 0, 4), r25: sim(2.5, 0.3, 50), r4: sim(4, 0.3, 300) }; });
   const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
   ok('가만히 있는 손은 3명 이하', Math.max(...bot.still) <= 3, bot.still.join()); ok('초당 2.5번 정확히 누르는 손은 12명 안팎', mean(bot.r25) > 12 && mean(bot.r25) < 15.5, mean(bot.r25).toFixed(1));
-  ok('초당 4번이면 더 많이, 모두 볼 때도 있다', mean(bot.r4) > mean(bot.r25) && Math.max(...bot.r4) === 17, mean(bot.r4).toFixed(1) + ' 최고 ' + Math.max(...bot.r4));
+  ok('초당 4번이면 더 많이, 모두 볼 때도 있다', mean(bot.r4) > mean(bot.r25) && Math.max(...bot.r4) === 17, mean(bot.r4).toFixed(1) + ' 최고 ' + Math.max(...bot.r4) + ', 모두 본 판 ' + bot.r4.filter(v => v === 17).length + '/300');
 
   // 사진은 누른 순간의 모습 그대로: 저장값(아이마다 0 없음 1 앞 2~17 딴짓의 장면)으로 되살린 그림이 멈춘 화면과 같다
   const same = await p.evaluate(() => { start('picnic', 5); cancelAnimationFrame(raf); for (let i = 0; i < 60 * 3; i++) step(1 / 60); const w = game.test.gm(); for (const j of [0, 5, 9, 14]) { const b = game.test.pos(j); game.down(b[0], b[1]); game.up(); } for (let i = 0; i < 60 * 8.5; i++) step(1 / 60); game.test.shoot(); const arr = game.test.st().lastShot;

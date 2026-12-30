@@ -320,14 +320,15 @@ h1 { font-size:28px; font-weight:400; line-height:1.05; }
 .pcfoot { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; } .pcfoot button { min-height:50px; border:3px solid #2c2140; border-radius:14px; background:#fff; font-size:20px; }
 /* 타기 화면 */
 #pcsay { display:flex; gap:6px; align-items:center; margin-top:2px; } #pcface { flex:none; width:132px; height:140px; } .pcbub { position:relative; flex:1; display:flex; gap:6px; align-items:center; padding:8px 10px; border:3px solid #2c2140; border-radius:16px 14px 16px 6px; background:#fff; } .pcbub canvas { flex:none; width:44px; height:44px; position:static; } .pcbub p { flex:1; min-width:0; font-family:'Gaegu','Do Hyeon',sans-serif; font-weight:700; font-size:21px; line-height:1.15; } .pcbub b { display:block; font:400 16px 'Do Hyeon',sans-serif; color:#b8620a; }
-.pcopt { display:grid; grid-template-columns:70px 1fr; align-items:center; margin-top:4px; } .pcopt > b { font-family:'Gaegu','Do Hyeon',sans-serif; font-weight:700; font-size:20px; white-space:nowrap; } .pcopt button { border:3px solid transparent; border-radius:14px; min-height:44px; } .pcopt button[aria-pressed=true] { border-color:#2c2140; background:var(--yellow); box-shadow:0 0 0 3px #fff, 0 0 0 5px #2c2140; }
+.pcopt { display:grid; grid-template-columns:70px minmax(0,1fr); align-items:center; margin-top:4px; } .pcopt > b { font-family:'Gaegu','Do Hyeon',sans-serif; font-weight:700; font-size:20px; white-space:nowrap; } .pcopt button { padding:0; border:3px solid transparent; border-radius:14px; min-height:44px; } .pcopt button[aria-pressed=true] { border-color:#2c2140; background:var(--yellow); box-shadow:0 0 0 3px #fff, 0 0 0 5px #2c2140; }
 .pcrow5, .pcrow3, .pcrow4 { display:grid; gap:6px; margin-top:2px; } .pcrow5 { grid-template-columns:repeat(5,minmax(0,1fr)); } .pcrow3 { grid-template-columns:repeat(3,minmax(0,1fr)); } .pcrow4 { grid-template-columns:repeat(4,minmax(0,1fr)); }
-.pcopt canvas { display:block; margin:auto; width:44px; height:49px; } .pcbar { margin-top:8px; } .pcopt .dots button { display:grid; place-items:center; min-height:44px; background:rgba(255,255,255,.55); } .pcopt .dots s { display:block; width:30px; height:30px; border-radius:50%; background:var(--c); border:3px solid #2c2140; }
-.pcbar { position:sticky; bottom:0; display:flex; gap:8px; margin:12px -6px 0; padding:8px 6px calc(env(safe-area-inset-bottom) + 6px); background:linear-gradient(transparent,#f8f2de 30%); } .pcbar button { min-height:56px; border:3px solid #2c2140; border-radius:16px; font-size:21px; background:#fff; } #pcrand { flex:1; } #pcride { flex:2; background:var(--yellow); font-size:25px; box-shadow:0 4px 0 #c49a1a; }
+.pcopt canvas { display:block; margin:auto; width:100%; max-width:44px; height:auto; aspect-ratio:50/56; } .pcbar { margin-top:8px; } .pcopt .dots button { display:grid; place-items:center; min-height:44px; background:rgba(255,255,255,.55); } .pcopt .dots s { display:block; width:30px; height:30px; border-radius:50%; background:var(--c); border:3px solid #2c2140; }
+.pcbar { position:sticky; bottom:calc(env(safe-area-inset-bottom) * -1 - 24px); display:flex; gap:8px; margin:12px -6px 0; padding:8px 6px calc(env(safe-area-inset-bottom) + 6px); background:linear-gradient(transparent,#f8f2de 30%); } .pcbar button { min-height:56px; border:3px solid #2c2140; border-radius:16px; font-size:21px; background:#fff; } #pcrand { flex:1; } #pcride { flex:2; background:var(--yellow); font-size:25px; box-shadow:0 4px 0 #c49a1a; }
+@media (max-width:350px) { #picnic header h2 { font-size:27px; } #pcn { font-size:21px; } }
 /* 크게 보기 */
 #pcpop { position:fixed; inset:0; z-index:5; display:grid; place-items:center; padding:14px; background:rgba(20,14,40,.6); overflow:auto; } .pcbox { width:100%; max-width:380px; padding:14px 14px 12px; border:3px solid #2c2140; border-radius:18px 12px 18px 12px; background:#fffdf3; text-align:center; }
 .pcbox h3 { font-family:'Gaegu','Do Hyeon',sans-serif; font-weight:700; font-size:30px; line-height:1.1; } .pcbox h3 em { margin-left:8px; font-style:normal; font-size:19px; color:#6a6486; } .pcbox p { font-family:'Gaegu','Do Hyeon',sans-serif; font-weight:700; font-size:22px; line-height:1.2; margin:6px 0; }
-.pcpair { display:flex; gap:6px; justify-content:center; margin-top:6px; } .pcpair div { flex:1; } .pcpair canvas { display:block; width:100%; height:auto; aspect-ratio:264/312; } .pcpair i { font-style:normal; font-size:17px; color:#6a6486; } .pcpair.one div { max-width:60%; } .pcpair.big div { max-width:100%; } .pcpair.big canvas { aspect-ratio:auto; }
+.pcpair { display:flex; gap:6px; justify-content:center; margin-top:6px; } .pcpair div { flex:1; } .pcpair canvas { display:block; width:100%; height:auto; aspect-ratio:264/336; } .pcpair i { font-style:normal; font-size:17px; color:#6a6486; } .pcpair.one div { max-width:60%; } .pcpair.big div { max-width:100%; } .pcpair.big canvas { aspect-ratio:auto; }
 .pcbox button { display:block; width:100%; min-height:48px; margin-top:6px; border:3px solid #2c2140; border-radius:14px; background:#fff; font-size:20px; } .pcbox button#pcsolo, .pcbox button#pcsave { background:var(--yellow); font-size:22px; } .pcbox button:disabled { opacity:.4; }
 #pfour,#pshade { position:static; display:block; width:100%; height:auto; margin-top:6px; touch-action:auto; } #pfour { aspect-ratio:324/64; } #pshade { aspect-ratio:324/52; margin-top:10px; }
 #pcn.gold { color:#d99a12; text-shadow:0 0 6px #fff3b0; } .pcstop { position:relative; } .pcstamp { position:absolute; right:10px; top:28px; transform:rotate(-12deg); padding:0 8px; border:3px solid #2fa35a; border-radius:8px; color:#2fa35a; font:400 18px 'Do Hyeon',sans-serif; opacity:.85; pointer-events:none; }
@@ -391,7 +392,7 @@ h1 { font-size:28px; font-weight:400; line-height:1.05; }
   <div class="foot">
     <div class="tog"><button id="sound"></button><button id="buzz"></button></div><p id="more2"></p>
     <p id="buzznote" hidden>폰이 무음이면 안 떨려요. 진동으로 바꿔 주세요.</p>
-    <p id="ver" data-v="28e221ac1a">12월 31일 7시 38분 판<span id="fresh"></span><br><span id="check"></span></p>
+    <p id="ver" data-v="c3d213d893">12월 31일 8시 15분 판<span id="fresh"></span><br><span id="check"></span></p>
   </div>
 </div></main>
 
@@ -10869,7 +10870,7 @@ function pcBook() {
   return {
     me: m ? { hc: hexc(m.hc) ? m.hc : d.hc, hs: int(m.hs, 4), ac: int(m.ac, 2), cl: int(m.cl, 3), col: hexc(m.col) ? m.col : d.col } : null,
     got: Array.from({ length: 16 }, (_, i) => int(Array.isArray(b.got) ? b.got[i] : 0, 3)), seen: int(b.seen, 65535), done: int(b.done, 63),
-    shot: Array.isArray(b.shot) ? Array.from({ length: 17 }, (_, i) => int(b.shot[i], 17)) : null,
+    shot: Array.isArray(b.shot) && b.shot.some(v => +v > 0) ? Array.from({ length: 17 }, (_, i) => int(b.shot[i], 17)) : null,
   };
 }
 let pcAll = false, pcLive = 0, pcFromMap = false;   // pcAll: 33장을 다 모은 끝 장면을 본 적이 있나(버스 옆면이 바뀐다). pcLive: 단체 사진 카드의 번호(판이 바뀌어도 이어 센다)
@@ -10939,13 +10940,15 @@ function pcBus(g, x, y, s, o) {
 // ── 바탕: 상자 밖까지 이어 칠하고, 한 번 그려 캔버스에 둔다 ──
 const pcBgs = {};
 function pcBackdrop(g, bg, key, deco) {
-  const id = key + ':' + cv.width + 'x' + cv.height + ':' + bg[2]; let c = pcBgs[id];
-  if (!c) {
-    if (Object.keys(pcBgs).length > 12) for (const k in pcBgs) delete pcBgs[k];
-    c = pcBgs[id] = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const q = c.getContext('2d'), oy = (H - 560) / 2, gy = oy + bg[2]; q.scale(cv.width / W, cv.width / W);
+  const oy = (H - 560) / 2, gy = oy + bg[2], fill = q => {
     const sky = q.createLinearGradient(0, 0, 0, gy); sky.addColorStop(0, bg[0]); sky.addColorStop(1, css(mix(hex(bg[0].length === 7 ? bg[0] : '#ffffff'), [255, 255, 255], 0.28))); q.fillStyle = sky; q.fillRect(0, 0, W, gy); q.fillStyle = bg[1]; q.fillRect(0, gy, W, H - gy);
     q.fillStyle = 'rgba(0,0,0,.12)'; q.fillRect(0, gy, W, 3);
-    if (deco) { q.translate((W - 390) / 2, oy); deco(q); }
+  };
+  if (!deco) return fill(g);   // 놀이 바탕은 두 색뿐이라 바로 칠한다. 화면만 한 캔버스를 놀이마다 두면 태블릿에서 200MB가 넘는다
+  const id = key + ':' + cv.width + 'x' + cv.height + ':' + bg[2]; let c = pcBgs[id];
+  if (!c) {
+    if (Object.keys(pcBgs).length > 3) for (const k in pcBgs) delete pcBgs[k];
+    c = pcBgs[id] = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const q = c.getContext('2d'); q.scale(cv.width / W, cv.width / W); fill(q); q.translate((W - 390) / 2, oy); deco(q);
   }
   g.drawImage(c, 0, 0, W, H);
 }
@@ -11006,7 +11009,7 @@ function pcBlankCard(n, boarded, k) {   // 아직 안 찍은 칸: 얼굴 그림�
 const pcGroupLine = (a, n) => a === n ? '기적이다. 다시는 못 찍는다.' : a >= 12 ? '이 정도면 성공이다.' : a >= 6 ? '우리 반답다.' : '누가 봐도 우리 반이다.';
 function pcGroupCard(shot, k) {   // 단체 사진. 몇 명이 앞을 봤나가 글로 붙는다
   const n = shot.filter(v => v).length, a = shot.filter(v => v === 1).length;
-  return pcCard('g' + shot.join('-'), k, 330, 300, () => [n + '명 중 ' + a + '명이 앞을 봤다', pcGroupLine(a, n)], a === n && n > 0, (g, s) => { g.scale(s / 390, s / 390); pcCrowd(g, pcPeople(shot), 0); });
+  return pcCard('g' + shot.join('-') + JSON.stringify(pcBook().me), k, 330, 300, () => [n + '명 중 ' + a + '명이 앞을 봤다', pcGroupLine(a, n)], a === n && n > 0, (g, s) => { g.scale(s / 390, s / 390); pcCrowd(g, pcPeople(shot), 0); });
 }
 
 // ── 단체 사진의 사람들 ──
@@ -11143,7 +11146,7 @@ Games.picnic = function (arg) {
   const book = pcBook(), crew = pcCrew(), me = pcChar(book.me), mode = arg === -1 ? 'run' : arg === 4 ? 'end' : arg === 5 ? 'retake' : arg === 6 ? 'all' : arg >= 100 ? 'one' : 'stop', redo = arg >= 10 && arg <= 13, S = mode === 'stop' ? (redo ? arg - 10 : clamp(arg, 0, 3)) : -1;
   const boarding = pcBoardNow && S === 0; pcBoardNow = false;
   let ph = '', at = 0, t = 0, scene = '', lines = [], li = 0, hold = 1.8, after = null, flash = 0, shots = 0, last = null, lid = 0, hs = 0;
-  let list = [], fi = -1, id = -1, P = null, G = null, lv = 0, fast = 1, T = 6, pt = 0, first = false, won = false, held = false, pass = false, offT = 0, buzzed = 0;
+  let list = [], fi = -1, id = -1, P = null, G = null, lv = 0, fast = 1, T = 6, pt = 0, first = false, won = false, held = false, pass = false, offT = 0, buzzed = 0, heldT = 0, fx = 0, fy = 0;
   let banner = '', bannerT = 0, lives = 3, wins = 0, bag = [], lastId = -1, faster = 0, runLv = 0, runFast = 1;
   let ft = 0, finCards = null, worse = false, gk = 0, gT = 0, gm = {}, gShot = null, lastShot = null, gcard = null;
   const box = () => ({ ox: (W - 390) / 2, oy: (H - 560) / 2 });
@@ -11176,6 +11179,8 @@ Games.picnic = function (arg) {
   function launch(via) {   // 시계가 간다. via: 첫 손짓이 놀이에도 전해지는가
     go('play'); if (first) { book.seen |= 1 << id; pcSaveBook(book); } pass = !!via;
   }
+  const grab = () => held && /^(hold|drag|scrub)$/.test(P.hint.k);   // 누르거나 끄는 놀이는 대고 있는 손가락을 그대로 이어받는다
+  function take() { launch(true); G.down(fx, fy); }
   function settle() {   // 놀이가 끝났다
     won = !!G.done; go('after'); buzz(won ? [20, 40, 30] : 70); fire(won ? [660, 0.12, 'triangle', 1.6] : [200, 0.2, 'sawtooth', 0.6]);
   }
@@ -11197,8 +11202,8 @@ Games.picnic = function (arg) {
     return Object.assign(x, { win: true, act: () => start('picnic', 6), go: '사진 다 모았다!', also: back });
   }
   function finish() {   // 정류장 끝
-    book.done |= 1 << S; pcSaveBook(book); const s = PC_STOPS[S], nx = S === 3 ? null : PC_STOPS[S + 1];
-    end(s.name + ' 끝', withAll({ win: true, next: S === 3 ? 4 : S + 1, go: S === 3 ? '단체 사진 찍으러' : '다음 정류장으로', also: ['이 정류장 다시', 10 + S], say: s.bye, big: ' ', note: '앨범 ' + pcCount(book) + '/' + PC_N, four: c => pcFour(c, s.who, book, crew), shade: nx && (c => pcShade(c, nx.who, crew)) }));
+    book.done |= 1 << S; pcSaveBook(book); const s = PC_STOPS[S], q = pcNext(book, crew), nx = PC_STOPS[q.s];   // 이미 끝낸 정류장으로 잇지 않는다. 지도의 노란 단추와 같은 곳으로 간다
+    end(s.name + ' 끝', withAll({ win: true, next: q.s, act: q.s < 0 ? () => start('picnic', -1) : null, go: q.s < 0 ? '쉬지 않고 소풍' : q.s === 4 ? '단체 사진 찍으러' : '다음 정류장으로', also: ['이 정류장 다시', 10 + S], say: s.bye, big: ' ', note: '앨범 ' + pcCount(book) + '/' + PC_N, four: c => pcFour(c, s.who, book, crew), shade: nx && (c => pcShade(c, nx.who, crew)) }));
   }
   function finishOne() { end(CAST[id].name + ' 놀이 끝', withAll({ win: won, next: -1, say: won ? P.win : P.ng, big: won ? '기념사진' : '웃긴 사진', note: '앨범 ' + pcCount(book) + '/' + PC_N })); }
   function finishRun() { const pl = pcRunPlace(wins); end('쉬지 않고 소풍', withAll({ win: false, say: wins < 5 ? '도시락만 엎고 왔다.' : wins < 15 ? '꽤 멀리 갔다.' : wins < 30 ? '기사님이 지쳤다.' : '버스가 먼저 집에 갔다.', big: wins + '번', note: (pl ? pl + '\n' : '') + '찍은 사진 ' + shots + '장' })); }
@@ -11230,7 +11235,7 @@ Games.picnic = function (arg) {
     lastShot = arr; const n = arr.filter(v => v).length, a = arr.filter(v => v === 1).length, was = book.shot ? book.shot.filter(v => v === 1).length : -1; worse = false;
     if (gk === 3) { if (a >= was) { book.shot = arr; pcSaveBook(book); shots++; } else worse = true; }   // 더 잘 나온 사진(앞을 본 수가 많은 쪽)만 남긴다
     Object.values(who).forEach(o => { o.dy = 0; });
-    gcard = pcCard('gl' + (++pcLive), 1.6, 330, 300, () => [n + '명 중 ' + a + '명이 앞을 봤다', pcGroupLine(a, n)], a === n && n > 0, (g, sz) => { g.scale(sz / 390, sz / 390); pcCrowd(g, who, 0, false); });
+    delete pcCards['gl' + pcLive + '@1.6']; gcard = pcCard('gl' + (++pcLive), 1.6, 330, 300, () => [n + '명 중 ' + a + '명이 앞을 봤다', pcGroupLine(a, n)], a === n && n > 0, (g, sz) => { g.scale(sz / 390, sz / 390); pcCrowd(g, who, 0, false); });
     flash = 0.15; go('gphoto'); fire([900, 0.06, 'square', 0.5]); buzz(30);
   }
   function afterGroup() {
@@ -11248,13 +11253,13 @@ Games.picnic = function (arg) {
 
   // ── 해 나가는 일 ──
   function update(dt) {
-    t += dt; at += dt; if (scene === 'finale') ft += dt; if (bannerT > 0) bannerT -= dt; if (flash > 0) flash = Math.max(0, flash - dt); offT = held ? 0 : offT + dt;
+    t += dt; at += dt; if (scene === 'finale') ft += dt; if (bannerT > 0) bannerT -= dt; if (flash > 0) flash = Math.max(0, flash - dt); offT = held ? 0 : offT + dt; heldT = held ? heldT + dt : 0;
     if (ph === 'board') { if (at > 2.5) arrive(); }
     else if (ph === 'drive') { if (at > 1.2) say([PC_STOPS[S].hi], nextFriend); }
     else if (ph === 'talk') { if (at >= hold) adv(); }
     else if (ph === 'intro') {
       if (faster) faster = Math.max(0, faster - dt); if (first && G.demo) G.demo(at);   // 처음 기다리는 동안 놀이가 보여 줄 것이 있으면 부른다
-      const k = P.begin; if (k === 'off') { if (at >= (first ? 1.2 : 0.9) && offT >= 0.6) launch(false); } else if (!first && at >= 0.9) launch(false);
+      const k = P.begin; if (k === 'off') { if (at >= (first ? 1.2 : 0.9) && offT >= 0.6) launch(false); } else if (at >= (first ? 0.6 : 0.9)) { if (grab() && (!first || heldT >= 0.25)) take(); else if (!first) launch(false); }
     } else if (ph === 'play') {
       pt += dt; G.update(dt, pt);
       if (G.done !== null && G.done !== undefined) settle(); else if (pt >= T) { G.done = !!G.late; settle(); }
@@ -11270,18 +11275,19 @@ Games.picnic = function (arg) {
     }
   }
   function down(x, y) {
-    const b = box(), px = x - b.ox, py = y - b.oy, rest = offT, calmHand = at >= 0.6 && rest >= 0.3; held = true; pass = false; offT = 0;   // 두드리던 손이 사진·대사·소개를 삼키지 않게: 뜬 뒤 0.6초, 손이 0.3초 쉬어야 받는다
+    const b = box(), px = x - b.ox, py = y - b.oy, rest = offT, calmHand = at >= 0.6 && rest >= 0.3; held = true; pass = false; offT = 0; heldT = 0; fx = px; fy = py;   // 두드리던 손이 사진·대사·소개를 삼키지 않게: 뜬 뒤 0.6초, 손이 0.3초 쉬어야 받는다
     if (ph === 'play') { pass = true; G.down(px, py); }
-    else if (ph === 'intro' && first) { if (rest < 0.3) return; const k = P.begin; if (k === 'use') { launch(true); G.down(px, py); } else if (k === 'tap') launch(false); }
+    else if (ph === 'intro' && first) { if (rest < 0.3 && !(P.hint.k === 'mash' && at >= 0.6)) return;   // 두드리는 놀이는 쉬지 않고 두드려도 시작한다
+      const k = P.begin; if (k === 'off') return; if (k === 'use' || grab()) take(); else launch(false); }
     else if (ph === 'talk') { if (calmHand) adv(); } else if (ph === 'drive' || ph === 'board') { if (calmHand) { if (ph === 'board') arrive(); else say([PC_STOPS[S].hi], nextFriend); } }
     else if (ph === 'photo') { if (mode !== 'run' && calmHand) afterPhoto(); } else if (ph === 'gphoto') { if (calmHand) afterGroup(); }
     else if (ph === 'group') {
-      if (gk === 1 && Math.hypot(px - 195, py - 494) < 62) return shoot();
+      if (gk === 1 && Math.hypot(px - 195, py - 494) < 62) return gT >= 0.6 ? shoot() : null;   // 결과창 단추를 두 번 톡 한 손이 바로 찍지 않게
       gTap(px, py - 36);
     }
   }
-  function move(x, y) { if (pass && (ph === 'play' || ph === 'after')) { const b = box(); G.move(x - b.ox, y - b.oy); } }
-  function up() { held = false; if (pass) { pass = false; if ((ph === 'play' || ph === 'after') && G.up) G.up(); } }
+  function move(x, y) { const b = box(); fx = x - b.ox; fy = y - b.oy; if (pass && (ph === 'play' || ph === 'after')) G.move(fx, fy); }
+  function up(cut) { held = false; if (pass) { pass = false; if (ph === 'play' || ph === 'after') (cut || over()) && G.cancel ? G.cancel() : G.up(); } }   // 멈춤이나 기기가 손을 끊은 것은 뗀 것이 아니다(cancel)
 
   // ── 그리기 ──
   function drawStage(g, b) {
@@ -11401,7 +11407,7 @@ Games.picnic = function (arg) {
 
   hud(' ', ' '); begin();
   return {
-    update, draw, down, move, up, key() {}, unit: mode === 'run' ? '번' : '장', best: mode === 'run' ? 'picnic-run' : 'picnic-best', score: () => mode === 'run' ? wins : shots,
+    update, draw, down, move, up: () => up(), cancel: () => up(true), key() {}, unit: mode === 'run' ? '번' : '장', best: mode === 'run' ? 'picnic-run' : 'picnic-best', score: () => mode === 'run' ? wins : shots,
     mid: () => mode === 'run' ? wins + '번' : '사진 ' + pcCount(book) + '/' + PC_N,
     test: { layout: () => { const b = box(), w = wordAt(b), pb = $('pause').getBoundingClientRect(), c = clockRect(b); return { box: { x: b.ox, y: b.oy, w: 390, h: 560 }, plate: plateRect(b, w), clock: { x: c.x0, y: c.y, w: c.x1 - c.x0, h: c.h }, chip: chipShown(b) ? { x: 14, y: 16, w: 132, h: 40 } : null, pause: { x: pb.x / scale, y: pb.y / scale, w: pb.width / scale, h: pb.height / scale }, room: w.room, e: w.e }; }, rest: () => offT, who: gWho, clockF, banner: () => [banner, bannerT], word: wordK, wordAt: () => wordAt(box()), chip: () => chipShown(box()), box, pos: i => { const b = box(), q = gPos(i); return [b.ox + q[0], b.oy + 36 + q[1]]; }, count: gCount, st: () => ({ rest: offT, ph, at, t, scene, mode, S, list, fi, id, first, won, shots, pt, T, held, pass, lives, wins, lv, fast, gk, gT, li, lines, hs, lid, lastShot, book: pcBook(), crew, flash, faster }), G: () => G, gm: () => gm, shoot, skip: () => { at = 99; } },
   };
@@ -11418,10 +11424,10 @@ function pcRoof(g, t) {
 // ── 소풍 지도(#picnic)와 타기 화면 ──
 let pcDraft = null, pcEdit = false;
 const pcBusUp = () => { const f = pcFromMap; pcFromMap = false; f ? picnic() : menu(); };   // 지도에서 연 명단의 뒤로 가기는 지도로
-const pcUp = () => { if (!$('pcpop').hidden) return pcClose(); if (pcEdit) return picnic(); menu(); };
+const pcUp = () => { if (!$('pcpop').hidden) { pcClose(); return guard(); } if (pcEdit) return picnic(); menu(); };
 function picnic(edit) {
   openPage('picnic'); const b = pcBook(); pcEdit = !!edit; $('pcpop').hidden = true; $('pctitle').textContent = edit ? '내 얼굴' : '우리 반 소풍'; $('pcn').textContent = '';
-  pcFromMap = false; if (b.me && !edit && pcCount(b) >= PC_N && !(b.done >> 5 & 1)) return start('picnic', 6);   // 33장을 이미 다 모았으면 처음 들어올 때 끝 장면
+  pcFromMap = false; if (b.me && !edit && pcCount(b) >= PC_N && !(b.done >> 5 & 1) && !(name === 'picnic' && arg === 6)) return start('picnic', 6);   // 33장을 이미 다 모았으면 처음 들어올 때 끝 장면
   if (b.me && !edit) pcMap(b); else pcBoard(b, !!edit); $('picnic').scrollTop = 0;
 }
 // 지금 할 일: 열린 정류장 → 새 친구와 놀기 → 단체 사진 → 쉬지 않고 소풍
@@ -11460,8 +11466,8 @@ function pcOpen(n) {   // 정류장 칸을 누르면 크게 본다
   $('pcpop').innerHTML = '<div class="pcbox"><h3>' + (here ? CAST[n].name : '???') + '<em>' + (s + 1) + ' ' + PC_STOPS[s].name + '</em></h3>'
     + (here ? '<div class="pcpair"><div><canvas></canvas><i>기념사진</i></div><div><canvas></canvas><i>웃긴 사진</i></div></div><p>' + (P.word ? '「' + P.word + '」 ' + (P.ask || '') : '') + '</p><button id="pcsolo"' + (PC_PLAY[n] ? '' : ' disabled') + '>이 놀이만 하기</button>'
       : '<div class="pcpair one"><div><canvas></canvas><i>아직 안 탔어요</i></div></div><p>' + (bi >= 0 ? '타는 때: ' + BUS[bi][1] : '') + '</p>') + '<button id="pcx">닫기</button></div>';
-  const cs = [...$('pcpop').querySelectorAll('canvas')]; cs.forEach(c => { c.width = 264; c.height = 312; });
-  const draw = (c, card) => { const g = c.getContext('2d'); g.clearRect(0, 0, 264, 312); g.drawImage(card, 0, 0, 264, 264 * card.height / card.width); };
+  const cs = [...$('pcpop').querySelectorAll('canvas')]; cs.forEach(c => { c.width = 264; c.height = 336; });   // 글이 두 줄인 사진까지 다 들어가는 높이
+  const draw = (c, card) => { const g = c.getContext('2d'); g.clearRect(0, 0, 264, 336); g.drawImage(card, 0, 0, 264, 264 * card.height / card.width); };
   if (here) { draw(cs[0], m & 1 ? pcShotCard(n, true, 1) : pcBlankCard(n, true, 1)); draw(cs[1], m & 2 ? pcShotCard(n, false, 1) : pcBlankCard(n, true, 1)); } else draw(cs[0], pcBlankCard(n, false, 1));
   $('pcpop').dataset.n = n; $('pcpop').hidden = false;
 }
@@ -11839,6 +11845,7 @@ PC_PLAY[11] = {
     };
     o.down = () => { if (o.done !== null || S.ph !== 'ready') return; S.ph = 'open'; S.held = 0; beep(220, 0.08, 'sine', 0.05, 1.5); buzz(5); };
     o.move = () => {};
+    o.cancel = () => { if (S.ph === 'open') { S.ph = 'ready'; S.held = 0; S.r = 8; } };   // 멈춤: 벌리던 입을 다물 뿐 문 것으로 치지 않는다
     o.up = () => {
       if (S.ph !== 'open') return; const q = S.r / S.R; S.tries++; S.rel = S.now; S.rr = S.r;
       if (Math.abs(q - 1) <= TOL) { S.ph = 'chew'; S.res = 'ok'; pcaBurst(P, CX + 40, MY, 9, '#e7aa58', 210, 0.6, 9); pcaPut(P, CX + 40, MY - 120, 0, -50, '#e5484d', 0.9, 46, 'txt', '냠!'); shake(6); buzz([30, 20, 30]); beep(300, 0.16, 'square', 0.12, 0.5); o.done = true; }
@@ -12147,7 +12154,7 @@ PC_PLAY[8] = {
     o.update = (dt) => {
       S.go = true; const t = S.now += dt; pcaTail(o, t); if (o.done === null && t + S.pen >= TM) lose();
       for (const q of gulls) { q.hx += (q.hxT - q.hx) * Math.min(1, dt * 9); if (q.mt > 0) { q.mt -= dt; if (q.mt <= 0) q.mood = 0; } if (q.fly) { q.fx += q.fly.vx * dt; q.fy += q.fly.vy * dt; q.fly.vy -= 300 * dt; } }
-      if (o.done === true && !o.fl) { o.fl = 1; pcaBurst(P, gx(tgt), tgt.y - 40 * tgt.sc, 10, '#ffd23e', 240, 0.7, 12, 'star'); pcaPut(P, gx(tgt), tgt.y - 110, 0, -30, '#e5484d', 0.9, 46, 'txt', '찾았다!'); buzz([30, 30, 30]); beep(740, 0.2, 'triangle', 0.1, 1.5); }
+      if (o.done === true && !o.fl) { o.fl = 1; pcaBurst(P, gx(tgt), tgt.y - 40 * tgt.sc, 10, '#ffd23e', 240, 0.7, 12, 'star'); pcaPut(P, clamp(gx(tgt), 100, 290), tgt.y - 110, 0, -30, '#e5484d', 0.9, 46, 'txt', '찾았다!'); buzz([30, 30, 30]); beep(740, 0.2, 'triangle', 0.1, 1.5); }
       pcaStep(P, dt);
     };
     o.down = (x, y) => {
@@ -12158,7 +12165,7 @@ PC_PLAY[8] = {
         if (S.now < tgt.imm) return; S.hits++; tgt.imm = S.now + 0.3; pcaBurst(P, bx, tgt.y - 30 * tgt.sc, 7, '#fff', 150, 1.0, 9, 'feather'); shake(3); buzz(15); beep(300 + S.hits * 150, 0.1, 'square', 0.08);
         if (S.hits >= 3) { o.done = true; pcaPut(P, clamp(bx, 80, 310), tgt.y - 110, 0, -20, '#e5484d', 0.6, 40, 'txt', '들켰다!!'); return; }
         tgt.mood = 1; tgt.mt = 0.45; tgt.fl = S.now + 0.4; let d = x < bx ? 1 : -1, to = tgt.hx + d * rnd(80, 120); if (to < 46 || to > 346) { d = -d; to = tgt.hx + d * rnd(80, 120); } tgt.hxT = clamp(to, 46, 346);
-        pcaPut(P, clamp(bx, 80, 310), tgt.y - 90 * tgt.sc, 0, -40, '#e5484d', 0.8, S.hits === 1 ? 42 : 36, 'txt', S.hits === 1 ? '들켰다!' : '또 들켰다!'); return;
+        pcaPut(P, clamp(bx, 104, 286), tgt.y - 90 * tgt.sc, 0, -40, '#e5484d', 0.8, S.hits === 1 ? 42 : 36, 'txt', S.hits === 1 ? '들켰다!' : '또 들켰다!'); return;
       }
       S.wrong++; S.pen += 1; best.mood = 1; best.mt = 0.7; shake(4); buzz([25, 20, 25]); beep(160, 0.15, 'sawtooth', 0.09, 0.6); pcaPut(P, bx, best.y - 80 * best.sc, 0, -40, '#e5484d', 0.7, 40, 'txt', '꽥!'); pcaPut(P, bx + 40, best.y - 140, 0, -30, '#e5484d', 0.6, 26, 'txt', '-1');
       if (S.wrong >= 3) lose();
@@ -12238,7 +12245,7 @@ PC_PLAY[9] = {
       if (o.done === null) {
         S.vy += G * dt; S.y += S.vy * dt; if (S.ph === 'rise' && S.vy > 0) S.ph = 'fall';
         if (S.y >= FY && S.vy > 0) {
-          S.y = FY; (o.dbgc = o.dbgc || []).push([t, S.res]); pcaBurst(P, TX + rnd(-30, 30), FY + 14, 5, '#f0d9a0', 120, 0.4, 6);
+          S.y = FY; pcaBurst(P, TX + rnd(-30, 30), FY + 14, 5, '#f0d9a0', 120, 0.4, 6);
           if (S.res === 'hit') { S.hits++; S.hitT = t; S.gr = null; if (S.hits >= NH) o.done = true; else { bounce(HI[S.hits - 1], t); pcaBurst(P, TX, FY, 6, '#ffd23e', 200, 0.5, 11, 'star'); pcaPut(P, TX + 50, FY - 80, 20, -50, '#e5484d', 0.6, 30, 'txt', S.hits === 1 ? '좋아!' : '최고!'); shake(3); buzz(18); beep(420 + S.hits * 120, 0.12, 'triangle', 0.1, 1.5); } }
           else {
             const spoiled = S.res === 'early'; S.miss++; S.gr = { t0: t, ok: !spoiled, used: false };

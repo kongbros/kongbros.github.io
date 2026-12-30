@@ -326,6 +326,7 @@ PC_PLAY[11] = {
     };
     o.down = () => { if (o.done !== null || S.ph !== 'ready') return; S.ph = 'open'; S.held = 0; beep(220, 0.08, 'sine', 0.05, 1.5); buzz(5); };
     o.move = () => {};
+    o.cancel = () => { if (S.ph === 'open') { S.ph = 'ready'; S.held = 0; S.r = 8; } };   // 멈춤: 벌리던 입을 다물 뿐 문 것으로 치지 않는다
     o.up = () => {
       if (S.ph !== 'open') return; const q = S.r / S.R; S.tries++; S.rel = S.now; S.rr = S.r;
       if (Math.abs(q - 1) <= TOL) { S.ph = 'chew'; S.res = 'ok'; pcaBurst(P, CX + 40, MY, 9, '#e7aa58', 210, 0.6, 9); pcaPut(P, CX + 40, MY - 120, 0, -50, '#e5484d', 0.9, 46, 'txt', '냠!'); shake(6); buzz([30, 20, 30]); beep(300, 0.16, 'square', 0.12, 0.5); o.done = true; }
@@ -634,7 +635,7 @@ PC_PLAY[8] = {
     o.update = (dt) => {
       S.go = true; const t = S.now += dt; pcaTail(o, t); if (o.done === null && t + S.pen >= TM) lose();
       for (const q of gulls) { q.hx += (q.hxT - q.hx) * Math.min(1, dt * 9); if (q.mt > 0) { q.mt -= dt; if (q.mt <= 0) q.mood = 0; } if (q.fly) { q.fx += q.fly.vx * dt; q.fy += q.fly.vy * dt; q.fly.vy -= 300 * dt; } }
-      if (o.done === true && !o.fl) { o.fl = 1; pcaBurst(P, gx(tgt), tgt.y - 40 * tgt.sc, 10, '#ffd23e', 240, 0.7, 12, 'star'); pcaPut(P, gx(tgt), tgt.y - 110, 0, -30, '#e5484d', 0.9, 46, 'txt', '찾았다!'); buzz([30, 30, 30]); beep(740, 0.2, 'triangle', 0.1, 1.5); }
+      if (o.done === true && !o.fl) { o.fl = 1; pcaBurst(P, gx(tgt), tgt.y - 40 * tgt.sc, 10, '#ffd23e', 240, 0.7, 12, 'star'); pcaPut(P, clamp(gx(tgt), 100, 290), tgt.y - 110, 0, -30, '#e5484d', 0.9, 46, 'txt', '찾았다!'); buzz([30, 30, 30]); beep(740, 0.2, 'triangle', 0.1, 1.5); }
       pcaStep(P, dt);
     };
     o.down = (x, y) => {
@@ -645,7 +646,7 @@ PC_PLAY[8] = {
         if (S.now < tgt.imm) return; S.hits++; tgt.imm = S.now + 0.3; pcaBurst(P, bx, tgt.y - 30 * tgt.sc, 7, '#fff', 150, 1.0, 9, 'feather'); shake(3); buzz(15); beep(300 + S.hits * 150, 0.1, 'square', 0.08);
         if (S.hits >= 3) { o.done = true; pcaPut(P, clamp(bx, 80, 310), tgt.y - 110, 0, -20, '#e5484d', 0.6, 40, 'txt', '들켰다!!'); return; }
         tgt.mood = 1; tgt.mt = 0.45; tgt.fl = S.now + 0.4; let d = x < bx ? 1 : -1, to = tgt.hx + d * rnd(80, 120); if (to < 46 || to > 346) { d = -d; to = tgt.hx + d * rnd(80, 120); } tgt.hxT = clamp(to, 46, 346);
-        pcaPut(P, clamp(bx, 80, 310), tgt.y - 90 * tgt.sc, 0, -40, '#e5484d', 0.8, S.hits === 1 ? 42 : 36, 'txt', S.hits === 1 ? '들켰다!' : '또 들켰다!'); return;
+        pcaPut(P, clamp(bx, 104, 286), tgt.y - 90 * tgt.sc, 0, -40, '#e5484d', 0.8, S.hits === 1 ? 42 : 36, 'txt', S.hits === 1 ? '들켰다!' : '또 들켰다!'); return;
       }
       S.wrong++; S.pen += 1; best.mood = 1; best.mt = 0.7; shake(4); buzz([25, 20, 25]); beep(160, 0.15, 'sawtooth', 0.09, 0.6); pcaPut(P, bx, best.y - 80 * best.sc, 0, -40, '#e5484d', 0.7, 40, 'txt', '꽥!'); pcaPut(P, bx + 40, best.y - 140, 0, -30, '#e5484d', 0.6, 26, 'txt', '-1');
       if (S.wrong >= 3) lose();
@@ -725,7 +726,7 @@ PC_PLAY[9] = {
       if (o.done === null) {
         S.vy += G * dt; S.y += S.vy * dt; if (S.ph === 'rise' && S.vy > 0) S.ph = 'fall';
         if (S.y >= FY && S.vy > 0) {
-          S.y = FY; (o.dbgc = o.dbgc || []).push([t, S.res]); pcaBurst(P, TX + rnd(-30, 30), FY + 14, 5, '#f0d9a0', 120, 0.4, 6);
+          S.y = FY; pcaBurst(P, TX + rnd(-30, 30), FY + 14, 5, '#f0d9a0', 120, 0.4, 6);
           if (S.res === 'hit') { S.hits++; S.hitT = t; S.gr = null; if (S.hits >= NH) o.done = true; else { bounce(HI[S.hits - 1], t); pcaBurst(P, TX, FY, 6, '#ffd23e', 200, 0.5, 11, 'star'); pcaPut(P, TX + 50, FY - 80, 20, -50, '#e5484d', 0.6, 30, 'txt', S.hits === 1 ? '좋아!' : '최고!'); shake(3); buzz(18); beep(420 + S.hits * 120, 0.12, 'triangle', 0.1, 1.5); } }
           else {
             const spoiled = S.res === 'early'; S.miss++; S.gr = { t0: t, ok: !spoiled, used: false };
