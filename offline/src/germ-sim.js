@@ -62,16 +62,18 @@ const geBend = a => { a %= 6.2832; return a > 3.1416 ? a - 6.2832 : a < -3.1416 
 // ---- 실험 열둘. make는 배치, rule은 한 걸음마다 목표를 재는 일. 자리는 모두 접시 칸
 const geBlob = (s, n, x, y, w, more) => { for (let i = 0; i < n; i++) { const a = i * 2.4 + s.r(), d = w * Math.sqrt((i + 0.5) / n); s.cell({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, ...more }); } };
 const geSec = v => v.toFixed(1) + '초';
+const GE_DRIP = 1.5;   // 3번에서 국물이 저절로 떨어지는 사이(초)
+// use: 이 실험에서 손이 하는 일. k: light 빛, tap 톡, free 써도 되고 안 써도 됨, none 안 씀. path는 시범을 보이는 빛의 길
 const GE_LABS = [
   {
-    name: '첫 꼬물이', who: 8, open: '움직였다! 아니, 안 움직였다.', goal: '세 마리를 병에 넣기', rows: 1, spin: 9.4, when: ['al', 'li'], do: ['go'], ans: [['li', 'go']],
+    name: '첫 꼬물이', use: { k: 'light', w: '빛으로 병까지 끌고 간다', path: [[140, 287], [200, 60]] }, who: 8, open: '움직였다! 아니, 안 움직였다.', goal: '세 마리를 병에 넣기', rows: 1, spin: 9.4, when: ['al', 'li'], do: ['go'], ans: [['li', 'go']],
     win: '시키는 대로 했다. 딱 그대로.', hint: '늘 따라가라니까 따라갈 게 없대. 불빛은 있는데.', time: 40,
     hand: '고리는 맞아. 빛을 꼬물이 옆에 켜고 천천히 끌어 봐.',
     bonus: { w: '셋을 2초 안에 한꺼번에 넣기', ok: s => s.last - s.first <= 2, now: s => s.gone ? geSec(s.last - s.first) : '' },
     make(s) { s.need = 3; s.cell({ x: 55, y: 170 }); s.cell({ x: 60, y: 345 }); s.cell({ x: 305, y: 345 }); s.goal('jar', 200, 52, 28); }
   },
   {
-    name: '떡볶이 국물', who: 13, open: '책상에 흘렸다. 아깝다.', goal: '빨간 얼룩 다 먹기', rows: 2, when: ['al', 'li', 're'], do: ['go', 'ea'], ans: [['re', 'go'], ['re', 'ea']],
+    name: '떡볶이 국물', use: { k: 'free', w: '손은 안 써도 된다. 빛으로 몰아도 된다' }, who: 13, open: '책상에 흘렸다. 아깝다.', goal: '빨간 얼룩 다 먹기', rows: 2, when: ['al', 'li', 're'], do: ['go', 'ea'], ans: [['re', 'go'], ['re', 'ea']],
     win: '나보다 잘 먹는다.', hint: '입만 있으면 뭐 해. 거기까지 가야 먹지.', time: 40,
     hand: '고리는 맞아. 배고프니까 조금만 더 기다려.', also: [[['re', 'go'], ['al', 'ea']], [['li', 'go'], ['al', 'ea']], [['li', 'go'], ['re', 'ea']]],
     bonus: { w: '다섯 마리 다 다섯 입 넘게 먹기', ok: s => s.m.every(m => m.ate >= 5), now: s => s.m.filter(m => m.ate >= 5).length + '/5마리' },
@@ -83,17 +85,23 @@ const GE_LABS = [
     rule(s) { s.got = s.ate; if (!s.spots.some(p => p.food)) s.end(1); }, late: 'bell'
   },
   {
-    name: '스물네 마리', who: 7, open: '우리 반은 열여섯. 여덟이 더 필요해.', goal: '스물네 마리로 늘리기', rows: 3, tap: true, when: ['al', 're', 'fu'], do: ['go', 'ea', 'di'], ans: [['re', 'go'], ['re', 'ea'], ['al', 'di']],
-    win: '세 번 셌다. 스물넷 맞아.', hint: '접시를 톡톡 쳐 봐. 국물이 떨어져.', time: 45,
-    hand: '고리는 맞아. 배고픈 애 옆을 1초에 한 번씩 톡톡.', also: [[['re', 'go'], ['al', 'ea'], ['al', 'di']], [['re', 'go'], ['re', 'ea'], ['fu', 'di']], [['re', 'go'], ['al', 'ea'], ['fu', 'di']], [['re', 'go'], ['re', 'ea'], ['re', 'di']], [['re', 'go'], ['al', 'ea'], ['re', 'di']]],
-    bonus: { w: '29초 남기기', ok: s => s.left >= 29, now: s => '남은 ' + Math.floor(s.left) + '초' },
+    name: '스물네 마리', use: { k: 'tap', w: '손은 안 써도 된다. 톡톡 치면 빨라진다' }, who: 7, open: '우리 반은 열여섯. 여덟이 더 필요해.', goal: '스물네 마리로 늘리기', rows: 3, tap: true, when: ['al', 're', 'fu'], do: ['go', 'ea', 'di'], ans: [['re', 'go'], ['re', 'ea'], ['al', 'di']],
+    win: '세 번 셌다. 스물넷 맞아.', hint: '먹어야 나눈대. 찾아가고, 먹고, 나누고.', time: 45,
+    hand: '고리는 맞아. 배고픈 애 옆을 톡톡 치면 더 빨라.', also: [[['re', 'go'], ['al', 'ea'], ['al', 'di']], [['re', 'go'], ['re', 'ea'], ['fu', 'di']], [['re', 'go'], ['al', 'ea'], ['fu', 'di']], [['re', 'go'], ['re', 'ea'], ['re', 'di']], [['re', 'go'], ['al', 'ea'], ['re', 'di']]],
+    bonus: { w: '31초 남기기', ok: s => s.left >= 31, now: s => '남은 ' + Math.floor(s.left) + '초' },
     make(s) {
       s.need = 24; geBlob(s, 8, 180, 200, 130); for (let i = 0; i < 2; i++) s.spot('r', 120 + i * 120, 130 + s.r() * 140, { food: 1 });
     },
-    rule(s) { s.got = s.live(0); if (s.got >= s.need) s.end(1); }
+    // 국물은 저절로도 떨어진다. 고리만 맞으면 손 없이 끝까지 간다. 톡 치면 더 빨라 별을 받는다
+    rule(s, T) {
+      s.got = s.live(0); if (s.got >= s.need) return s.end(1);
+      T.drip = (T.drip === undefined ? 1 : T.drip) - GE_DT; if (T.drip > 0) return; T.drip = GE_DRIP;
+      let x, y, k = 0; do { x = 30 + s.r() * 300; y = 40 + s.r() * 320; } while (k++ < 12 && s.m.some(m => (m.x - x) ** 2 + (m.y - y) ** 2 < 40 * 40));
+      s.spot('r', x, y, { food: 1 }); s.ev.push({ k: 'drop', x, y, id: 0, auto: 1 });
+    }
   },
   {
-    name: '비누 조심', who: 15, open: '비누다. 침착해.', goal: '비누 사이를 지나 병까지 여덟 마리', rows: 2, when: ['al', 'li', 'bl'], do: ['go', 'ru'], ans: [['bl', 'ru'], ['li', 'go']],
+    name: '비누 조심', use: { k: 'light', w: '빛으로 비누 사이를 끌고 간다', path: [[72, 340], [70, 190], [190, 60], [318, 46]] }, who: 15, open: '비누다. 침착해.', goal: '비누 사이를 지나 병까지 여덟 마리', rows: 2, when: ['al', 'li', 'bl'], do: ['go', 'ru'], ans: [['bl', 'ru'], ['li', 'go']],
     win: '봐, 괜찮잖아.', hint: '위에 있는 줄부터 듣는대. 뭐가 더 급한지 봐.', time: 45,
     hand: '고리는 맞아. 비누가 지나간 다음에 빛을 옮겨. 천천히.',
     bonus: { w: '여덟 마리를 3초 안에 몰아넣기', ok: s => s.last - s.first <= 3, now: s => s.gone ? geSec(s.last - s.first) : '' },
@@ -104,7 +112,7 @@ const GE_LABS = [
     }
   },
   {
-    name: '이리 와', who: 10, open: '하나가 찾으면 다 같이 와야지.', goal: '숨은 파란 우유 다 먹기', rows: 4, quiet: 30, when: ['al', 're', 'bl'], do: ['go', 'ru', 'ea', 'mr'], ans: [['bl', 'ea'], ['bl', 'mr'], ['re', 'go'], ['al', 'ru']],
+    name: '이리 와', use: { k: 'none', w: '손은 안 쓴다. 지켜본다' }, who: 10, open: '하나가 찾으면 다 같이 와야지.', goal: '숨은 파란 우유 다 먹기', rows: 4, quiet: 30, when: ['al', 're', 'bl'], do: ['go', 'ru', 'ea', 'mr'], ans: [['bl', 'ea'], ['bl', 'mr'], ['re', 'go'], ['al', 'ru']],
     win: '부르니까 다 왔다.', hint: '찾은 애가 혼자 먹고 있어. 불러야 오지.', time: 45,
     hand: '고리는 맞아. 찾을 때까지 기다리면 돼. 이리 와서 기다려.',
     also: [[['bl', 'go'], ['bl', 'ea'], ['al', 'ru']], [['bl', 'go'], ['al', 'ea'], ['al', 'ru']], ...['al mr', 'bl mr', 're go'].flatMap(x => ['al', 'bl'].map(e => [['bl', 'go'], x.split(' '), [e, 'ea'], ['al', 'ru']])), [['al', 'ea'], ['bl', 'mr'], ['re', 'go'], ['al', 'ru']]],
@@ -119,7 +127,7 @@ const GE_LABS = [
       s.got = s.ate; if (!s.spots.some(p => p.food)) s.end(1); }, late: 'bell'
   },
   {
-    name: '낯선 손님', who: 11, open: '내 과자에 누가 있어. 한 입만 먹으라고 했는데.', goal: '낯선 세균 열 마리를 개수구로', rows: 2, when: ['al', 'li', 'st'], do: ['go', 'ru', 'mr'], ans: [['li', 'go'], ['al', 'mr']],
+    name: '낯선 손님', use: { k: 'light', w: '빛으로 손님을 꾀어 개수구로', path: [[72, 329], [150, 125], [290, 318]] }, who: 11, open: '내 과자에 누가 있어. 한 입만 먹으라고 했는데.', goal: '낯선 세균 열 마리를 개수구로', rows: 2, when: ['al', 'li', 'st'], do: ['go', 'ru', 'mr'], ans: [['li', 'go'], ['al', 'mr']],
     win: '줄 서서 나갔다.', hint: '손님을 눌러 봐. 빨간 걸 따라간다고 써 있어.', time: 45, foe: [['re', 'go']],
     hand: '고리는 맞아. 손님이 따라붙을 때까지 기다렸다 가.', also: [[['li', 'go'], ['li', 'mr']], [['li', 'go'], ['st', 'mr']], [['li', 'ru'], ['li', 'mr']]],
     bonus: { w: '한 줄로 세워 3초 안에 열 마리 내보내기', ok: s => s.last - s.first <= 3, now: s => s.gone ? geSec(s.last - s.first) : '' },
@@ -127,7 +135,7 @@ const GE_LABS = [
     rule(s) { if (s.got >= s.need) s.end(1); }
   },
   {
-    name: '벽의 금', who: 0, open: '소리 안 질렀어!!!!!', goal: '벽돌 벽의 금 메우기', rows: 2, when: ['al', 'li', 're', 'fr'], do: ['go', 'ru', 'ro'], ans: [['li', 'go'], ['re', 'ro']],
+    name: '벽의 금', use: { k: 'light', w: '빛으로 벽의 금까지 끌고 간다', path: [[183, 330], [180, 172]] }, who: 0, open: '소리 안 질렀어!!!!!', goal: '벽돌 벽의 금 메우기', rows: 2, when: ['al', 'li', 're', 'fr'], do: ['go', 'ru', 'ro'], ans: [['li', 'go'], ['re', 'ro']],
     win: '벽이 튼튼해졌다!!!!!', hint: '굳는 건 한 번뿐이야!!! 금 안은 빨갛던데!!!', time: 45, rocks: 1,
     hand: '고리는 맞아!!! 금 앞에서 빛을 잠깐 멈춰!!!', also: [[['li', 'ru'], ['re', 'ro']], [['al', 'ru'], ['re', 'ro']]],
     bonus: { w: '한 마리는 벽 너머로 보내기', ok: s => s.m.some(m => !m.stone && m.y < 150), now: s => s.m.filter(m => !m.stone && m.y < 150).length + '/1마리' },
@@ -143,7 +151,7 @@ const GE_LABS = [
     }
   },
   {
-    name: '정전', who: 2, open: '불 꺼졌어? 자도 돼?', goal: '온 접시를 한꺼번에 밝히기', rows: 2, when: ['al', 'li', 'fr'], do: ['go', 'ru', 'gl'], ans: [['li', 'gl'], ['al', 'ru']],
+    name: '정전', use: { k: 'light', w: '빛으로 어두운 애를 비춘다', path: [[60, 70], [300, 70], [300, 320], [60, 320]] }, who: 2, open: '불 꺼졌어? 자도 돼?', goal: '온 접시를 한꺼번에 밝히기', rows: 2, when: ['al', 'li', 'fr'], do: ['go', 'ru', 'gl'], ans: [['li', 'gl'], ['al', 'ru']],
     win: '눈부셔서 못 자겠다...', hint: '혼자 켠 불은 금방 꺼져... 옮겨 붙은 건 오래가던데...', time: 40, dark: 1,
     hand: '고리는 맞아... 어두운 애부터 하나씩 비춰...', also: [[['li', 'go'], ['li', 'gl']]],
     bonus: { w: '손전등은 5초만 켜기', ok: s => s.lampT <= 5, now: s => geSec(s.lampT) + '/5초' },
@@ -151,7 +159,7 @@ const GE_LABS = [
     rule(s, T) { s.got = s.m.filter(m => m.glow).length; T.hold = s.got >= s.need ? T.hold + GE_DT : 0; if (T.hold) T.full = 1; s.hold = T.hold ? Math.max(0, 1.5 - T.hold) : 0; if (T.hold > 1.5) s.end(1); }, late: 'dark'
   },
   {
-    name: '곰팡이', who: 1, open: '내 빵에 핀 곰팡이가 제일 크다. 좋은 거 아니야?', goal: '곰팡이 모두 없애기', rows: 3, when: ['al', 'li', 'st', 'fr'], do: ['go', 'ru', 'ea', 'di'], ans: [['st', 'go'], ['st', 'ea'], ['al', 'di']],
+    name: '곰팡이', use: { k: 'light', w: '빛으로 곰팡이를 몰아 준다', path: [[310, 60], [230, 100], [190, 90]] }, who: 1, open: '내 빵에 핀 곰팡이가 제일 크다. 좋은 거 아니야?', goal: '곰팡이 모두 없애기', rows: 3, when: ['al', 'li', 'st', 'fr'], do: ['go', 'ru', 'ea', 'di'], ans: [['st', 'go'], ['st', 'ea'], ['al', 'di']],
     win: '없애는 것도 내가 1등.', hint: '저건 빛을 싫어해. 몰아 주면 내 꼬물이가 1등으로 먹지.', time: 45, foe: [['li', 'ru'], ['fr', 'ru'], ['al', 'di']],
     hand: '고리는 맞아. 곰팡이 뒤에서 비춰서 내 쪽으로 몰아. 1등으로.', also: [[['st', 'go'], ['al', 'ea'], ['al', 'di']], [['st', 'go'], ['st', 'ea'], ['st', 'di']], [['st', 'go'], ['al', 'ea'], ['st', 'di']]],
     bonus: { w: '25초 남기기', ok: s => s.left >= 25, now: s => '남은 ' + Math.floor(s.left) + '초' },
@@ -159,7 +167,7 @@ const GE_LABS = [
     rule(s) { const n = s.live(1); s.need = s.ate + n; s.got = s.ate; if (!n) s.end(1); else if (s.m.length >= 30) { s.oops.push('flood'); s.ev.push({ k: 'oops', x: 180, y: 60, id: 'flood' }); s.end(-1, n > s.m.length / 2 ? 'mold' : 'flood'); } }, late: 'mold'
   },
   {
-    name: '새싹 지키기', who: 12, open: '비누 구름이 몰려온다. 새싹이 하나 있는데.', goal: '비누 물결에서 새싹 지키기', rows: 3, when: ['al', 'li', 'bl', 'fr'], do: ['go', 'ru', 'ro'], ans: [['li', 'go'], ['bl', 'ro']],
+    name: '새싹 지키기', use: { k: 'light', w: '빛으로 새싹 위에 모은다', path: [[81, 209], [180, 290]] }, who: 12, open: '비누 구름이 몰려온다. 새싹이 하나 있는데.', goal: '비누 물결에서 새싹 지키기', rows: 3, when: ['al', 'li', 'bl', 'fr'], do: ['go', 'ru', 'ro'], ans: [['li', 'go'], ['bl', 'ro']],
     win: '새싹은 몰랐다.', hint: '구름은 산에 걸리잖아. 미리 굳으면 산이 엉뚱한 데 생겨.', time: 40, rocks: 1,
     hand: '고리는 맞아. 새싹 바로 위에 모아 두고 구름을 기다려.', also: ['al go', 'al ru', 'fr go', 'fr ru', 'bl go', 'bl ru', 'li ro', 'fr ro'].map(x => [['li', 'go'], x.split(' '), ['bl', 'ro']]),   // 남는 줄에 무엇을 더해도 통한다
     bonus: { w: '세 마리는 안 굳고 남기기', ok: s => s.live(0) >= 3, now: s => s.live(0) + '/3마리' },
@@ -172,7 +180,7 @@ const GE_LABS = [
     }
   },
   {
-    name: '길잡이와 일꾼', who: 6, open: '높은음~ 낮은음~ 둘이 불러야 노래지~', goal: '얼룩 세 곳 지우기', kinds: 2, rows: [2, 2], when: [['al', 'li'], ['re', 'bl', 'fr']], do: [['go', 'mr'], ['go', 'ea']], ans: [[['li', 'go'], ['al', 'mr']], [['bl', 'ea'], ['re', 'go']]],
+    name: '길잡이와 일꾼', use: { k: 'light', w: '빛으로 길잡이를 끌고 다닌다', path: [[180, 330], [64, 215], [180, 85], [298, 190]] }, who: 6, open: '높은음~ 낮은음~ 둘이 불러야 노래지~', goal: '얼룩 세 곳 지우기', kinds: 2, rows: [2, 2], when: [['al', 'li'], ['re', 'bl', 'fr']], do: [['go', 'mr'], ['go', 'ea']], ans: [[['li', 'go'], ['al', 'mr']], [['bl', 'ea'], ['re', 'go']]],
     win: '둘이라서 됐다~', hint: '일꾼은 빛을 못 봐~ 길잡이가 뭘 흘리면 따라갈 텐데~', time: 45,
     hand: '고리는 맞아~ 길잡이를 얼룩 위에 세워 두고 기다려~', also: [[[['li', 'go'], ['li', 'mr']], [['bl', 'ea'], ['re', 'go']]]],
     bonus: { w: '27초 남기기', ok: s => s.left >= 27, now: s => '남은 ' + Math.floor(s.left) + '초' },
@@ -180,7 +188,7 @@ const GE_LABS = [
     rule(s) { s.got = s.ate; if (!s.spots.some(p => p.food)) s.end(1); }
   },
   {
-    name: '대청소 날', who: 8, open: '내일 과학실을 소독한대. 보내 줘야 해.', goal: '서른 마리 가운데 스무 마리를 창문으로', rows: 3, when: ['al', 'li', 're', 'bl', 'fr', 'st', 'fu'], do: ['go', 'ru', 'ea', 'di', 'mr', 'mb', 'ro', 'gl'], ans: [['bl', 'ru'], ['li', 'go']],
+    name: '대청소 날', use: { k: 'light', w: '빛으로 창문까지 끌고 간다', path: [[286, 320], [80, 300], [80, 165], [288, 60]] }, who: 8, open: '내일 과학실을 소독한대. 보내 줘야 해.', goal: '서른 마리 가운데 스무 마리를 창문으로', rows: 3, when: ['al', 'li', 're', 'bl', 'fr', 'st', 'fu'], do: ['go', 'ru', 'ea', 'di', 'mr', 'mb', 'ro', 'gl'], ans: [['bl', 'ru'], ['li', 'go']],
     win: '스무 마리. 두 번 셌어.', hint: '비누 조심하고, 빛 따라가고. 전에 다 해 본 거야.', time: 45, last: 1,
     hand: '고리는 맞아. 물결이 오면 빛을 멈추고, 지나가면 움직여.', also: [[['li', 'go'], ['bl', 'ro']]],
     bonus: { w: '셋까지만 잃기', ok: s => s.popped + s.stones + s.bitten <= 3, now: s => '잃은 꼬물이 ' + (s.popped + s.stones + s.bitten) + '/3' },

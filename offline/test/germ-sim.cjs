@@ -10,9 +10,10 @@ const { GE_LABS, GE_PALS, GE_OOPS, GE_WHY, geSim, geRnd } = G, DT = 1 / 30;
 
 // ---- 서투른 손전등 봇. 어디를 비출지 0.4초 늦게 따라가고 30px 안에서 흔들린다
 // lead 앞에서 끈다, herd 뒤에서 민다, spot 하나씩 찾아가 비춘다, hold 가운데를 비춘다, foe 낯선 것의 뒤를 비춘다
-const STYLES = l => (l === 2 ? ['tap'] : l === 7 ? ['spot', 'hold'] : l === 8 ? ['foe', 'lead', 'herd'] : ['lead', 'herd']);
+const STYLES = l => (l === 2 ? ['none', 'tap'] : l === 7 ? ['spot', 'hold'] : l === 8 ? ['foe', 'lead', 'herd'] : ['lead', 'herd']);
 const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 function hand(s, l, style, seed, wait) {
+  if (style === 'none') return () => {};   // 손을 안 댄다
   const fast = style === 'fast'; if (fast) style = 'lead';   // 곧장 끌고 가는 빠른 손
   if (style === 'tap') { const r = geRnd(seed * 31 + 5); let next = 0.8, q = null; return () => { if (!q && s.t >= next - 0.4) { const A = s.m.filter(m => !m.team), m = A[Math.floor(r() * A.length)]; if (m) q = { x: m.x, y: m.y }; } if (q && s.t >= next) { const a = r() * 6.283, d = 30 * Math.sqrt(r()); s.tap(q.x + Math.cos(a) * d, q.y + Math.sin(a) * d); q = null; next = s.t + 1.1; } }; }   // 배고파 보이는 꼬물이 곁을 톡톡
   const r = geRnd(seed * 31 + 5), late = []; let P = null, fing = null, anchor = 0, wob = { x: 0, y: 0 }, foe = 0, back = false, off = 0;
@@ -170,8 +171,9 @@ async function check(full, seat) {
     ok(o.win / o.n >= 0.95, no + '본보기 답이 서투른 손으로 200판 중 ' + pc(o.win / o.n) + ' 성공');
     ok(o.bad === 0, no + '판마다 끝이 있고 까닭에 글이 있다');
     ok(med(o) >= 15 && L.time <= 45, no + '길이 가운데값 ' + med(o).toFixed(1) + '초, 종 치는 시각 ' + L.time + '초');
-    // 별 둘째 조건: 본보기로 그냥 하면 30~75%. 방법을 알아야 되는 셋은 그 방법으로 잰다(1번과 6번은 다 모은 뒤 데려가기, 8번은 잠깐만 켜기)
-    const way = { 0: 'gather', 5: 'gather', 7: 'brief' }[l], b = way ? (await all([{ k: 'lab', l, p: L.ans, n: 50, s: 1, st: way }]))[0].bonus / 50 : o.bonus / o.n; ok(b >= 0.3 && (way || b <= 0.75) && L.bonus.w && L.hint, no + '별 둘째 조건 「' + L.bonus.w + '」 ' + pc(b) + (way ? '(방법을 알면. 그냥 하면 ' + pc(o.bonus / o.n) + ')' : ''));
+    ok(L.use && ['light', 'tap', 'free', 'none'].includes(L.use.k) && L.use.w.length <= 22 && (L.use.k !== 'light' || L.use.path.length > 1), no + '손이 하는 일이 적혀 있다: ' + (L.use || {}).w);
+    // 별 둘째 조건: 본보기로 그냥 하면 30~75%. 방법을 알아야 되는 넷은 그 방법으로 잰다(1번과 6번은 다 모은 뒤 데려가기, 3번은 톡톡 치기, 8번은 잠깐만 켜기)
+    const way = { 0: 'gather', 2: 'tap', 5: 'gather', 7: 'brief' }[l], b = way ? (await all([{ k: 'lab', l, p: L.ans, n: 50, s: 1, st: way }]))[0].bonus / 50 : o.bonus / o.n; ok(b >= 0.3 && (way || b <= 0.75) && L.bonus.w && L.hint, no + '별 둘째 조건 「' + L.bonus.w + '」 ' + pc(b) + (way ? '(방법을 알면. 그냥 하면 ' + pc(o.bonus / o.n) + ')' : ''));
     if (![1, 2, 4].includes(l)) { const late = await lab(l, 100, 5); ok(late.win >= 90, no + '빛을 5초 늦게 켜도 ' + late.win + '%'); }
     if (l) ok(w.rate <= 0.25, no + '고리 ' + w.T + '개 가운데 이기는 것 ' + pc(w.rate));
     if (l > 1) ok(w.W.length >= 2, no + '서로 다른 답 ' + w.W.length + '가지. ' + w.W.filter((c, i, A) => A.findIndex(q => q.st === c.st) === i).slice(0, 2).map(c => say(c.p)).join(' | '));

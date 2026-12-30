@@ -156,6 +156,14 @@ const SIZES = [[360, 640], [360, 780], [390, 844], [844, 390]];
   ok('사고 일지: 처음 나면 기록되고 일지 화면에 이름이 보임', await h.p.evaluate(() => { const o = JSON.parse(localStorage.getItem('busgame.germbook')).oops; geLab(); return (o & 2048) > 0 && [...document.querySelectorAll('#oops li:not(.no)')].some(l => l.textContent.includes('열중쉬어')); }));
   await h.c.close();
 
+  // ---- 손 안내: 빛을 쓰는 실험은 손을 댈 때까지 시간을 멈추고 시범을 보인다. 3번은 손 없이도 끝까지 간다
+  h = await mk(null, { germbook: { s: [], oops: 0, pals: 0, prog: { 3: [[['bl', 'ru'], ['li', 'go']]], 2: [[['re', 'go'], ['re', 'ea'], ['al', 'di']]], 5: [[['al', 'mr'], [null, null]]] }, end: 0 } });
+  const go2 = n => h.p.evaluate(n => { start('germ', n); cancelAnimationFrame(raf); step(1 / 30); game.test.release(); for (let i = 0; i < 300; i++) step(1 / 30); return [game.test.demo(), game.test.sim.t, game.test.phase, game.test.use()]; }, n);
+  let q2 = await go2(3); ok('4번: 손을 댈 때까지 시간이 멈추고 시범이 나옴', q2[0] && q2[1] === 0 && q2[2] === 'run', q2.join());
+  L = await h.lay(); await h.T('touchStart', L.plate.x + 80, L.plate.y + 200); q2 = await h.p.evaluate(() => { for (let i = 0; i < 30; i++) step(1 / 30); return [game.test.demo(), game.test.sim.t]; }); ok('손을 대면 시범이 걷히고 시간이 감', !q2[0] && q2[1] > 0.5, q2.join()); await h.T('touchEnd');
+  q2 = await go2(5); ok('빛을 보는 줄이 없으면 멈추지 않고 그렇다고 말함', !q2[0] && q2[1] > 0 && q2[3] === '빛을 보는 줄이 아직 없다', q2.join());
+  q2 = await go2(2); q2 = await h.p.evaluate(() => { for (let i = 0; i < 1200 && game.test.phase === 'run'; i++) step(1 / 30); return game.test.phase; }); ok('3번: 고리만 맞으면 손을 안 대도 성공', q2 === 'win', q2); await h.c.close();
+
   // ---- 2라운드: 3번 손가락, 고리 고르기, 연습 안내, 문장부호, 틀린 고리/맞는 고리의 힌트, 접시 아래 빛, 대회 뒤 칸
   h = await mk(null, { germbook: { s: Array(12).fill(1), oops: 0, pals: 0, prog: {}, end: 0 } });
   await h.p.evaluate(() => { start('germ', 2); cancelAnimationFrame(raf); }); await h.p.waitForTimeout(300); await h.fill([['re', 'go']]);

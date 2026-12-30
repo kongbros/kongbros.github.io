@@ -241,7 +241,10 @@ Games.germ = function (arg) {
   const sentFor = k => rings[k].map(geSentence);
   let phase = 'edit', phaseT = 0, sel = 0, side = 0, progA = null, t = 0, sim = null, acc = 0, loops = 0, lightOn = false, lightAt = null, touched = false, popAt = -9, trayOff = 0, runs = 0, fails = 0, finMade = 0;
   let toast = null, peek = null, tool = '', drag = null, rowDrag = null, press = null, lastBuzz = -9, fx = [], pad = null, lit = cfg.map(c => Array(c.rows + baseRows.length).fill(0)), hearTot = [], topRow = [], hearN = cfg.map(c => Array(c.rows + baseRows.length).fill(0)), liAt = -9, freshAt = {}, lastUp = -9, showAt = -9, acts = [], prevAct = {}, zoom = null, bothAt = -1, tailSeen = false, parade = null, relAt = -9, guideT = 0, slotPop = {}, hintT = 0, say = '', sayT = 0, fin = null, prevSig = sig();
-  let LY = null, shake1 = 0, ratioT = 0, tapsDone = 0, btnPulse = -9, lastTapT = -9, waveArrow = null, autoAt = -9;
+  let LY = null, shake1 = 0, ratioT = 0, tapsDone = 0, btnPulse = -9, lastTapT = -9, waveArrow = null, autoAt = -9, demoDone = false, demoT = 0;
+  const seesLight = () => rings.some(R => R.some(q => q[0] === 'li' && q[1])), wantsLight = L && cfg.some(c => c.ans.some(a => a[0] === 'li'));
+  // 빛을 쓰는 실험을 아직 못 깼으면, 풀어놓은 뒤 손을 댈 때까지 시간을 멈추고 끄는 손을 보여 준다. 빛을 보는 줄이 없는 고리는 멈추지 않는다(손을 대도 소용없다)
+  const demoOn = () => mode === 'lab' && phase === 'run' && !demoDone && !!L.use.path && !(book.s[no] & 1) && (!wantsLight || seesLight());
   const okMercy = () => { const m = mercyAt('germ'); return m[0] === no ? m[1] : 0; };
   if (L && !book.s[no]) toast = { text: L.open, face: L.who, t: 0, ttl: 3, kind: 'say' };
   const tut = () => mode === 'lab' && no === 0 && !book.s[0];
@@ -298,7 +301,7 @@ Games.germ = function (arg) {
   function onEv(e) {
     const [x, y] = screen(e.x, e.y), k = e.k;
     if (k === 'eat') { spark(x, y, '#ff9d8a', 4, 40, 0.4); bz(8, 0.35); }
-    else if (k === 'drop') { ring(x, y, '#ff9d8a', 20); spark(x, y, '#ff9d8a', 6, 60, 0.45); bz(8, 0.2); }
+    else if (k === 'drop') { if (e.auto) ring(x, y, '#ff9d8a', 14); else { ring(x, y, '#ff9d8a', 20); spark(x, y, '#ff9d8a', 6, 60, 0.45); bz(8, 0.2); } }
     else if (k === 'lick') spark(x, y, '#ffffff', 3, 30, 0.3);
     else if (k === 'split') { ring(x, y, '#ffffff', 22); spark(x, y, '#ffe9a8', 5, 60, 0.5); bz(10, 0.3); beep(520, 0.07, 'triangle', 0.04, 1.4); }
     else if (k === 'pop') { for (let i = 0; i < 8; i++) { const a = i * 0.785, v = 50 + Math.random() * 40; fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, m: 0.55, r: 3 + Math.random() * 3, c: 'rgba(255,255,255,.95)', k: 'bub' }); } ring(x, y, '#bfe3ff', 24); if (phase === 'run') { shake(4); bz(25, 0.15); beep(180, 0.1, 'sine', 0.06, 0.5); } }
@@ -506,6 +509,7 @@ Games.germ = function (arg) {
     if (zoom && (zoom.t += dt) > 0.8) zoom = null; if (waveArrow && (waveArrow.t += dt) > 1.6) waveArrow = null;
     if (tut() && !liOut && bothAt >= 0 && t - bothAt > (tailSeen ? 1.5 : 4)) { liOut = true; liAt = t; toast = { text: '늘 따라가래. 뭘?', face: 8, t: 0, ttl: 4, kind: 'say' }; }
     if (phase === 'edit') { pump(dt); if (sim.done || (sim.t >= 6 && mode !== 'play' && !lightOn && t - lastUp > 3)) { restart(); loops++; } }
+    else if (demoOn()) { if (lightOn) demoDone = true; else demoT += dt; }
     else if (phase === 'run') {
       pump(dt);
       if ((mode === 'two' || mode === 'cup') && sim.cnt) { const a = sim.cnt[0], b = sim.cnt[1]; ratioT = a > 0 && b > 0 && (a > 5 * b || b > 5 * a) ? ratioT + dt : 0; if (ratioT > 5) sim.end(a > b ? 1 : -1, 'less'); }
@@ -671,7 +675,7 @@ Games.germ = function (arg) {
   function tutor() {
     if (mode !== 'lab' || no !== 0 || book.s[0] || phase === 'fail' || touchedOnce) return null; const r0 = rings[0][0], T = LY.tray.items, at = (d, key) => { const it = T.find(i => !!i.d === !!d && i.key === key); return it && [it.x + it.w / 2, it.y + 26]; };
     if (phase === 'edit') { if (!liOut) { if (!r0[0]) return at(0, 'al'); if (!r0[1]) return at(1, 'go'); return null; } if (r0[0] !== 'li') return at(0, 'li'); if (!r0[1]) return at(1, 'go'); return [LY.btn.x + LY.btn.w / 2, LY.btn.y + 34]; }
-    if (phase === 'run') { const m = sim.m[0]; if (!m) return null; const [x, y] = screen(m.x, m.y); return [x, y + 46 * LY.plate.s + 6, 1]; }
+    if (phase === 'run' && !demoOn()) { const m = sim.m[0]; if (!m) return null; const [x, y] = screen(m.x, m.y); return [x, y + 46 * LY.plate.s + 6, 1]; }
     return null;
   }
   let touchedOnce = false;
@@ -680,12 +684,29 @@ Games.germ = function (arg) {
     const m = sim.m.find(q => q.team === 0); if (!m) return; const [x, y] = screen(clamp(m.x + 34, 20, 340), clamp(m.y + 26, 20, 380)), k = (t % 1.2) / 1.2;
     geHand(g, x + 6, y + 30 - (k < 0.4 ? 14 * (1 - k / 0.4) : 0), k > 0.4 && k < 0.8 ? (k - 0.4) / 0.4 : 0);
   }
+  // 이 실험에서 손이 하는 일. 접시 위 가장자리에 늘 붙어 있다
+  function useText() { const R = rings.flat(); return wantsLight && !seesLight() && R.some(full) && liOut ? '빛을 보는 줄이 아직 없다' : L.use.w; }
+  function drawUse(g) {
+    if (mode !== 'lab' || phase === 'parade' || phase === 'win' || phase === 'fail') return; const P = LY.plate, k = L.use.k, tx = useText(), hot = k === 'light' || k === 'tap';
+    g.save(); let f = 17; do g.font = '700 ' + f + 'px Gaegu'; while (g.measureText(tx).width > P.w - 62 && f-- > 12); const w = g.measureText(tx).width + 46, x = P.x + 10, y = Math.max(LY.bar.y + LY.bar.h + 1, P.y - 9), h = 25;
+    pill(g, x, y, w, h, hot ? '#fff3a8' : '#dfeaf3', GE_INK); g.save(); g.beginPath(); g.rect(x, y + 1, 32, h - 2); g.clip(); g.translate(x + 17, y + 10); g.scale(0.42, 0.42); g.globalAlpha = k === 'none' ? 0.45 : 1; geHand(g, 0, 0, 0); g.restore();
+    if (k === 'none') { g.strokeStyle = '#d9534a'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(x + 9, y + 20); g.lineTo(x + 26, y + 5); g.stroke(); }
+    g.fillStyle = GE_INK; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(tx, x + 34, y + h / 2 + 1); g.restore();
+  }
+  // 시범: 빛이 갈 길을 점선으로 긋고, 손가락이 그 길을 끈다
+  function drawDemo(g) {
+    if (!demoOn() || lightOn) return; const W2 = L.use.path, len = W2.slice(1).map((p, i) => Math.hypot(p[0] - W2[i][0], p[1] - W2[i][1])), all = len.reduce((a, b) => a + b, 0), T = Math.max(1.6, all / 150), u = demoT % (T + 0.9);
+    let d = clamp((u - 0.4) / T, 0, 1) * all, i = 0; while (i < len.length - 1 && d > len[i]) d -= len[i++]; const q = d / len[i], px = W2[i][0] + (W2[i + 1][0] - W2[i][0]) * q, py = W2[i][1] + (W2[i + 1][1] - W2[i][1]) * q, [x, y] = screen(px, py), P = LY.plate;
+    g.save(); g.strokeStyle = 'rgba(214,150,20,.75)'; g.lineWidth = 3; g.setLineDash([3, 9]); g.lineCap = 'round'; g.beginPath(); W2.forEach((p, n) => g[n ? 'lineTo' : 'moveTo'](...screen(p[0], p[1]))); g.stroke(); g.setLineDash([]);
+    geDot(g, x, y, 34 * P.s, 'rgba(255,226,110,.5)'); geDot(g, x, y, 7, '#fffbe0', '#e0a21a', 2.5); geHand(g, x + 4, y + 46 * P.s, 0);
+    g.font = '700 18px Gaegu'; g.textAlign = 'center'; g.textBaseline = 'middle'; const tx = '손을 대고 이렇게 끌면 시작한다', w = Math.min(P.w - 12, g.measureText(tx).width + 28); pill(g, P.x + (P.w - w) / 2, P.y + P.h - 38, w, 30, '#fff', GE_INK); g.fillStyle = GE_INK; g.fillText(tx, P.x + P.w / 2, P.y + P.h - 22, w - 12); g.restore();
+  }
   function draw() {
     const g = cx; g.save(); g.scale(zoomOut() / scale, zoomOut() / scale); LY = lay(); const Wc = LY.Wc, Hc = LY.Hc;
     const bg = g.createLinearGradient(0, 0, 0, Hc); bg.addColorStop(0, '#1d3158'); bg.addColorStop(1, '#101b34'); g.fillStyle = bg; g.fillRect(0, 0, Wc, Hc); g.strokeStyle = 'rgba(140,180,225,.06)'; g.lineWidth = 1; for (let x = 0; x < Wc; x += 26) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, Hc); g.stroke(); } for (let y = 0; y < Hc; y += 26) { g.beginPath(); g.moveTo(0, y); g.lineTo(Wc, y); g.stroke(); }
     if (phase === 'bridge') { drawBridge(g, Wc, Hc); g.restore(); return; }
     if (phase === 'final') { drawFinal(g, Wc, Hc); g.restore(); return; }
-    drawBar(g); drawPlate(g, sim); drawRibbon(g); drawPeek(g); drawToast(g);
+    drawBar(g); drawPlate(g, sim); if (!demoOn()) drawRibbon(g); drawUse(g); drawDemo(g); drawPeek(g); drawToast(g);
     const ra = phase === 'edit' ? 1 : phase === 'fail' ? 1 : 1; for (let k = 0; k < cfg.length; k++) drawRing(g, k, ra); drawTray(g, 1 - trayOff); drawSide(g);
     if (drag && (drag.from === 'tray' || press && press.moved)) { const pw = LY.pw + 8, sl = near(drag.x, drag.y - 34); if (sl && sl.d === drag.d && allowed(sl.k, drag.d, drag.key)) { const r = LY.rings[sl.k].rows[sl.i], x = drag.d ? r.dx : r.wx; gePath(g, drag.d, x, r.y, r.sw, r.h, 9, 6); g.strokeStyle = '#ffd23e'; g.lineWidth = 3.5; g.stroke(); } if (press && press.moved) gePiece(g, drag.d, drag.key, drag.x - pw / 2, drag.y - 34 - 25, pw, 50, { sc: 1.1, row: false }); }
     tapHint(g); const h = tutor(); if (h && !drag && !lightOn) { const k = (hintT % 2.2) / 2.2, near2 = k < 0.45 ? 1 - Math.pow(1 - k / 0.45, 3) : 1; geHand(g, h[0] + 26 * (1 - near2), h[1] + 56 * (1 - near2), k > 0.45 && k < 0.8 ? (k - 0.45) / 0.35 : 0); }
@@ -715,7 +736,7 @@ Games.germ = function (arg) {
     update, draw, score: () => 0, unit: '', best: 'germbest', mid: () => (L ? L.name : '꼬물이'), key() {},
     down(x, y) { press0(x, y); if (press && press.k === 'light') touchedOnce = true; },
     move: move0, up: () => (over() ? drop0() : up0()), cancel: drop0,
-    test: { tapHint: () => mode === 'lab' && !!L.tap && (phase === 'edit' || phase === 'run') && tapsDone < 2 && sim.t >= 1.5 && t - lastTapT >= 1.5, light: () => lightOn, pulse: () => btnPulse > 0 && t - btnPulse < 4, hand: (x, y) => { lightOn = x != null; lightAt = x == null ? null : [x, y]; if (x != null) touchedOnce = true; }, get phase() { return phase; }, get sim() { return sim; }, rings: () => rings, lay: () => (LY = lay()), cfg, book: () => book, sel: () => sel, setSel: k => { sel = k; }, release, fix, fin: () => fin, toast: () => toast, lit: () => lit, drag: () => drag, fails: () => fails, mode, no, dump: () => ({ phase, t, fx: fx.length }), winNow, failNow, afterWin, startFinal, sigOf: sig },
+    test: { demo: demoOn, use: () => (L ? useText() : ''), tapHint: () => mode === 'lab' && !!L.tap && (phase === 'edit' || phase === 'run') && tapsDone < 2 && sim.t >= 1.5 && t - lastTapT >= 1.5, light: () => lightOn, pulse: () => btnPulse > 0 && t - btnPulse < 4, hand: (x, y) => { lightOn = x != null; lightAt = x == null ? null : [x, y]; if (x != null) touchedOnce = true; }, get phase() { return phase; }, get sim() { return sim; }, rings: () => rings, lay: () => (LY = lay()), cfg, book: () => book, sel: () => sel, setSel: k => { sel = k; }, release, fix, fin: () => fin, toast: () => toast, lit: () => lit, drag: () => drag, fails: () => fails, mode, no, dump: () => ({ phase, t, fx: fx.length }), winNow, failNow, afterWin, startFinal, sigOf: sig },
   };
   return api;
 };
