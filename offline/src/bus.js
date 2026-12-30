@@ -8,6 +8,7 @@ const BUS_GAMES = {   // 게임마다 [성공한 적이 있나, 모은 별]
   dash: () => { const b = dhBook(); return [b.lap > 0, 0, b.got.length - 1]; },
   clue: () => { const s = clBook().s; return [s.some(m => m & 1), s.reduce((a, m) => a + clStars(m), 0)]; },
   magic: () => { const b = mgBook(); return [b.s.some(m => m & 1), mgStars(b)]; },
+  germ: () => { const s = geBook().s; return [s.some(m => m & 1), s.reduce((a, m) => a + (m & 1) + (m >> 1 & 1) + (m >> 2 & 1), 0)]; },
   puzzle: () => { const n = pzStars(); return [n > 0, n]; },
   sandwich: () => { const b = (JSON.parse(localStorage.getItem('runsandwich.v1')) || {}).best || []; return [b.some(n => n >= 3), b.reduce((a, n) => a + (+n || 0), 0)]; },
 };

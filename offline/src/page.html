@@ -50,6 +50,7 @@ h1 { font-size:28px; font-weight:400; line-height:1.05; }
 .card { display:grid; grid-template-columns:auto 1fr; column-gap:8px; align-items:baseline; background:var(--navy); border-radius:14px; padding:4px 14px 5px; transition:transform .12s; }
 .route:active .card { transform:scale(.98); }
 .card b { font-weight:400; font-size:24px; line-height:1.15; white-space:nowrap; }
+.route[data-game=germ] .card b { font-size:20px; letter-spacing:-.03em; }
 .card em { font-style:normal; font-size:16px; color:var(--yellow); text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; } .card em.new { justify-self:end; background:var(--red); color:#fff; border-radius:9px; padding:1px 8px; }
 .card span { grid-column:1/-1; font-size:15px; line-height:1.25; color:#cfdcf7; margin-top:1px; } .card i { font-style:normal; color:#8fb0ef; margin-right:7px; }
 #party { display:block; color:#1d2233; background:#ffc93c; border-radius:14px; padding:12px 16px; margin:0 0 16px; text-decoration:none; font-size:16px; line-height:1.4; } #party b { display:block; font-size:21px; font-weight:400; }
@@ -118,6 +119,20 @@ h1 { font-size:28px; font-weight:400; line-height:1.05; }
 #hud.ink.dim #extra { color:#fff; }
 
 /* ── 지우개똥 대왕: 지도 ── */
+/* ── 꼬물이는 시키는 대로: 과학실 ── */
+#lab { background:#16233f radial-gradient(circle at 20% 0,rgba(120,170,220,.16),transparent 55%); color:#e4f2fb; word-break:keep-all; background-image:linear-gradient(rgba(140,180,225,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(140,180,225,.07) 1px,transparent 1px); background-size:26px 26px; }
+#lab header button { color:inherit; } #lab header h2 { color:#e4f2fb; } #lab h3 { font-weight:400; font-size:21px; margin:18px 0 6px; color:#ffdcb8; display:flex; align-items:center; gap:8px; } #lab h3::after { content:''; flex:1; height:2px; background:repeating-linear-gradient(90deg,#4d6a96 0 8px,transparent 8px 14px); }
+#labtop { display:flex; align-items:center; gap:10px; margin:8px 0 0; } #labtop canvas { width:66px; height:66px; flex:none; } #labsay { flex:1; font:700 21px/1.25 Gaegu,'Do Hyeon',sans-serif; color:#fff3df; }
+#labs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+#labs button { display:flex; flex-direction:column; align-items:center; gap:2px; padding:7px 3px 8px; min-height:44px; border-radius:14px; border:3px solid #4d6a96; background:rgba(226,240,250,.08); color:#e4f2fb; font-size:16px; line-height:1.15; text-align:center; }
+#labs button.lit { border-color:#cfe6f3; background:rgba(226,240,250,.16); } #labs button.now { border-color:#ffd23e; box-shadow:0 0 0 3px rgba(255,210,62,.35); } #labs button:disabled { border-style:dashed; border-color:#3a527a; background:transparent; color:#7f97bd; }
+#labs canvas { width:100%; max-width:92px; height:auto; aspect-ratio:1; display:block; } #labs b { font-weight:400; } #labs i { display:flex; gap:4px; min-height:12px; } #labs u { width:12px; height:12px; background:#46618d; clip-path:polygon(50% 0,63% 36%,100% 38%,70% 60%,80% 97%,50% 75%,20% 97%,30% 60%,0 38%,37% 36%); } #labs u.on { background:#ffd23e; }
+#oops { list-style:none; padding:0; display:grid; gap:6px; } #oops li { min-height:46px; display:flex; flex-direction:column; justify-content:center; padding:6px 12px 7px; border-radius:6px 12px 8px 12px; background:#f2ead2; color:#3b3248; border-left:6px solid #d96b5a; font-size:19px; line-height:1.2; position:relative; }
+#oops li span { font:700 18px/1.2 Gaegu,'Do Hyeon',sans-serif; color:#7a6b64; } #oops li.no { background:#d9d1bc; color:#8b8272; border-left-color:#b9ae94; border-style:dashed; border-width:2px 2px 2px 6px; border-color:#b9ae94; } #oops li.no b { letter-spacing:3px; font-weight:400; filter:blur(3.4px); user-select:none; } #oops li.no span { color:#6b6358; } #oops li.no::after { content:'?'; position:absolute; right:14px; top:6px; font:700 30px Gaegu,sans-serif; color:#a89d83; }
+#cupsay { font:700 19px/1.25 Gaegu,'Do Hyeon',sans-serif; color:#d3e4f3; margin:0 0 8px; } #cup { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }
+#cup button { display:flex; flex-direction:column; align-items:center; padding:5px 2px 6px; min-height:44px; border-radius:12px; border:3px solid #4d6a96; background:rgba(226,240,250,.1); color:#e4f2fb; font-size:15px; position:relative; } #cup button canvas { width:100%; max-width:62px; height:auto; aspect-ratio:1; } #cup button:disabled { border-style:dashed; border-color:#3a527a; opacity:.55; } #cup button.won { border-color:#ffd23e; background:rgba(255,210,62,.15); }
+#labmore { display:grid; grid-template-columns:1fr 1fr; gap:9px; } #labmore button { min-height:56px; border-radius:14px; background:#cfe6f3; color:#16233f; font-size:21px; } #labmore button:disabled { background:transparent; border:2px dashed #4d6a96; color:#7f97bd; font-size:16px; }
+
 /* 달그락 마법학교 */
 #night { background:#241a3c; color:#fff1d2; word-break:keep-all; } #night header button { color:inherit; } #night header h2 { color:#fff1d2; }
 #ojol { display:flex; align-items:center; gap:10px; margin:10px 0 2px; } #ojol canvas { width:58px; height:58px; flex:none; } #ojolsay { flex:1; font:700 21px/1.2 Gaegu; color:#fff1d2; } #nightrec { font:700 17px Gaegu; color:#cdbfe8; text-align:right; white-space:nowrap; }
@@ -314,6 +329,10 @@ h1 { font-size:28px; font-weight:400; line-height:1.05; }
       <span class="stop"><svg viewBox="0 0 44 44"><path fill="#2f6b55" d="M0 0h44v44H0z"/><path d="M6 8h11M6 13h7" stroke="#cfe8dc" stroke-width="2" stroke-linecap="round"/><path d="M24 22v9M24 24l-8-7M24 24l9-5 2-7M24 31l-7 7M24 31l8 5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="15" r="6" fill="#ffdfc0" stroke="#fff" stroke-width="2.4"/></svg></span>
       <span class="card"><b>쌤 몰래 댄스</b><em id="best-dance"></em><span><i>음악 시간</i>누르면 춤, 떼면 얼음</span></span>
     </a>
+    <a class="route" data-game="germ" href="https://kongbros.github.io/offline/?go=germ">
+      <span class="stop"><svg viewBox="0 0 44 44"><rect width="44" height="44" fill="#16233f"/><circle cx="22" cy="22" r="17" fill="#cfe6f3" stroke="#e8f4fb" stroke-width="3"/><circle cx="22" cy="22" r="12" fill="#b9d6e8"/><path d="M13 25q-1-8 8-9 9-1 10 7 0 7-9 7-8 0-9-5z" fill="#ffc9a8" stroke="#fff3df" stroke-width="1.8" stroke-linejoin="round"/><circle cx="19" cy="22" r="2.3" fill="#16233f"/><circle cx="26" cy="22" r="2.3" fill="#16233f"/><path d="M20 27q3 2.5 6 0" fill="none" stroke="#16233f" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+      <span class="card"><b>꼬물이는 시키는 대로</b><em id="best-germ"></em><span><i>과학 시간</i>끼운 대로만 한다</span></span>
+    </a>
     <a class="route" data-game="roll" href="https://kongbros.github.io/offline/?go=roll">
       <span class="stop"><svg viewBox="0 0 44 44"><path fill="#f7f8f3" d="M0 0h44v44H0z"/><path d="M0 14h44M0 30h44" stroke="#bcd5e0"/><g stroke="#2b3a67" stroke-width="2.4" stroke-linecap="round"><path d="M12 13l4 4M32 11l-4 5M37 26h-5M10 33l4-3" /><path d="M22 11c8 0 13 5 13 12s-5 12-13 12S9 30 9 23s5-12 13-12z" fill="#d8b9c4"/></g><circle cx="18" cy="21" r="2" fill="#2b3a67"/><circle cx="27" cy="21" r="2" fill="#2b3a67"/><path d="M19 27q3.5 3.5 7 0" fill="none" stroke="#2b3a67" stroke-width="2.2" stroke-linecap="round"/></svg></span>
       <span class="card"><b>지우개똥 대왕</b><em id="best-roll"></em><span><i>청소 시간</i>밀어서 굴리면 커진다</span></span>
@@ -386,6 +405,15 @@ h1 { font-size:28px; font-weight:400; line-height:1.05; }
 </div></section>
 
 <!-- 우리 반 버스: 명단 -->
+<section id="lab" class="scr" hidden><div class="in">
+  <header><button id="labback" aria-label="뒤로">&lt;</button><h2>과학실</h2><span id="labstars"></span></header>
+  <div id="labtop"><canvas id="labface" width="132" height="132"></canvas><p id="labsay"></p></div>
+  <h3>실험</h3><div id="labs"></div>
+  <h3 id="oopshd">사고 일지</h3><ul id="oops"></ul>
+  <h3 id="cuphd">배양 대회</h3><p id="cupsay"></p><div id="cup"></div>
+  <h3>더 놀기</h3><div id="labmore"><button id="labduel">둘이 겨루기</button><button id="labplay">놀이 접시</button></div>
+</div></section>
+
 <section id="night" class="scr" hidden><div class="in">
   <header><button id="nightback" aria-label="뒤로">&lt;</button><h2>달그락 마법학교</h2><span id="nightstars"></span></header>
   <div id="ojol"><canvas id="ojolface" width="116" height="116"></canvas><p id="ojolsay"></p><span id="nightrec"></span></div>

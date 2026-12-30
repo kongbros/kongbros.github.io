@@ -64,18 +64,18 @@ function step(dt) {
 function paint() { cx.save(); if (shook && state === 'play') cx.translate(rnd(-shook, shook), rnd(-shook, shook)); game.draw(); cx.restore(); }
 
 // 게임을 더하면 여기에 잇는다. SCREENS는 게임 밖 화면, LOBBY는 게임마다 [나가는 단추 글자, 고르는 화면]
-const SCREENS = ['menu', 'map', 'plan', 'album', 'desk', 'sketch', 'files', 'practice', 'places', 'night', 'bus', 'den'], hideScreens = () => { for (const s of SCREENS) $(s).hidden = true; };
-const LOBBY = { run: ['달력으로', () => map()], puzzle: ['사진첩으로', () => album()], brick: ['낙서장으로', () => desk()], clue: ['수첩으로', () => files()], fly: ['시간표로', () => plan()], dance: ['연습장으로', () => danceBook()], roll: ['지도로', () => rollMap()], dash: ['아지트로', () => dashDen()], magic: ['학교로', () => nightBook()],
+const SCREENS = ['menu', 'map', 'plan', 'album', 'desk', 'sketch', 'files', 'practice', 'places', 'night', 'bus', 'den', 'lab'], hideScreens = () => { for (const s of SCREENS) $(s).hidden = true; };
+const LOBBY = { run: ['달력으로', () => map()], puzzle: ['사진첩으로', () => album()], brick: ['낙서장으로', () => desk()], clue: ['수첩으로', () => files()], fly: ['시간표로', () => plan()], dance: ['연습장으로', () => danceBook()], roll: ['지도로', () => rollMap()], dash: ['아지트로', () => dashDen()], magic: ['학교로', () => nightBook()], germ: ['과학실로', () => geLab()],
   sandwich: ['빵집으로', () => location.assign('sandwich/index.html')] };   // 샌드위치는 파일이 따로다
 const BACK = { sketch: () => desk() };   // 뒤로 가기로 첫 화면이 아닌 곳에 가는 화면
-const DRAG = { brick: 1, fly: 1, dance: 1, roll: 1, puzzle: 1, magic: 1 };   // 대고 있는 게임. 다른 손가락이나 손바닥이 스쳐도 엄지를 놓치지 않는다
+const DRAG = { brick: 1, fly: 1, dance: 1, roll: 1, puzzle: 1, magic: 1, germ: 1 };   // 대고 있는 게임. 다른 손가락이나 손바닥이 스쳐도 엄지를 놓치지 않는다
 const INKY = { fly: 1, brick: 1, roll: 1, dash: 1 };   // 종이 위의 게임은 점수를 손글씨로
 // 하던 아이에게 달라진 것을 한 번 알린다. 그 게임을 열면 사라진다. 저장 news는 본 것의 비트(이 차례대로)
 const NEWS = { run: '4주차가 있다!', fly: '친구가 돕는다!', brick: '낙서가 움직인다!', clue: '쪽지가 나온다!', puzzle: '돌려 맞추기!' };
 const newsSeen = id => { const i = Object.keys(NEWS).indexOf(id); if (i >= 0) save.set('news', record('news') | 1 << i); };
 // 첫 화면의 기록 한 줄: [처음일 때, 모으는 것, 모두 몇 개]. 지금 몇 개인지는 bus.js의 BUS_GAMES가 센다
 const HOME = { run: ['첫 등교 날', '별', () => RUN_DAYS.length * 3], fly: ['첫 비행', '도장', () => 24], brick: ['첫 낙서', '별', () => BK_ART.length * 3], dance: ['새 게임', '별', () => DC_LESSONS.length * 3],
-  roll: ['새 게임', '별', () => RO_PLACES.length * 3], dash: ['새 게임', '친구', () => DH_PALS.length - 1], clue: ['첫 사건', '별', () => CL_CASES.length * 3], puzzle: ['첫 그림', '별', () => PZ_PICS.length * 3], magic: ['새 게임', '별', () => MG_NIGHTS.length * 3], sandwich: ['새 게임', '별', () => 30] };
+  roll: ['새 게임', '별', () => RO_PLACES.length * 3], dash: ['새 게임', '친구', () => DH_PALS.length - 1], clue: ['첫 사건', '별', () => CL_CASES.length * 3], puzzle: ['첫 그림', '별', () => PZ_PICS.length * 3], magic: ['새 게임', '별', () => MG_NIGHTS.length * 3], germ: ['새 게임', '별', () => 36], sandwich: ['새 게임', '별', () => 30] };
 const lobby = () => LOBBY[name] ? LOBBY[name][1]() : menu();
 let arg, nextArg;
 function start(n, a) {
