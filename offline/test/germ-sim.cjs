@@ -1,6 +1,8 @@
 // 「꼬물이는 시키는 대로」의 셈을 노드에서 잰다. 합격 기준은 docs/games/germ.md 10장.
 // 쓰기: node test/germ-sim.cjs            모든 기준(3분 안쪽)
-//       node test/germ-sim.cjs full       대회에서 만들 수 있는 모든 고리로 가장 센 것을 찾는다(오래 걸린다)
+//       node test/germ-sim.cjs full       센 고리를 친구마다 15판씩 다시 붙여 본다(오래 걸린다)
+//       node test/germ-sim.cjs cup        대회만(친구마다 이기는 비율과 가장 센 고리들)
+//       node test/germ-sim.cjs seat       자리의 공평함과 무게만
 //       node test/germ-sim.cjs lab 4      실험 하나만 자세히(이기는 고리를 모두 적는다)
 const fs = require('fs'), path = require('path'), os = require('os'), { Worker, isMainThread, parentPort } = require('worker_threads');
 const G = new Function(fs.readFileSync(path.join(__dirname, '../src/germ-sim.js'), 'utf8') + '\nreturn { GE_WHEN, GE_DO, GE_LABS, GE_PALS, GE_OOPS, GE_WHY, GE_CUP, geSim, geRnd };')();
@@ -8,9 +10,10 @@ const { GE_LABS, GE_PALS, GE_OOPS, GE_WHY, geSim, geRnd } = G, DT = 1 / 30;
 
 // ---- 서투른 손전등 봇. 어디를 비출지 0.4초 늦게 따라가고 30px 안에서 흔들린다
 // lead 앞에서 끈다, herd 뒤에서 민다, spot 하나씩 찾아가 비춘다, hold 가운데를 비춘다, foe 낯선 것의 뒤를 비춘다
-const STYLES = l => (l === 7 ? ['spot', 'hold'] : l === 8 ? ['foe', 'lead', 'herd'] : ['lead', 'herd']);
+const STYLES = l => (l === 2 ? ['tap'] : l === 7 ? ['spot', 'hold'] : l === 8 ? ['foe', 'lead', 'herd'] : ['lead', 'herd']);
 const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-function hand(s, l, style, seed) {
+function hand(s, l, style, seed, wait) {
+  if (style === 'tap') { const r = geRnd(seed * 31 + 5); let next = 0.8, q = null; return () => { if (!q && s.t >= next - 0.4) { const A = s.m.filter(m => !m.team), m = A[Math.floor(r() * A.length)]; if (m) q = { x: m.x, y: m.y }; } if (q && s.t >= next) { const a = r() * 6.283, d = 30 * Math.sqrt(r()); s.tap(q.x + Math.cos(a) * d, q.y + Math.sin(a) * d); q = null; next = s.t + 1.1; } }; }   // 배고파 보이는 꼬물이 곁을 톡톡
   const r = geRnd(seed * 31 + 5), late = []; let P = null, fing = null, anchor = 0, wob = { x: 0, y: 0 }, foe = 0, back = false, off = 0;
   const aim = () => {
     let A = s.m.filter(m => !m.team && !m.stone && (l !== 10 || m.kind === 0)); if (!A.length) return null;
@@ -18,16 +21,18 @@ function hand(s, l, style, seed) {
     P = P || { x: A[0].x, y: A[0].y };
     const to = (q, v) => { const d = D(q, P), k = Math.min(1, v * DT * 3 / (d || 1)); P = { x: P.x + (q.x - P.x) * k, y: P.y + (q.y - P.y) * k }; return P; };
     if (style === 'hold') return to({ x: 180, y: 200 }, 260);
-    if (style === 'spot') { const off = A.filter(m => !m.glow); if (!off.length) return P; return to(off.reduce((a, m) => (D(m, P) < D(a, P) ? m : a)), 240); }
+    if (style === 'spot' || style === 'brief') { const off = A.filter(m => !m.glow); if (!off.length) return P; return to(off.reduce((a, m) => (D(m, P) < D(a, P) ? m : a)), 240); }
     let a = A.find(m => m.id === anchor);
     if (!a) { a = l === 0 || l === 3 || l === 11 ? A.reduce((b, m) => (D(m, g) > D(b, g) ? m : b)) : A.map(m => [m, A.filter(q => D(q, m) < 70).length]).reduce((b, q) => (q[1] > b[1] ? q : b))[0]; anchor = l === 6 || l === 9 ? 0 : a.id; }   // 가장 많이 모인 데를 데리고 다닌다
     const c = mid(A.filter(m => D(m, a) < 70));
-    if (style === 'gather') { const far = A.find(m => D(m, c) > 60); return D(c, P) > 60 ? P : to(far || g, D(c, P) > 95 ? 260 : 46); }   // 다 모은 뒤에 데려간다
+    if (style === 'gather' && l === 5) { const f = F.reduce((b, m) => (D(m, c) > D(b, c) ? m : b), F[0]); if (!f) return P; back = back ? D(f, c) < 260 : D(f, c) < 85; const T = back ? { x: 318, y: 350 } : f, lag = D(c, P); return lag > 95 ? to(c, 260) : lag > 45 ? P : to(T, back ? 34 : 40); }
+    if (style === 'gather') { const H = A.filter(m => D(m, P) < 105), far = A.filter(m => D(m, P) >= 105).reduce((b, m) => (!b || D(m, P) < D(b, P) ? m : b), null); return H.length && D(mid(H), P) > 55 ? P : to(far || g, 46); }   // 다 모은 뒤에 데려간다
     if (style === 'foe') { if (!F.length) return P; const f = F.reduce((b, m) => (D(m, c) < D(b, c) ? m : b)), d = D(f, c) || 1; return to({ x: f.x + (f.x - c.x) / d * 60, y: f.y + (f.y - c.y) / d * 60 }, 300); }
     // 어디로 데려가나
     let T;
-    if (l === 11 && c.y > 215) T = c.x < 245 ? { x: 290, y: Math.min(c.y, 320) } : { x: 285, y: 170 };   // 책상을 돌아서
+    if (l === 11 && c.y > 215) T = c.x > 130 ? { x: 80, y: Math.min(c.y, 300) } : { x: 80, y: 165 };   // 책상을 돌아서
     else if (l === 0 || l === 3 || l === 11) T = g;
+    else if (l === 1) T = s.spots.reduce((b, q) => (!b || D(q, c) < D(b, c) ? q : b), null) || c;
     else if (l === 5) { const f = F.find(m => m.id === foe) || F.reduce((b, m) => (D(m, g) > D(b, g) ? m : b), F[0]); if (!f) return P; if (f.id !== foe) { foe = f.id; back = false; } if (D(c, f) < 45) back = true; T = back ? { x: 318, y: 350 } : f; if (back && D(c, g) < 45 && !F.some(m => D(m, g) < 110)) foe = 0; }
     else if (l === 6) T = s.goals.filter(q => !q.done).reduce((b, q) => (!b || D(q, c) < D(b, c) ? q : b), null) || c;
     else if (l === 8) T = F.length ? F.reduce((b, m) => (D(m, c) < D(b, c) ? m : b)) : c;
@@ -38,6 +43,8 @@ function hand(s, l, style, seed) {
     const lag = D(c, P); return lag > 95 ? to(c, 260) : lag > 58 ? P : to(T, 46);
   };
   return () => {
+    if (style === 'brief' && s.lampT > 4.5) { s.light = null; return; }   // 잠깐만 켜고 손을 뗀다
+    if (s.t < (wait || 0)) return;
     if (s.n % 3 === 0) late.push(aim());
     if (s.n % 9 === 0) { const a = r() * 6.283, d = 30 * Math.sqrt(r()); wob = { x: Math.cos(a) * d, y: Math.sin(a) * d }; }
     const q = late.length > 4 ? late[late.length - 5] : null; if (!q) return;
@@ -46,8 +53,8 @@ function hand(s, l, style, seed) {
     s.light = off > 0 ? null : { x: fing.x, y: fing.y };
   };
 }
-function play(l, prog, seed, style) { const s = geSim({ lab: l, prog, seed }), h = style ? hand(s, l, style, seed) : null; while (!s.done) { if (h) h(); s.step(); s.ev.length = 0; } return s; }
-function duel(a, b, seed) { const s = geSim({ duel: [a, b], seed }); while (!s.done) { s.step(); s.ev.length = 0; } return s; }
+function play(l, prog, seed, style, wait) { const s = geSim({ lab: l, prog, seed }), h = style ? hand(s, l, style, seed, wait) : null; while (!s.done) { if (h) h(); s.step(); s.ev.length = 0; } return s; }
+function duel(a, b, seed, dish) { const s = geSim({ duel: [a, b], seed, dish }); while (!s.done) { s.step(); s.ev.length = 0; } return s; }
 
 // ---- 고리 모으기. 움직임 줄은 차례가 뜻을 갖고 나머지는 차례가 상관없다(셈이 그렇게 짜여 있다). 하는 짓이 같은 고리는 한 번만 돌리고 가짓수로 센다
 const flat = p => JSON.stringify(p);
@@ -76,8 +83,8 @@ const DEAD = l => { const L = GE_LABS[l]; const out = []; if (!L.foe) out.push('
 
 // ---- 일꾼 여럿에게 나눠 준다
 function job(q) {
-  if (q.k === 'lab') { let win = 0, t = [], bonus = 0, why = {}, oops = {}, bad = 0; for (let i = 0; i < q.n; i++) { const s = play(q.l, q.p, q.s + i, q.st); if (s.done > 0) { win++; t.push(s.t); if (GE_LABS[q.l].bonus.ok(s)) bonus++; } else why[s.why] = (why[s.why] || 0) + 1; if (!s.done || (s.done < 0 && !GE_WHY[s.why])) bad++; for (const o of s.oops) oops[o] = (oops[o] || 0) + 1; } return { win, t, bonus, why, oops, bad }; }
-  let w = 0, d = 0, a = 0, b = 0; for (let i = 0; i < q.n; i++) { const s = duel(q.a, q.b, q.s + i); if (s.done > 0) w++; else if (s.why === 'draw') d++; a += s.cnt[0]; b += s.cnt[1]; } return { w, d, a: a / q.n, b: b / q.n };
+  if (q.k === 'lab') { let win = 0, t = [], bonus = 0, why = {}, oops = {}, bad = 0; for (let i = 0; i < q.n; i++) { const s = play(q.l, q.p, q.s + i, q.st, q.wait); if (s.done > 0) { win++; t.push(s.t); if (GE_LABS[q.l].bonus.ok(s)) bonus++; } else why[s.why] = (why[s.why] || 0) + 1; if (!s.done || (s.done < 0 && !GE_WHY[s.why])) bad++; for (const o of s.oops) oops[o] = (oops[o] || 0) + 1; } return { win, t, bonus, why, oops, bad }; }
+  let w = 0, d = 0, a = 0, b = 0; for (let i = 0; i < q.n; i++) { const s = duel(q.a, q.b, q.s + i, q.dish); if (s.done > 0) w++; else if (s.why === 'draw') d++; a += s.cnt[0]; b += s.cnt[1]; } return { w, d, a: a / q.n, b: b / q.n };
 }
 if (!isMainThread) parentPort.on('message', L => parentPort.postMessage(L.map(job)));
 let crew = null;
@@ -93,7 +100,7 @@ const say = p => (Array.isArray(p[0][0]) ? p.map(say).join(' / ') : p.map(r => G
 async function sweep(l) {   // 실험 하나의 모든 고리
   const L = GE_LABS[l], C = L.kinds === 2 ? classes(every(L.rows[0], L.when[0], L.do[0]), ['st', 'two']).flatMap(a => classes(every(L.rows[1], L.when[1], L.do[1]), ['st', 'two']).map(b => ({ p: [a.p, b.p], n: a.n * b.n, k: a.k + b.k }))) : classes(every(L.rows, L.when, L.do), DEAD(l));
   const ways = c => { if (!lit(c)) return [undefined]; const go = c.k.includes('["li","go"]'), ru = c.k.includes('["li","ru"]'), S = STYLES(l); return go !== ru && S.includes('herd') ? S.filter(x => x !== (go ? 'herd' : 'lead')) : S; };   // 빛을 따라가는 것은 앞에서 끌고, 피하는 것은 뒤에서 민다
-  const lit = c => c.k.includes('"li') || (L.foe && flat(L.foe).includes('li')), jobs = [];
+  const lit = c => l === 2 || c.k.includes('"li') || (L.foe && flat(L.foe).includes('li')), jobs = [];
   // 12번은 고리가 19만 개라, 움직이는 줄이 없어 창문에 갈 수 없는 것은 쉰에 하나만 돌려 정말 못 가는지 본다
   C.forEach((c, i) => { if (l === 11 && c.k.startsWith('[[],') && i % 50) return; for (const st of ways(c)) jobs.push({ i, k: 'lab', l, p: c.p, n: 1, s: 500, st }); });
   const R = await all(jobs), oops = {}; C.forEach(c => { c.r = 0; c.m = 0; }); jobs.forEach((j, x) => { const c = C[j.i]; c.m = Math.max(c.m, R[x].win); for (const o in R[x].oops) oops[o] = oops[o] || c.p; });
@@ -104,22 +111,23 @@ async function sweep(l) {   // 실험 하나의 모든 고리
   const T = C.reduce((a, c) => a + c.n, 0), W = C.filter(c => c.r >= 0.5), miss = C.filter((c, i) => !c.m && i % few === 0 && c.r >= 0.5).length;
   return { T, C, W, rate: W.reduce((a, c) => a + c.n, 0) / T, miss, oops };
 }
-async function lab(l, n) { const L = GE_LABS[l], st = STYLES(l), A = await all(Array.from({ length: 20 }, (_, i) => ({ k: 'lab', l, p: L.ans, n: n / 20, s: 1 + i * n / 20, st: l === 1 || l === 2 || l === 4 ? undefined : st[0] }))); const o = { win: 0, t: [], bonus: 0, why: {}, oops: {}, bad: 0 }; for (const a of A) { o.win += a.win; o.t.push(...a.t); o.bonus += a.bonus; o.bad += a.bad; for (const k of ['why', 'oops']) for (const x in a[k]) o[k][x] = (o[k][x] || 0) + a[k][x]; } o.t.sort((a, b) => a - b); o.n = n; return o; }
+async function lab(l, n, wait) { const L = GE_LABS[l], st = STYLES(l), A = await all(Array.from({ length: 20 }, (_, i) => ({ k: 'lab', l, p: L.ans, n: n / 20, s: 1 + i * n / 20, st: l === 1 || l === 4 ? undefined : st[0], wait }))); const o = { win: 0, t: [], bonus: 0, why: {}, oops: {}, bad: 0 }; for (const a of A) { o.win += a.win; o.t.push(...a.t); o.bonus += a.bonus; o.bad += a.bad; for (const k of ['why', 'oops']) for (const x in a[k]) o[k][x] = (o[k][x] || 0) + a[k][x]; } o.t.sort((a, b) => a - b); o.n = n; return o; }
 
 module.exports = { same, G, play, duel, hand, every, classes, all, lab, sweep, say };
 // 대회: 만들 수 있는 모든 고리(위 두 줄)를 친구 열여섯과 붙인다
 async function cup(n) {
   const C = classes(every(G.GE_CUP.rows, G.GE_CUP.when, G.GE_CUP.do)), F = GE_PALS.length, T = C.reduce((a, c) => a + c.n, 0);
-  const R = await all(C.flatMap((c, i) => GE_PALS.map((f, j) => ({ k: 'duel', a: c.p, b: f.prog, n: 1, s: 1 + (i * 7 + j) % 400 }))));
-  const rate = GE_PALS.map((f, j) => C.reduce((a, c, i) => a + c.n * R[i * F + j].w, 0) / T); C.forEach((c, i) => { c.w = R.slice(i * F, i * F + F).reduce((a, x) => a + x.w, 0); });
+  const R = await all(C.flatMap((c, i) => GE_PALS.map((f, j) => ({ k: 'duel', a: c.p, b: f.prog, dish: f.dish, n: c.n > 2 ? 4 : 1, s: 1 + (i * 7 + j) % 400 }))));
+  const rate = GE_PALS.map((f, j) => C.reduce((a, c, i) => a + c.n * R[i * F + j].w / (c.n > 2 ? 4 : 1), 0) / T); C.forEach((c, i) => { c.w = R.slice(i * F, i * F + F).reduce((a, x) => a + x.w, 0) / (c.n > 2 ? 4 : 1); });
   // 한 판의 운이 섞이니, 많이 이긴 것만 n판씩 다시 붙여 절반 넘게 이긴 친구를 센다
-  const S = C.filter(c => c.w >= 10), Q = await all(S.flatMap(c => GE_PALS.map(f => ({ k: 'duel', a: c.p, b: f.prog, n, s: 1000 }))));
+  const S = C.filter(c => c.w >= 10), Q = await all(S.flatMap(c => GE_PALS.map(f => ({ k: 'duel', a: c.p, b: f.prog, dish: f.dish, n, s: 1000 }))));
   S.forEach((c, i) => { const v = Q.slice(i * F, i * F + F); c.v = v.map(x => (x.w * 2 > n ? 'O' : '.')).join(''); c.b = v.filter(x => x.w * 2 > n).length; }); S.sort((a, b) => b.b - a.b);
   return { C, T, rate, S };
 }
 
 const med = o => o.t[o.t.length >> 1] || 0;
-async function check(full) {
+async function check(full, seat) {
+  if (!seat) {
   // 1. 셈의 바탕
   const src = fs.readFileSync(path.join(__dirname, '../src/germ-sim.js'), 'utf8').replace(/\/\/.*/g, '');
   ok(!/Math\.random|document|window\b|\$\(/.test(src.replace(/'window'/g, '')), '셈은 화면도 Math.random도 쓰지 않는다');
@@ -129,6 +137,14 @@ async function check(full) {
   let far = 0; for (const p of [[], [null, ['li', null]]]) for (let sd = 0; sd < 10; sd++) { const s = geSim({ play: true, prog: p, seed: sd }), A = s.m.map(m => [m.x, m.y]); for (let i = 0; i < 300; i++) { s.light = { x: 60, y: 60 }; s.step(); } s.m.forEach((m, i) => { far = Math.max(far, Math.hypot(m.x - A[i][0], m.y - A[i][1])); }); }
   ok(far > 0.5 && far < 14, '안 시킨 꼬물이는 빛을 대도 그 자리에서 흔들리기만 한다(10초에 가장 멀리 ' + far.toFixed(1) + '칸). 반쪽 줄도 같다');
   const L0 = geSim({ lab: 0, prog: [], seed: 1 }); while (!L0.done) L0.step(); ok(L0.why === 'still' && L0.t < 5, '빈 고리는 4초 만에 까닭과 함께 끝난다');
+  // 더 볼 것이 없으면 일찍, 까닭에 맞는 글로 끝난다. 정답을 끼우고 빛만 안 켠 아이는 15초까지 기다려 준다
+  const soon = (l, p, st) => { const s = play(l, p, 1, st); return s.why + Math.round(s.t); }, Z = [soon(0, [['al', 'go']], 'hold'), soon(1, [['re', 'ea']], 'hold'), soon(2, [['al', 'di']]), soon(0, [['li', 'go']]), soon(8, GE_LABS[8].ans.slice(0, 1))];
+  ok(/^tail8,mouth8,hungry8,lamp15/.test(Z.join()), '할 일이 없으면 일찍 끝난다: ' + Z.join(', '));
+  let early = 0; for (const l of [0, 3, 5, 6, 7, 8, 10]) for (let sd = 1; sd < 11; sd++) if (play(l, GE_LABS[l].ans, sd).t < 14.9) early++;
+  ok(early === 0, '정답을 끼우고 빛을 안 켠 채 생각해도 15초 전에는 안 끝난다(어긴 판 ' + early + ')');
+  const H0 = geSim({ lab: 2, prog: GE_LABS[2].ans, seed: 3 }), d1 = H0.tap(180, 200), d2 = H0.tap(100, 100); for (let i = 0; i < 31; i++) H0.step(); const d3 = H0.tap(60, 60); ok(d1 && !d2 && d3 && H0.taps === 2 && !geSim({ lab: 1, prog: [], seed: 1 }).tap(1, 1), '톡 치면 국물이 1초에 하나 떨어지고, 다른 실험에서는 안 떨어진다');
+  const H1 = geSim({ lab: 10, prog: GE_LABS[10].ans, seed: 1 }); for (let i = 0; i < 60; i++) H1.step(); ok(H1.hear.length === 2 && H1.hear[0][1] === 2 && H1.hear[1].length === 2, '줄마다 듣는 마릿수: ' + flat(H1.hear));
+  const H2 = geSim({ lab: 11, prog: [['fr', 'ea']], seed: 1 }); let wide = 0, bites = [], was = 0; while (!H2.done) { H2.step(); for (const m of H2.m) wide = Math.max(wide, m.gape); if (H2.bitten > was) { bites.push(H2.t); was = H2.bitten; } } ok(wide > 0.8 && bites[0] >= 0.45 && bites.every((x, i) => !i || x - bites[i - 1] > 0.24) && H2.m.some(m => m.big > 1.1) && H2.t - bites[10] > 1.4, '친구는 입을 벌렸다가 0.25초에 하나씩 삼키고, 못 이루게 된 뒤 1.5초를 보여 준다');
   const P0 = geSim({ play: true, prog: [['al', 'ru'], ['al', 'ea'], ['al', 'di']], seed: 2 }); for (const k of ['r', 'b', 'soap', 'st', 'me']) P0.put(k, 100, 100); ok(P0.spots.length === 2 && P0.soap.length === 1 && P0.m.length === 10 && P0.m.some(m => m.team === 1 && m.prog.length), '놀이 접시에 빨강·파랑·비누·낯선 것·꼬물이를 떨어뜨린다');
   // 2. 줄의 불이 깜빡이지 않나. 움직임 줄이 바뀌는 횟수와 0.1초도 못 켜진 불을 센다
   let flips = 0, secs = 0, short = 0, lit = 0;
@@ -142,9 +158,12 @@ async function check(full) {
     ok(o.win / o.n >= 0.95, no + '본보기 답이 서투른 손으로 200판 중 ' + pc(o.win / o.n) + ' 성공');
     ok(o.bad === 0, no + '판마다 끝이 있고 까닭에 글이 있다');
     ok(med(o) >= 15 && L.time <= 45, no + '길이 가운데값 ' + med(o).toFixed(1) + '초, 종 치는 시각 ' + L.time + '초');
-    const b = l === 0 ? (await all([{ k: 'lab', l, p: L.ans, n: 50, s: 1, st: 'gather' }]))[0].bonus / 50 : o.bonus / o.n; ok(b >= 0.3 && L.bonus.w && L.hint, no + '별 둘째 조건 「' + L.bonus.w + '」 ' + pc(b));
+    // 별 둘째 조건: 본보기로 그냥 하면 30~75%. 방법을 알아야 되는 셋은 그 방법으로 잰다(1번과 6번은 다 모은 뒤 데려가기, 8번은 잠깐만 켜기)
+    const way = { 0: 'gather', 5: 'gather', 7: 'brief' }[l], b = way ? (await all([{ k: 'lab', l, p: L.ans, n: 50, s: 1, st: way }]))[0].bonus / 50 : o.bonus / o.n; ok(b >= 0.3 && (way || b <= 0.75) && L.bonus.w && L.hint, no + '별 둘째 조건 「' + L.bonus.w + '」 ' + pc(b) + (way ? '(방법을 알면. 그냥 하면 ' + pc(o.bonus / o.n) + ')' : ''));
+    if (![1, 2, 4].includes(l)) { const late = await lab(l, 100, 5); ok(late.win >= 90, no + '빛을 5초 늦게 켜도 ' + late.win + '%'); }
     if (l) ok(w.rate <= 0.25, no + '고리 ' + w.T + '개 가운데 이기는 것 ' + pc(w.rate));
     if (l > 1) ok(w.W.length >= 2, no + '서로 다른 답 ' + w.W.length + '가지. ' + w.W.filter((c, i, A) => A.findIndex(q => q.st === c.st) === i).slice(0, 2).map(c => say(c.p)).join(' | '));
+    if (l === 11) { const r = (await all([{ k: 'lab', l, p: [['li', 'go'], ['bl', 'ro']], n: 200, s: 1, st: 'lead' }]))[0]; ok(r.win / 200 >= 0.9, no + '「몇이 돌이 되어 막는다」로도 ' + pc(r.win / 200)); }
     if (l === 3) { const r = (await all([{ k: 'lab', l, p: [L.ans[1], L.ans[0]], n: 200, s: 1, st: 'lead' }]))[0]; ok(r.win / 200 <= 0.3, no + '차례만 바꾸면 ' + pc(r.win / 200)); }
   }
   // 4. 사고
@@ -152,10 +171,14 @@ async function check(full) {
   ok(Object.keys(first).length >= 4, '첫 네 실험에서 만날 수 있는 사고 ' + Object.keys(first).length + '가지');
   // 5. 대회와 둘이 겨루기
   const c = await cup(full ? 15 : 7);
+  ok(GE_PALS.every(f => ['r', 'b', 'rb'].includes(f.dish.c) && f.dish.soap >= 0 && f.tip), '친구마다 접시와 접시를 알리는 글이 있다');
   GE_PALS.forEach((f, j) => ok(c.rate[j] >= 0.04 && c.rate[j] <= 0.4, '대회 ' + NAME(f.id) + '(' + say(f.prog) + '): 고리 ' + c.T + '개 가운데 이기는 것 ' + pc(c.rate[j])));
   ok(c.S[0].b <= 13, '가장 센 고리도 열여섯 중 ' + c.S[0].b + '명까지: ' + say(c.S[0].p) + ' ' + c.S[0].v);
+  }
   const same2 = [...GE_PALS.map(f => f.prog), []], M = await all(same2.flatMap(p => Array.from({ length: 10 }, (_, i) => ({ k: 'duel', a: p, b: p, n: 20, s: 1 + i * 20 })))), hi = same2.map((p, i) => { const v = M.slice(i * 10, i * 10 + 10); return Math.max(v.reduce((a, x) => a + x.w, 0), v.reduce((a, x) => a + 20 - x.w - x.d, 0)) / 200; });
-  ok(hi.reduce((a, x) => a + x, 0) / hi.length <= 0.55, '같은 고리끼리 200판씩, 많이 이긴 자리의 비율 평균 ' + pc(hi.reduce((a, x) => a + x, 0) / hi.length) + ', 가장 높은 것 ' + pc(Math.max(...hi)));
+  // 200판이면 공평해도 우연히 55%를 넘는 것이 나온다. 넘은 고리는 새 씨앗으로 2,000판을 다시 잰다
+  for (let i = 0; i < hi.length; i++) if (hi[i] > 0.55) { const v = await all(Array.from({ length: 100 }, (_, k) => ({ k: 'duel', a: same2[i], b: same2[i], n: 20, s: 5000 + k * 20 }))), w = v.reduce((a, x) => a + x.w, 0), d = v.reduce((a, x) => a + x.d, 0); console.log('  다시 잼: ' + (same2[i].length ? say(same2[i]) : '빈 고리') + ' 200판 ' + pc(hi[i]) + ' → 2,000판 ' + pc(Math.max(w, 2000 - w - d) / 2000)); hi[i] = Math.max(w, 2000 - w - d) / 2000; }
+  ok(Math.max(...hi) <= 0.55, '같은 고리끼리 붙으면 어느 자리도 ' + pc(Math.max(...hi)) + '를 넘지 않는다');
   // 6. 무게
   const H = geSim({ play: true, prog: [['re', 'go'], ['fr', 'ru'], ['al', 'mr'], ['bl', 'ea'], ['li', 'gl']], seed: 1 }); H.light = { x: 180, y: 200 }; while (H.m.length < 80) H.put('me', 20 + (H.m.length % 10) * 35, 20 + (H.m.length / 10 | 0) * 45); for (let i = 0; i < 12; i++) H.put('soap', 20, 20 + i); H.soap.length = 0; for (let i = 0; i < 300; i++) H.step(); const t = process.hrtime.bigint(); for (let i = 0; i < 300; i++) { H.step(); H.ev.length = 0; } const ms = Number(process.hrtime.bigint() - t) / 3e8;
   ok(H.m.length === 80 && ms <= 2, '80마리에 향기 ' + H.spots.length + '방울일 때 한 걸음 ' + ms.toFixed(2) + 'ms');
@@ -168,6 +191,7 @@ async function main() {
     if (a) for (const c of w.W.sort((x, y) => y.n - x.n).slice(0, 40)) console.log('  ', c.r.toFixed(2), c.n, c.st || '', say(c.p));
   }
   if (mode === 'cup') { const o = await cup(+a || 9); console.log('고리 ' + o.T + '(' + o.C.length + ')'); GE_PALS.forEach((f, j) => console.log(NAME(f.id).padEnd(4) + ' ' + pc(o.rate[j]) + ' ' + say(f.prog))); for (const c of o.S.slice(0, 25)) console.log(c.b, c.v, say(c.p)); console.log(((Date.now() - t0) / 1000).toFixed(0) + '초'); }
+  if (mode === 'seat') await check(false, true);
   if (!mode || mode === 'full') await check(mode === 'full');
   crew && crew.forEach(w => w.terminate());
   if (bad) process.exitCode = 1;

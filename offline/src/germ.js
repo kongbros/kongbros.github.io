@@ -2,12 +2,13 @@
 // 게임 안의 좌표는 모두 CSS 픽셀이다(그릴 때 core의 배율을 되돌린다). 그래야 누를 것이 어느 폰에서나 44px 이상이다.
 
 // ---- 기록: 별 비트(1 성공 2 특별 4 줄 아끼기), 사고 비트, 이긴 친구 비트, 실험마다 마지막 고리, 끝을 보았나
-const GE_FREE = 12;   // 대회·놀이·겨루기가 함께 쓰는 고리 자리
+const GE_FREE = 12, GE_CUPK = 13;   // 놀이 접시, 대회·겨루기가 쓰는 고리 자리
 function gePack(p, cfg) {   // 망가진 고리는 고쳐서 돌려준다. 고리마다 [[언제, 무엇], ...] 줄 수만큼
   if (!Array.isArray(p)) return null;
   return cfg.map((c, k) => { const q = Array.isArray(p[k]) ? p[k] : []; return Array.from({ length: c.rows }, (_, i) => { const r = q[i]; return Array.isArray(r) ? [GE_WHEN[r[0]] && c.when.includes(r[0]) ? r[0] : null, GE_DO[r[1]] && c.do.includes(r[1]) ? r[1] : null] : [null, null]; }); });
 }
 function geCfg(no) {   // 고리마다 {rows, when, do, ans}. 고리가 둘인 실험은 둘, 아니면 하나
+  if (no === GE_CUPK) return [{ rows: GE_CUP.rows, when: GE_CUP.when, do: GE_CUP.do, ans: [] }];
   if (no >= GE_LABS.length) { const w = Object.keys(GE_WHEN), d = Object.keys(GE_DO); return [{ rows: 3, when: w, do: d, ans: [] }]; }
   const L = GE_LABS[no];
   return L.kinds === 2 ? [0, 1].map(k => ({ rows: L.rows[k], when: L.when[k], do: L.do[k], ans: L.ans[k] })) : [{ rows: L.rows, when: L.when, do: L.do, ans: L.ans }];
@@ -16,7 +17,7 @@ function geBook() {
   let b = null; try { b = JSON.parse(save.get('germbook')); } catch (e) {}
   if (!b || typeof b !== 'object') b = {};
   const num = (v, hi) => clamp(Math.floor(+v) || 0, 0, hi), s = Array.isArray(b.s) ? b.s : [], prog = {};
-  if (b.prog && typeof b.prog === 'object') for (let i = 0; i <= GE_FREE; i++) { const p = gePack(b.prog[i], geCfg(i)); if (p) prog[i] = p; }
+  if (b.prog && typeof b.prog === 'object') for (let i = 0; i <= GE_CUPK; i++) { const p = gePack(b.prog[i], geCfg(i)); if (p) prog[i] = p; }
   return { s: GE_LABS.map((_, i) => num(s[i], 7)), oops: num(b.oops, (1 << GE_OOPS.length) - 1), pals: num(b.pals, (1 << GE_PALS.length) - 1), prog, end: b.end ? 1 : 0 };
 }
 const geSaveBook = b => save.set('germbook', JSON.stringify(b));
@@ -61,10 +62,10 @@ function gePiece(g, d, k, x, y, w, h, o) {
   o = o || {}; const n = geNote(k, d), c = n[1], b = Math.min(6, h * 0.14);
   g.save(); if (o.sc && o.sc !== 1) { g.translate(x + w / 2, y + h / 2); g.scale(o.sc, o.sc); g.translate(-x - w / 2, -y - h / 2); }
   gePath(g, d, x, y, w, h, 9, b); g.fillStyle = d ? '#ffe9c9' : '#d8ecfb'; g.fill(); g.strokeStyle = o.hot ? '#ffd23e' : GE_INK; g.lineWidth = o.hot ? 3.4 : 2; g.stroke();
-  g.fillStyle = c; g.globalAlpha = 0.9; gePath(g, d, x + 2, y + h - 6, w - 4, 5, 2, 0); g.fill(); g.globalAlpha = 1;   // 색 띠
+  g.fillStyle = c; g.globalAlpha = 0.9; gePath(g, d, x + 2, y + h - 5, w - 4, 3.5, 1.5, 0); g.fill(); g.globalAlpha = 1;   // 색 띠
   g.fillStyle = GE_INK; g.textAlign = 'center'; g.textBaseline = 'middle';
   if (o.row) { geIcon(g, d, k, x + (d ? 11 : 6) + h * 0.3, y + h / 2 - 1, h * 0.27); let f = 15; g.font = f + 'px "Do Hyeon"'; const room = w - h * 0.6 - 18; while (g.measureText(n[0]).width > room && f > 10) g.font = --f + 'px "Do Hyeon"'; g.textAlign = 'left'; g.fillText(n[0], x + (d ? 11 : 6) + h * 0.62, y + h / 2 - 1); }
-  else { geIcon(g, d, k, x + w / 2 + (d ? 2 : -1), y + h * 0.37, Math.min(w, h) * 0.24); let f = 13; g.font = f + 'px "Do Hyeon"'; while (g.measureText(n[0]).width > w - 6 && f > 9) g.font = --f + 'px "Do Hyeon"'; g.fillText(n[0], x + w / 2 + (d ? 2 : -1), y + h * 0.77); }
+  else { geIcon(g, d, k, x + w / 2 + (d ? 2 : -1), y + h * 0.33, Math.min(w, h) * 0.22); let f = 13; g.font = f + 'px "Do Hyeon"'; while (g.measureText(n[0]).width > w - 6 && f > 9) g.font = --f + 'px "Do Hyeon"'; g.fillText(n[0], x + w / 2 + (d ? 2 : -1), y + h * 0.68); }
   g.restore();
 }
 
@@ -77,17 +78,25 @@ function geLook(P) {
   geLooks.set(P, L); return L;
 }
 const geNone = [];   // 고리가 비었다
-// 이름은 조각에서 저절로 지어진다
+// 이름은 첫 줄에서만 저절로 지어진다
 function geName(P) {
-  const R = (P || []).filter(r => r && r[0] && r[1]); if (!R.length) return '아직 아무것도 모르는 꼬물이';
-  const noun = { go: '따라쟁이', ru: '도망꾼', ea: '먹보', di: '나눔이', mr: '빨강 뿜이', mb: '파랑 뿜이', ro: '돌멩이', gl: '반짝이' }, adj = { li: '빛', re: '빨강', bl: '파랑', fr: '친구', st: '낯선 것', fu: '배부르면' };
-  const ws = [...new Set(R.map(r => r[0]).filter(w => w !== 'al'))], ns = [...new Set(R.map(r => noun[r[1]]))].slice(0, 2);
-  const a = ws.length === 1 ? (ws[0] === 'fu' ? '배부르면' : adj[ws[0]] + '만 보는') : ws.length ? adj[ws[0]] + ' 좋아하는' : '시키면 하는';
-  return a + ' ' + ns.join(' ') + ' 꼬물이';
+  const r = (P || []).find(r => r && r[0] && r[1]); if (!r) return '아직 아무것도 모르는 꼬물이';
+  const A = { li: '빛', re: '빨강', bl: '파랑', fr: '친구', st: '낯선 애', fu: '배부르면' }[r[0]] || '', al = r[0] === 'al', d = r[1];
+  if (d === 'go') return al ? '늘 빙빙 꼬물이' : A + ' 졸졸이';
+  if (d === 'ru') return al ? '늘 뛰는 꼬물이' : A + ' 무서워하는 꼬물이';
+  if (d === 'ea') return al ? '아무거나 먹보' : A + ' 먹보';
+  if (d === 'di') return al ? '늘 나누는 꼬물이' : r[0] === 'fu' ? '배부르면 나누는 꼬물이' : A + ' 보면 나누는 꼬물이';
+  if (d === 'mr') return '빨강 방귀쟁이';
+  if (d === 'mb') return '파랑 방귀쟁이';
+  if (d === 'ro') return al ? '늘 굳는 꼬물이' : A + ' 보면 굳는 꼬물이';
+  return r[0] === 'li' ? '빛 받으면 켜지는 꼬물이' : al ? '혼자 켜지는 꼬물이' : A + ' 보면 켜지는 꼬물이';
 }
+// 사고마다 일지에 적는 한 줄
+const GE_OOPSLINE = { tail: '빙빙 돌았다. 못 잡았다.', stone: '다 같이 굳었다. 아무도 못 움직인다.', bite: '친구를 먹어 버렸다. 시킨 대로.', soap: '파란 데로 줄줄이 갔다. 펑.', flood: '접시가 넘쳤다.', fast: '배고픈데 나누라고만 했다.', snot: '콧물이 접시에 가득 찼다.', cheer: '서로 부르며 한 덩어리가 됐다.', apart: '서로 무서워 가장자리로 갔다.', night: '불이 밤새 안 꺼졌다.', jail: '돌이 둘러싸서 갇혔다.', rest: '아무것도 안 시켰다. 열중쉬어.' };
 const GE_BODY = '#ffc7a6', GE_ROCK = '#a4a9b4';
 // 꼬물이 하나. (x, y) 가운데, R 반지름. o: dir 보는 쪽, v 빠르기(0~1), look, col, t 시각, id, gaze [dx,dy], full, bite, stone, glow, hop(0~1 폴짝), eyes 0 보통 1 감김 2 놀람, on [켜진 줄], dim
 function geGerm(g, x, y, R, o) {
+  R *= o.big || 1; const fr = o.fresh || {}, fz = k => (fr[k] ? 1 + 0.8 * Math.sin(Math.min(1, fr[k]) * 1.5708) : 1);
   const L = o.look || geLook(geNone), t = o.t || 0, id = o.id || 0, sp = clamp(o.v || 0, 0, 1), hop = o.hop > 0 && o.hop < 1 ? Math.sin(o.hop * 3.1416) : 0, stone = o.stone;
   const blink = !stone && ((t * 0.9 + id * 1.37) % 3.1) > 3.0, face = [Math.cos(o.dir || 0) * 0.16 * R, Math.sin(o.dir || 0) * 0.1 * R];
   g.save(); g.translate(x, y - hop * R * 0.9); g.scale(1 - hop * 0.12 + (o.full ? 0.06 : 0), 1 + hop * 0.3 + (o.full ? 0.05 : 0)); g.lineJoin = g.lineCap = 'round';
@@ -95,15 +104,15 @@ function geGerm(g, x, y, R, o) {
   // 꼬리: 따라간다를 끼우면 긴 꼬리가 달리고 걸을 때 살랑인다
   if (L.tail && !stone) {
     const a = (o.dir || 0) + 3.1416, sx = Math.cos(a), sy = Math.sin(a), px = -sy, py = sx; g.beginPath();
-    for (let i = 0; i <= 8; i++) { const u = i / 8, w = Math.sin(t * 9 - i * 0.9 + id) * R * 0.32 * u * (0.5 + sp); g.lineTo(sx * (R * 0.8 + u * R * 1.5) + px * w, sy * (R * 0.8 + u * R * 1.5) + py * w); }
+    for (let i = 0; i <= 8; i++) { const u = i / 8, w = Math.sin(t * 9 - i * 0.9 + id) * R * 0.32 * u * (0.5 + sp); g.lineTo(sx * (R * 0.8 + u * R * 1.5 * fz('tail')) + px * w, sy * (R * 0.8 + u * R * 1.5 * fz('tail')) + py * w); }
     g.strokeStyle = ink; g.lineWidth = lw * 2.4; g.stroke(); g.strokeStyle = o.col || GE_BODY; g.lineWidth = lw * 1.3; g.stroke();
   }
   // 발 여섯: 도망간다를 끼우면 아래에 자잘한 발이 나와 달린다
-  if (L.feet && !stone) for (let i = 0; i < 6; i++) { const side = i % 2 ? 1 : -1, row = (i >> 1) - 1, ph = Math.sin(t * (8 + sp * 14) + i * 2.1) * R * 0.18, fx = side * R * 0.62 + side * R * 0.18, fy = row * R * 0.46 + R * 0.45; g.beginPath(); g.moveTo(side * R * 0.5, row * R * 0.42 + R * 0.35); g.lineTo(fx + side * R * 0.2, fy + ph); g.strokeStyle = ink; g.lineWidth = lw * 2.2; g.stroke(); g.strokeStyle = GE_CREAM; g.lineWidth = lw * 0.9; g.stroke(); }
+  if (L.feet && !stone) for (let i = 0; i < 6; i++) { const side = i % 2 ? 1 : -1, row = (i >> 1) - 1, ph = Math.sin(t * (8 + sp * 14) + i * 2.1) * R * 0.18, fx = side * R * 0.62 + side * R * 0.18 * fz('feet'), fy = row * R * 0.46 + R * 0.45 * fz('feet'); g.beginPath(); g.moveTo(side * R * 0.5, row * R * 0.42 + R * 0.35); g.lineTo(fx + side * R * 0.2, fy + ph); g.strokeStyle = ink; g.lineWidth = lw * 2.2; g.stroke(); g.strokeStyle = GE_CREAM; g.lineWidth = lw * 0.9; g.stroke(); }
   // 몸: 가는 쪽으로 늘어나고, 나눈다를 끼우면 허리가 잘록하다
   const N = 14, sx = 1 + sp * 0.22 + (o.bite > 0 ? 0.05 : 0), sy = 1 / sx, dr = o.dir || 0, cd = Math.cos(dr), sd = Math.sin(dr), P = [];
   for (let i = 0; i < N; i++) {
-    const a = i / N * 6.2832, aw = a + dr, wob = 1 + 0.045 * Math.sin(t * 2.4 + i * 1.9 + id), pin = L.pinch ? 1 + 0.14 * Math.cos(2 * a) : 1, belly = o.full && Math.sin(aw) > 0.2 ? 1.13 : 1, ch = o.bite > 0 && Math.abs(Math.sin(a)) > 0.7 ? 1.1 : 1;
+    const a = i / N * 6.2832, aw = a + dr, wob = 1 + 0.045 * Math.sin(t * 2.4 + i * 1.9 + id), pin = L.pinch ? 1 + 0.14 * fz('pinch') * Math.cos(2 * a) : 1, belly = o.full && Math.sin(aw) > 0.2 ? 1.13 : 1, ch = o.bite > 0 && Math.abs(Math.sin(a)) > 0.7 ? 1.1 : 1;
     const r = R * wob * pin * belly * ch, lx = Math.cos(a) * r * sx, ly = Math.sin(a) * r * sy; P.push([lx * cd - ly * sd, lx * sd + ly * cd]);   // 몸은 가는 쪽으로 늘어난다. 얼굴은 늘 똑바로
   }
   g.beginPath(); for (let i = 0; i <= N; i++) { const p = P[i % N], q = P[(i + 1) % N], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2; if (!i) g.moveTo(mx, my); else g.quadraticCurveTo(p[0], p[1], mx, my); } g.closePath();
@@ -113,21 +122,23 @@ function geGerm(g, x, y, R, o) {
   // 속이 비쳐 보이는 구슬 고리. 지금 듣는 줄의 구슬이 커지고 밝아진다
   if (R > 7 && L.n && !stone) { const n = Math.min(L.n, 4); for (let i = 0; i < n; i++) { const a = -1.5708 + i / n * 6.2832 + t * 0.4, on = o.on && o.on.includes(i); geDot(g, Math.cos(a) * R * 0.42, R * 0.2 + Math.sin(a) * R * 0.3, R * (on ? 0.17 : 0.11), on ? '#fff3a0' : L.cols[i] || '#fff', 'rgba(60,40,60,.5)', 0.7); } }
   // 볼: 빨강·파랑을 뿜는다를 끼우면 그 색 볼이 생긴다
-  if (L.mr || L.mb) { if (L.mr) geDot(g, -R * 0.62, R * 0.22, R * 0.2, 'rgba(229,80,58,.75)'); if (L.mb) geDot(g, R * 0.62, R * 0.22, R * 0.2, 'rgba(63,134,232,.75)'); if (L.mr && !L.mb) geDot(g, R * 0.62, R * 0.22, R * 0.2, 'rgba(229,80,58,.75)'); if (L.mb && !L.mr) geDot(g, -R * 0.62, R * 0.22, R * 0.2, 'rgba(63,134,232,.75)'); }
+  if (L.mr || L.mb) { g.save(); g.translate(0, R * 0.22); g.scale(fz('mr'), fz('mr')); g.translate(0, -R * 0.22); if (L.mr) geDot(g, -R * 0.62, R * 0.22, R * 0.2, 'rgba(229,80,58,.75)'); if (L.mb) geDot(g, R * 0.62, R * 0.22, R * 0.2, 'rgba(63,134,232,.75)'); if (L.mr && !L.mb) geDot(g, R * 0.62, R * 0.22, R * 0.2, 'rgba(229,80,58,.75)'); if (L.mb && !L.mr) geDot(g, -R * 0.62, R * 0.22, R * 0.2, 'rgba(63,134,232,.75)'); g.restore(); }
   // 굴뚝
-  if ((L.mr || L.mb) && !stone) { const c = L.mr && L.mb ? '#a55bd4' : L.mr ? '#e5503a' : '#3f86e8'; g.fillStyle = '#c9c2b2'; g.strokeStyle = ink; g.lineWidth = lw; g.fillRect(-R * 0.18, -R * 1.42, R * 0.36, R * 0.55); g.strokeRect(-R * 0.18, -R * 1.42, R * 0.36, R * 0.55); g.fillStyle = c; g.fillRect(-R * 0.18, -R * 1.2, R * 0.36, R * 0.12); const u = (t * 1.3 + id * 0.37) % 1; if (!calm) geDot(g, Math.sin(u * 6) * R * 0.2, -R * (1.5 + u * 0.8), R * 0.2 * (1 - u * 0.5), c); }
+  if ((L.mr || L.mb) && !stone) { g.save(); g.translate(0, -R * 0.9); g.scale(fz('mr'), fz('mr')); g.translate(0, R * 0.9); const c = L.mr && L.mb ? '#a55bd4' : L.mr ? '#e5503a' : '#3f86e8'; g.fillStyle = '#c9c2b2'; g.strokeStyle = ink; g.lineWidth = lw; g.fillRect(-R * 0.18, -R * 1.42, R * 0.36, R * 0.55); g.strokeRect(-R * 0.18, -R * 1.42, R * 0.36, R * 0.55); g.fillStyle = c; g.fillRect(-R * 0.18, -R * 1.2, R * 0.36, R * 0.12); const u = (t * 1.3 + id * 0.37) % 1; if (!calm) geDot(g, Math.sin(u * 6) * R * 0.2, -R * (1.5 + u * 0.8), R * 0.2 * (1 - u * 0.5), c); g.restore(); }
   // 돌 모자
-  if (L.stone) { g.fillStyle = GE_ROCK; g.strokeStyle = ink; g.lineWidth = lw; g.beginPath(); g.moveTo(-R * 0.55, -R * 0.78); g.quadraticCurveTo(-R * 0.45, -R * 1.5, R * 0.1, -R * 1.42); g.quadraticCurveTo(R * 0.6, -R * 1.3, R * 0.58, -R * 0.78); g.closePath(); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(-R * 0.25, -R * 1.2, R * 0.2, R * 0.1); }
+  if (L.stone) { g.save(); g.translate(0, -R * 0.8); g.scale(fz('stone'), fz('stone')); g.translate(0, R * 0.8); g.fillStyle = GE_ROCK; g.strokeStyle = ink; g.lineWidth = lw; g.beginPath(); g.moveTo(-R * 0.55, -R * 0.78); g.quadraticCurveTo(-R * 0.45, -R * 1.5, R * 0.1, -R * 1.42); g.quadraticCurveTo(R * 0.6, -R * 1.3, R * 0.58, -R * 0.78); g.closePath(); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(-R * 0.25, -R * 1.2, R * 0.2, R * 0.1); g.restore(); }
   // 더듬이와 전구
-  if (L.bulb && !stone) { g.strokeStyle = ink; g.lineWidth = lw * 1.2; g.beginPath(); g.moveTo(R * 0.25, -R * 0.9); g.quadraticCurveTo(R * 0.7, -R * 1.2, R * 0.62, -R * 1.5); g.stroke(); const lit = o.glow; if (lit) geDot(g, R * 0.62, -R * 1.6, R * 0.62, 'rgba(255,225,90,.38)'); geDot(g, R * 0.62, -R * 1.6, R * 0.3, lit ? '#fff0a0' : '#e6e0c0', ink, lw * 0.8); }
+  if (o.flag && !stone) { g.strokeStyle = ink; g.lineWidth = lw * 1.1; g.beginPath(); g.moveTo(-R * 0.2, -R * 0.85); g.lineTo(-R * 0.2, -R * 1.75); g.stroke(); g.fillStyle = '#ff7a59'; g.beginPath(); g.moveTo(-R * 0.2, -R * 1.75); g.lineTo(R * 0.6, -R * 1.5); g.lineTo(-R * 0.2, -R * 1.25); g.closePath(); g.fill(); g.stroke(); }
+  if (L.bulb && !stone) { g.save(); g.translate(R * 0.4, -R * 1); g.scale(fz('bulb'), fz('bulb')); g.translate(-R * 0.4, R * 1); g.strokeStyle = ink; g.lineWidth = lw * 1.2; g.beginPath(); g.moveTo(R * 0.25, -R * 0.9); g.quadraticCurveTo(R * 0.7, -R * 1.2, R * 0.62, -R * 1.5); g.stroke(); const lit = o.glow; if (lit) geDot(g, R * 0.62, -R * 1.6, R * 0.62, 'rgba(255,225,90,.38)'); geDot(g, R * 0.62, -R * 1.6, R * 0.3, lit ? '#fff0a0' : '#e6e0c0', ink, lw * 0.8); g.restore(); }
   // 눈과 입
   const ex = R * 0.34, ey = -R * 0.12, fx = face[0], fy = face[1];
   if (stone || blink || o.eyes === 1) { g.strokeStyle = GE_INK; g.lineWidth = lw * 1.1; for (const q of [-1, 1]) { g.beginPath(); g.moveTo(q * ex + fx - R * 0.14, ey + fy); g.lineTo(q * ex + fx + R * 0.14, ey + fy + (stone ? R * 0.08 : 0)); g.stroke(); } }
   else for (const q of [-1, 1]) { const big = o.eyes === 2 ? 1.25 : 1; geDot(g, q * ex + fx, ey + fy, R * 0.25 * big, '#fff', 'rgba(60,40,60,.6)', 0.9); const gz = o.gaze || [cd * 0.7, sd * 0.7], gl = Math.hypot(gz[0], gz[1]) || 1, k = Math.min(1, gl) * R * 0.1; geDot(g, q * ex + fx + gz[0] / gl * k, ey + fy + gz[1] / gl * k, R * 0.13 * big, GE_INK); }
   const my = R * 0.34 + fy;
   if (stone) { g.strokeStyle = GE_INK; g.lineWidth = lw; g.beginPath(); g.moveTo(-R * 0.1 + fx, my); g.lineTo(R * 0.1 + fx, my); g.stroke(); }
+  else if (o.gape > 0) { const q = o.gape, w = R * 0.42 * (0.7 + 0.5 * q), hh = R * (0.1 + 0.42 * q); g.fillStyle = '#7a2e3a'; g.strokeStyle = GE_INK; g.lineWidth = lw * 0.9; g.beginPath(); g.ellipse(fx, my + R * 0.06, w, hh, 0, 0, 6.2832); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(-w * 0.6 + fx, my + R * 0.06 - hh * 0.8); g.lineTo(-w * 0.2 + fx, my + R * 0.06 - hh * 0.8); g.lineTo(-w * 0.4 + fx, my + R * 0.06 - hh * 0.2); g.closePath(); g.fill(); }
   else if (o.bite > 0 || (L.mouth && (o.eyes !== 1))) {   // 큰 입. 먹는 중에는 짝짝 벌어진다
-    const open = o.bite > 0 ? 0.55 + 0.45 * Math.abs(Math.sin(t * 16)) : 0.12, w = R * (o.bite > 0 ? 0.38 : 0.3);
+    const open = o.bite > 0 ? 0.55 + 0.45 * Math.abs(Math.sin(t * 16)) : 0.12, w = R * (o.bite > 0 ? 0.38 : 0.3) * fz('mouth');
     g.fillStyle = '#7a2e3a'; g.strokeStyle = GE_INK; g.lineWidth = lw * 0.9; g.beginPath(); g.ellipse(fx, my + R * 0.04, w, R * 0.2 * open + R * 0.06, 0, 0, 6.2832); g.fill(); g.stroke(); if (L.mouth) { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(-w * 0.5 + fx, my - R * 0.1); g.lineTo(-w * 0.2 + fx, my - R * 0.1); g.lineTo(-w * 0.35 + fx, my + R * 0.04); g.closePath(); g.fill(); }
   } else { g.strokeStyle = GE_INK; g.lineWidth = lw; g.beginPath(); if (o.eyes === 2) g.arc(fx, my + R * 0.06, R * 0.1, 0, 6.2832); else { g.moveTo(-R * 0.16 + fx, my); g.quadraticCurveTo(fx, my + R * 0.16, R * 0.16 + fx, my); } g.stroke(); }
   g.restore();
@@ -218,9 +229,9 @@ const geRev = a => a.slice().reverse();
 
 Games.germ = function (arg) {
   const book = geBook(), mode = arg >= 200 ? 'two' : arg >= 100 ? 'cup' : arg >= 40 ? 'play' : 'lab';
-  const no = mode === 'lab' ? clamp(arg | 0, 0, GE_LABS.length - 1) : GE_FREE, L = mode === 'lab' ? GE_LABS[no] : null, cfg = geCfg(no), fr = mode === 'cup' ? GE_PALS[clamp(arg - 100, 0, GE_PALS.length - 1)] : null;
+  const no = mode === 'lab' ? clamp(arg | 0, 0, GE_LABS.length - 1) : mode === 'play' ? GE_FREE : GE_CUPK, L = mode === 'lab' ? GE_LABS[no] : null, cfg = geCfg(no), fr = mode === 'cup' ? GE_PALS[clamp(arg - 100, 0, GE_PALS.length - 1)] : null;
   const asker = L ? CAST[L.who] : fr ? CAST[fr.id] : null, SIDE = [['분홍 편', '#ffb0c8'], ['초록 편', '#a8e2a0']];
-  const saved = mode === 'two' ? null : book.prog[no];
+  const saved = mode === 'two' ? null : book.prog[no], baseRows = mode === 'cup' || mode === 'two' ? GE_BASE : [];
   const blank = () => cfg.map(c => Array.from({ length: c.rows }, () => [null, null]));
   let rings = blank(); if (saved) rings = rings.map((r, k) => r.map((x, i) => (saved[k] && saved[k][i] ? [saved[k][i][0], saved[k][i][1]] : x)));
   const clone = () => rings.map(r => r.map(x => x.slice())), full = r => !!(r[0] && r[1]);
@@ -228,15 +239,17 @@ Games.germ = function (arg) {
   const sig = () => JSON.stringify(rings.map(r => r.map(x => (full(x) ? x : null))));
   const sentFor = k => rings[k].map(geSentence);
   let phase = 'edit', phaseT = 0, sel = 0, side = 0, progA = null, t = 0, sim = null, acc = 0, loops = 0, lightOn = false, lightAt = null, touched = false, popAt = -9, trayOff = 0, runs = 0, fails = 0, finMade = 0;
-  let toast = null, peek = null, tool = '', drag = null, rowDrag = null, press = null, lastBuzz = -9, fx = [], pad = null, lit = cfg.map(c => c.rows ? Array(c.rows).fill(0) : []), slotPop = {}, hintT = 0, say = '', sayT = 0, fin = null, prevSig = sig();
-  let LY = null, shake1 = 0;
+  let toast = null, peek = null, tool = '', drag = null, rowDrag = null, press = null, lastBuzz = -9, fx = [], pad = null, lit = cfg.map(c => Array(c.rows + baseRows.length).fill(0)), hearTot = [], topRow = [], hearN = cfg.map(c => Array(c.rows + baseRows.length).fill(0)), liAt = -9, freshAt = {}, lastUp = -9, showAt = -9, acts = [], prevAct = {}, zoom = null, bothAt = -1, tailSeen = false, parade = null, relAt = -9, guideT = 0, slotPop = {}, hintT = 0, say = '', sayT = 0, fin = null, prevSig = sig();
+  let LY = null, shake1 = 0, ratioT = 0;
   const okMercy = () => { const m = mercyAt('germ'); return m[0] === no ? m[1] : 0; };
-  if (L && !book.s[no]) toast = { text: L.open, face: L.who, t: 0, ttl: 5.5, kind: 'say' };
+  if (L && !book.s[no]) toast = { text: L.open, face: L.who, t: 0, ttl: 3, kind: 'say' };
+  const tut = () => mode === 'lab' && no === 0 && !book.s[0];
+  let liOut = !tut() || rings[0][0][0] === 'li' || book.s[0] > 0;
   const colors = () => (mode === 'two' ? [SIDE[phase === 'edit' || phase === 'bridge' ? side : 0][1], SIDE[1][1]] : mode === 'cup' ? [GE_BODY, '#b9e3a4'] : [GE_BODY, no === 8 ? '#a9c77a' : '#cdb5ee']);
   const mkSim = (sd, real) => {
     const P = clone().map(r => r.map(x => x.slice()));
     if (mode === 'lab') return geSim({ lab: no, prog: cfg.length > 1 ? P : P[0], seed: sd });
-    if (mode === 'cup') return geSim({ duel: [P[0], fr.prog], seed: sd });
+    if (mode === 'cup') return geSim({ duel: [P[0], fr.prog], dish: fr.dish, seed: sd });
     if (mode === 'two' && real) return geSim({ duel: [progA, P[0]], seed: sd });
     return geSim({ play: true, prog: P[0], seed: sd });
   };
@@ -246,7 +259,7 @@ Games.germ = function (arg) {
   // ---- 배치(CSS 픽셀). 해마다 같은 모양: 위에서 미션 줄 → 접시 → 고리 → 조각
   function lay() {
     const Wc = innerWidth, Hc = innerHeight, land = Wc >= 560 && Wc > Hc * 1.15, nr = cfg.length, big = phase === 'final' && fin && fin.k === 0, pitch = big ? 58 : 46, edge = 8, colW = Math.min(Wc - edge * 2, 424);
-    const rowsOf = k => cfg[k].rows, ringH = k => rowsOf(k) * pitch + 12, rightW = 112;
+    const rowsOf = k => cfg[k].rows, tp = nr > 1 ? 18 : 6, ringH = k => (rowsOf(k) + baseRows.length) * pitch + tp + 6, rightW = 112;
     const nW = Math.max(...cfg.map(c => c.when.length)), nD = Math.max(...cfg.map(c => c.do.length)), panelW = land ? Math.min(Wc - 400, 430) : colW;
     const one = nW + nD <= 7 && Math.floor((panelW - 20 - 3 * (nW + nD - 1)) / (nW + nD)) >= 44, n = one ? nW + nD : Math.max(nW, nD), pw = Math.min(56, Math.floor((panelW - 3 * (n - 1) - (one ? 14 : 0)) / n)), trayRows = one ? 1 : 2, trayH = trayRows * 50 - 4;
     const ringsH = cfg.reduce((a, c, k) => a + ringH(k), 0) + (nr - 1) * 4, area = mode === 'play' ? Math.max(ringsH, 132) : Math.max(ringsH, 124);
@@ -262,11 +275,11 @@ Games.germ = function (arg) {
     Y.plate = { x: px, y: py, w: 360 * ps, h: 400 * ps, s: ps };
     if (phase === 'final' && fin && fin.z > 0.001) { const z = fin.z, bs = Math.min(colW / 360, (Hc - 150) / 400, 1.5), bw = 360 * bs, by = Math.max(70, (Hc - 400 * bs) / 2 - 10), q = (a, b) => a + (b - a) * z; Y.plate = { x: q(px, (Wc - bw) / 2), y: q(py, by), w: q(360 * ps, bw), h: q(400 * ps, 400 * bs), s: q(ps, bs) }; }
     const rw = big ? aw : aw - rightW - 6; let yy = ay; Y.rings = [];
-    cfg.forEach((c, k) => { const h = ringH(k), R = { x: ax, y: yy, w: rw, h, rows: [] }, sw = Math.floor((rw - 16 - 26 - 4) / 2); for (let i = 0; i < c.rows; i++) { const ry = yy + 6 + i * pitch, x0 = ax + 8; R.rows.push({ y: ry, h: pitch - 2, gx: x0, wx: x0 + 26, dx: x0 + 26 + sw + 2, sw }); } Y.rings.push(R); yy += h + 4; });
+    cfg.forEach((c, k) => { const h = ringH(k), R = { x: ax, y: yy, w: rw, h, rows: [] }, sw = Math.floor((rw - 16 - 26 - 4) / 2); for (let i = 0; i < c.rows; i++) { const ry = yy + tp + i * pitch, x0 = ax + 8; R.rows.push({ y: ry, h: pitch - 2, gx: x0, wx: x0 + 26, dx: x0 + 26 + sw + 2, sw }); } R.base = baseRows.map((_, j) => ({ y: yy + tp + (c.rows + j) * pitch, h: pitch - 2, gx: ax + 8, wx: ax + 34, dx: ax + 34 + sw + 2, sw })); Y.rings.push(R); yy += h + 4; });
     Y.side = { x: ax + rw + 6, y: ay, w: rightW, h: area }; Y.btn = { x: Y.side.x, y: ay, w: rightW, h: 56 };
     Y.tools = ['r', 'b', 'soap', 'st'].map((k, i) => ({ k, x: Y.side.x + (i % 2) * 57, y: ay + 62 + (i >> 1) * 50, w: 55, h: 46 })); Y.teach = { x: Y.side.x, y: ay + 62, w: rightW, h: 46 };
     // 조각 칸. 고른 고리의 조각만 보인다
-    const c = cfg[sel], items = []; let x = tx + (panelW - (one ? (nW + nD) * pw + 3 * (nW + nD - 1) + 14 : Math.max(nW, nD) * pw + 3 * (Math.max(nW, nD) - 1))) / 2, y0 = ty;
+    const c0 = cfg[sel], c = tut() && !liOut ? { when: c0.when.filter(k => k !== 'li'), do: c0.do } : c0, items = []; let x = tx + (panelW - (one ? (nW + nD) * pw + 3 * (nW + nD - 1) + 14 : Math.max(nW, nD) * pw + 3 * (Math.max(nW, nD) - 1))) / 2, y0 = ty;
     const put = (list, d, xx, yy2) => list.forEach((key, i) => items.push({ key, d, x: xx + i * (pw + 3), y: yy2, w: pw, h: 46 }));
     if (one) { put(c.when, 0, x, y0); put(c.do, 1, x + c.when.length * (pw + 3) + 14, y0); } else { const x2 = tx + (panelW - (nW * pw + 3 * (nW - 1))) / 2, x3 = tx + (panelW - (nD * pw + 3 * (nD - 1))) / 2; put(c.when, 0, x2, y0); put(c.do, 1, x3, y0 + 50); }
     Y.tray = { items, x: tx, y: ty, w: panelW, h: trayH }; return Y;
@@ -282,14 +295,16 @@ Games.germ = function (arg) {
   function onEv(e) {
     const [x, y] = screen(e.x, e.y), k = e.k;
     if (k === 'eat') { spark(x, y, '#ff9d8a', 4, 40, 0.4); bz(8, 0.35); }
+    else if (k === 'drop') { ring(x, y, '#ff9d8a', 20); spark(x, y, '#ff9d8a', 6, 60, 0.45); bz(8, 0.2); }
     else if (k === 'lick') spark(x, y, '#ffffff', 3, 30, 0.3);
     else if (k === 'split') { ring(x, y, '#ffffff', 22); spark(x, y, '#ffe9a8', 5, 60, 0.5); bz(10, 0.3); beep(520, 0.07, 'triangle', 0.04, 1.4); }
     else if (k === 'pop') { for (let i = 0; i < 8; i++) { const a = i * 0.785, v = 50 + Math.random() * 40; fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, m: 0.55, r: 3 + Math.random() * 3, c: 'rgba(255,255,255,.95)', k: 'bub' }); } ring(x, y, '#bfe3ff', 24); if (phase === 'run') { shake(4); bz(25, 0.15); beep(180, 0.1, 'sine', 0.06, 0.5); } }
     else if (k === 'stone') { spark(x, y, '#c9ced6', 7, 50, 0.6); bz(12, 0.3); beep(140, 0.12, 'square', 0.04, 0.6); }
     else if (k === 'glow') { ring(x, y, '#ffe27a', 28); beep(880, 0.1, 'sine', 0.04, 1.3); }
     else if (k === 'goal') { spark(x, y, '#ffe27a', 7, 60, 0.7); beep(780, 0.12, 'triangle', 0.06, 1.5); bz(10, 0.2); }
-    else if (k === 'wave') { toast = { text: '비누 구름이 몰려온다!', face: -1, t: 0, ttl: 2.2, kind: 'hint' }; }
-    else if (k === 'oops') { const i = GE_OOPS.findIndex(o => o.id === e.id); if (i >= 0 && !(book.oops >> i & 1) && mode !== 'cup' && mode !== 'two') { book.oops |= 1 << i; geSaveBook(book); toast = { text: GE_OOPS[i].name, face: -1, t: 0, ttl: 3.2, kind: 'oops' }; beep(330, 0.14, 'square', 0.05, 1.5); bz([20, 40, 20], 0); } }
+    else if (k === 'wave') { toast = { text: '비누 구름이 몰려온다!', face: -1, t: 0, ttl: 2.2, kind: 'say' }; }
+    else if (k === 'oops') { const i = GE_OOPS.findIndex(o => o.id === e.id); if (e.id === 'tail' && bothAt >= 0 && !tailSeen) { tailSeen = true; bothAt = t; }
+      if (i >= 0 && !(book.oops >> i & 1) && mode !== 'cup' && mode !== 'two') { if (!calm) { const me = sim.m.filter(m => m.team === 0); if (me.length) zoom = { x: me.reduce((a, m) => a + m.x, 0) / me.length, y: me.reduce((a, m) => a + m.y, 0) / me.length, t: 0 }; } book.oops |= 1 << i; geSaveBook(book); toast = { text: GE_OOPS[i].name, line: GE_OOPSLINE[GE_OOPS[i].id] || '', face: -1, t: 0, ttl: 3.4, kind: 'oops', id: GE_OOPS[i].id }; beep(330, 0.14, 'square', 0.05, 1.5); bz([20, 40, 20], 0); } }
   }
   function pump(dt) {
     acc += Math.min(dt, 0.1); const s = sim;
@@ -302,10 +317,17 @@ Games.germ = function (arg) {
   }
 
   // ---- 끼우기와 빼기
+  const feats = () => { const L0 = geLook(rings[sel].map(r => (full(r) ? r : null))); return { tail: L0.tail, feet: L0.feet, mouth: L0.mouth, pinch: L0.pinch, mr: L0.mr || L0.mb, stone: L0.stone, bulb: L0.bulb }; };
+  let prevFeat = feats();
+  const retarget = () => {   // 놀이 접시: 접시를 비우지 않고 꼬물이의 고리만 바꾼다
+    const P = geClean(rings[0]); sim.progs[0][0] = P; for (const m of sim.m) if (m.team === 0) { m.prog = P; m.tg = P.map(() => null); m.hot = P.map(() => -9); m.acts = P.some(Boolean); m.on = []; }
+  };
   function changed(k, i, d, tip) {
     slotPop[k + ',' + i + ',' + d] = t; popAt = t;
     if (mode !== 'two') { book.prog[no] = clone(); geSaveBook(book); }
-    const g = sig(); if (g !== prevSig) { prevSig = g; if (phase === 'edit') restart(); }
+    const nf = feats(); for (const f in nf) if (nf[f] && !prevFeat[f]) freshAt[f] = t; prevFeat = nf; showAt = t;
+    const g = sig(); if (g !== prevSig) { prevSig = g; if (phase === 'edit') { if (sim.play) retarget(); else restart(); } }
+    if (tut() && !liOut && rings[0][0][0] === 'al' && rings[0][0][1] === 'go' && bothAt < 0) bothAt = t;
     const R = LY.rings[k].rows[i], X = d ? R.dx + R.sw / 2 : R.wx + R.sw / 2; spark(X, R.y + R.h / 2, '#ffe9a8', 6, 70, 0.5); beep(d ? 720 : 560, 0.07, 'triangle', 0.05, 1.3); bz(8, 0);
   }
   function setSlot(k, i, d, key) { if (rings[k][i][d] === key) return; rings[k][i][d] = key; changed(k, i, d); }
@@ -317,16 +339,17 @@ Games.germ = function (arg) {
   const gripAt = (x, y) => { for (let k = 0; k < LY.rings.length; k++) for (let i = 0; i < LY.rings[k].rows.length; i++) { const r = LY.rings[k].rows[i]; if (x >= r.gx - 4 && x < r.wx && y >= r.y && y <= r.y + r.h) return { k, i }; } return null; };
   const near = (x, y) => { let best = null, bd = 56 * 56; for (let k = 0; k < LY.rings.length; k++) for (let i = 0; i < LY.rings[k].rows.length; i++) { const r = LY.rings[k].rows[i]; for (const d of [0, 1]) { const dx = (d ? r.dx : r.wx) + r.sw / 2 - x, dy = r.y + r.h / 2 - y, q = dx * dx + dy * dy; if (q < bd) { bd = q; best = { k, i, d }; } } } return best; };
   const allowed = (k, d, key) => cfg[k][d ? 'do' : 'when'].includes(key);
-  function teach() { cfg.forEach((c, k) => { c.ans.forEach((a, i) => { if (i < rings[k].length) { rings[k][i] = [a[0], a[1]]; slotPop[k + ',' + i + ',0'] = slotPop[k + ',' + i + ',1'] = t; } }); }); popAt = t; if (mode !== 'two') { book.prog[no] = clone(); geSaveBook(book); } prevSig = sig(); restart(); }
+  function teach() { liOut = true; cfg.forEach((c, k) => { c.ans.forEach((a, i) => { if (i < rings[k].length) { rings[k][i] = [a[0], a[1]]; slotPop[k + ',' + i + ',0'] = slotPop[k + ',' + i + ',1'] = t; } }); }); popAt = t; if (mode !== 'two') { book.prog[no] = clone(); geSaveBook(book); } prevSig = sig(); prevFeat = feats(); restart(); }
 
   // ---- 풀어놓기, 고치기, 이기고 지기
   function release() {
+    if (mode === 'play') return;
     if (mode === 'two' && side === 0) { progA = clone()[0].map(x => x.slice()); phase = 'bridge'; phaseT = 0; side = 1; rings = blank(); prevSig = sig(); restart(); return; }
     if (mode !== 'two') { book.prog[no] = clone(); geSaveBook(book); }
     phase = 'run'; phaseT = 0; sim = mkSim(Math.floor(Math.random() * 9000) + 1, true); acc = 0; runs++; lightOn = false; peek = null; toast = null; buzz(30); beep(440, 0.12, 'triangle', 0.06, 1.6);
     if (L && L.dark) sim.light = null;
   }
-  function fix() { phase = 'edit'; phaseT = 0; toast = null; say = ''; restart(); lightOn = false; }
+  function fix() { phase = 'edit'; phaseT = 0; toast = null; say = ''; restart(); lightOn = false; lastUp = -9; }
   function failNow() {
     phase = 'fail'; phaseT = 0; fails++; shake(6); buzz(60); beep(180, 0.2, 'sawtooth', 0.05, 0.5);
     let k = 0, open = false; if (mode === 'lab') { open = mercy('germ', no); k = okMercy(); }
@@ -345,18 +368,30 @@ Games.germ = function (arg) {
   let winInfo = null;
   function afterWin() {
     if (mode === 'lab') {
-      if (L.last) return startFinal();
+      if (L.last) return startParade();
       const w = winInfo, st = [1, w.bonus, w.thrift];
       return end(L.name + ', 성공!', { win: 1, big: sim.got + '/' + sim.need, say: asker.name + ': ' + L.win, stars: st, tags: ['성공', L.bonus.w, '줄 ' + w.used + '/' + w.lim], next: no + 1, go: '다음 실험으로', redo: '이 실험 다시' });
     }
-    if (mode === 'cup') return end(asker.name + '을(를) 이겼다!', { win: 1, big: sim.cnt[0] + ' : ' + sim.cnt[1], say: asker.name + '의 병이 선반에 놓였다.', next: -1, go: '다른 친구와', act: () => geLab(), also: ['다시 겨루기', arg] });
+    if (mode === 'cup') return end(asker.name + '한테 이겼다!', { win: 1, big: sim.cnt[0] + ' : ' + sim.cnt[1], say: asker.name + '의 병이 선반에 놓였다.', next: -1, go: '다른 친구와', act: () => geLab(), also: ['다시 겨루기', arg] });
     const a = sim.cnt[0], b = sim.cnt[1], w = a > b ? 0 : b > a ? 1 : -1;
     end(w < 0 ? '비겼다' : SIDE[w][0] + ' 승리!', { win: 1, big: a + ' : ' + b, say: w < 0 ? '세어 보니 똑같다.' : SIDE[w][0] + ' 꼬물이가 더 많이 남았다.', next: -1, go: '한 번 더', act: () => start('germ', 200) });
   }
 
   // ---- 마지막 장면: 조각을 하나씩 빼고, 아무것도 안 시켰는데 따라온다
-  function startFinal() {
-    phase = 'final'; phaseT = 0; toast = null; peek = null; fin = { k: 0, t: 0, x: 180, y: 250, dir: -1.57, v: 0, came: false, sat: false, still: 0, tx: 180, ty: 250, gone: 0, say: '', sayT: 0, left: 0, hand: null, held: false, hold: 0 };
+  // 이긴 뒤: 나머지는 줄지어 창문으로 나가고, 한 마리만 돌아서 남는다
+  function startParade() {
+    const W0 = { x: 292, y: 50 }, ms = sim.m.filter(m => m.team === 0 && !m.stone).sort((a, b) => Math.hypot(b.x - W0.x, b.y - W0.y) - Math.hypot(a.x - W0.x, a.y - W0.y));
+    phase = 'parade'; phaseT = 0; toast = null; parade = { t: 0, keep: ms[0] || null, ms: ms.slice(1), left: ms.length };
+  }
+  function paradeUpdate(dt) {
+    const P = parade; P.t += dt;
+    P.ms.forEach((m, i) => { if (m.gone) return; if (P.t < i * 0.07) return; const dx = 292 - m.x, dy = 56 - m.y, d = Math.hypot(dx, dy); m.dir = Math.atan2(dy, dx); m.v = 90; if (d < 14) { m.gone = 1; spark(...screen(292, 50), '#ffe27a', 3, 40, 0.5); } else { m.x += dx / d * 95 * dt; m.y += dy / d * 95 * dt; } m.px = m.x; m.py = m.y; });
+    sim.m = sim.m.filter(m => !m.gone);
+    if (P.keep) { const k = P.keep; k.v = 0; k.px = k.x; k.py = k.y; if (P.t > 1.0) k.dir = 1.57; }
+    if (P.t > 2.2) { const k = P.keep || { x: 180, y: 250 }; parade = null; startFinal(k.x, k.y); }
+  }
+  function startFinal(x0, y0) {
+    phase = 'final'; phaseT = 0; toast = null; peek = null; fin = { k: 0, t: 0, x: x0 === undefined ? 180 : x0, y: y0 === undefined ? 250 : y0, dir: -1.57, v: 0, came: false, sat: false, still: 0, tx: 90, ty: 320, gone: 0, say: '', sayT: 0, left: 0, hand: null, held: false, hold: 0 };
     sim = { m: [], spots: [], soap: [], walls: [], goals: [{ kind: 'window', x: 292, y: 50, r: 36, got: 0 }], props: [], light: null, done: 0, t: 0 }; acc = 0; sel = 0;
     book.end = book.end || 0; geSaveBook(book);
   }
@@ -370,13 +405,13 @@ Games.germ = function (arg) {
   function finalUpdate(dt) {
     fin.t += dt; fin.sayT += dt; const f = fin;
     if (f.k === 0) { f.say = f.say || '이제 안 시켜도 돼.'; }
-    else if (f.k === 1) { if (f.t > 3.2 && !f.hand) f.hand = 1; if (f.held) { f.k = 2; f.t = 0; f.say = ''; } }
+    else if (f.k === 1) { if (f.t > 3.2 && !f.hand) f.hand = 1; if (f.held) { f.k = 2; f.t = 0; f.say = ''; f.hand = null; } }
     else if (f.k === 2) {
       const dx = f.tx - f.x, dy = f.ty - f.y, d = Math.hypot(dx, dy);
-      if (f.held && !f.sat) { const sp = Math.min(70, d * 2.2 + 8); if (d > 30) { f.dir = Math.atan2(dy, dx); f.x += dx / d * sp * dt; f.y += dy / d * sp * dt; f.v = sp / 74; f.came = true; f.still = 0; } else { f.v *= 0.8; f.still += dt; if (f.came && f.still > 0.7) { f.sat = true; f.say = '아무것도 안 시켰는데.'; f.sayT = 0; } } }
+      if (f.held && !f.sat) { const sp = Math.min(70, d * 2.2 + 8); if (d > 30) { f.dir = Math.atan2(dy, dx); f.x += dx / d * sp * dt; f.y += dy / d * sp * dt; f.v = sp / 74; f.came = true; f.still = 0; } else { f.v *= 0.8; f.still += dt; if (f.still > 0.7) { f.sat = true; f.say = '아무것도 안 시켰는데.'; f.sayT = 0; } } }
       else if (f.sat && f.held) { if (d > 62) { f.sat = false; f.say = ''; } f.v *= 0.8; }
       else if (!f.held && f.sat) { f.k = 3; f.t = 0; f.look = 0; f.sat = false; }
-      else f.v *= 0.9;
+      else { f.v *= 0.9; if (!f.held && !f.sat && f.relAt !== undefined && f.t - f.relAt > 2) f.hand = 1; }
     } else if (f.k === 3) {
       if (f.t < 1.1) { f.v = 0; f.dir = f.dir; }   // 한 번 돌아본다
       else { const dx = 292 - f.x, dy = 62 - f.y, d = Math.hypot(dx, dy); f.dir = Math.atan2(dy, dx); f.v = 0.55; f.x += dx / d * 42 * dt; f.y += dy / d * 42 * dt; if (d < 16) { f.k = 4; f.t = 0; f.v = 0; spark(...screen(292, 50), '#ffe27a', 10, 60, 1); ring(...screen(292, 50), '#fff', 30); } }
@@ -388,7 +423,7 @@ Games.germ = function (arg) {
     x *= scale; y *= scale; LY = lay(); pad = { x, y }; const P = LY.plate;
     if (phase === 'bridge') { if (phaseT > 0.4) { phase = 'edit'; phaseT = 0; restart(); } return; }
     if (phase === 'final') { fin && finalDown(x, y); return; }
-    if (phase === 'win') return;
+    if (phase === 'win' || phase === 'parade' || phase === 'done') return;
     if (phase === 'fail') { if (inRect(x, y, LY.btn, 4) || inRect(x, y, P, 0)) fix(); else { fix(); } if (!inRect(x, y, LY.btn, 4)) press = null; if (!inRect(x, y, P)) return; }
     if (inRect(x, y, LY.btn, 4)) { press = { k: 'btn' }; return; }
     if (phase === 'edit') {
@@ -403,6 +438,7 @@ Games.germ = function (arg) {
       const [px, py] = toPlate(x, y); touched = true; sayT = 0;
       if (mode === 'play' && tool) { if (tool === 'st') sim.put('st', px, py); else sim.put(tool, px, py); spark(x, y, '#fff', 4, 40, 0.3); return; }
       if (phase === 'edit' && mode === 'lab') { let best = null, bd = 22 * 22; for (const m of sim.m) if (m.team === 1) { const d = (m.x - px) ** 2 + (m.y - py) ** 2; if (d < bd) { bd = d; best = m; } } if (best) { peek = { m: best, t: 0 }; sayT = 0; toast = null; } else peek = null; }
+      if (L && L.tap && sim.tap) { sim.tap(px, py); }
       lightOn = true; lightAt = [clamp(px, 0, 360), clamp(py - 46, 0, 400)]; press = { k: 'light' };
     }
   }
@@ -417,8 +453,8 @@ Games.germ = function (arg) {
     if (!LY) return; const x = pad ? pad.x : 0, y = pad ? pad.y : 0;
     if (phase === 'final') { finalUp(); press = null; return; }
     const p = press; press = null; lightOn = false;
-    if (!p) return;
-    if (p.k === 'btn') { const cur = drag ? drag : null; if (phase === 'edit') release(); else if (phase === 'run' || phase === 'fail') fix(); return; }
+    if (!p) return; if (p.k === 'light') lastUp = t;
+    if (p.k === 'btn') { if (mode === 'play') { restart(); spark(...screen(180, 200), '#fff', 6, 60, 0.4); return; } if (phase === 'edit') release(); else if (phase === 'run' || phase === 'fail') fix(); return; }
     if (p.k === 'teach') { teach(); return; }
     if (p.k === 'tool') { tool = tool === p.v ? '' : p.v; return; }
     if (p.k === 'piece') {
@@ -434,10 +470,10 @@ Games.germ = function (arg) {
   }
   const finalDown = (x, y) => {
     const f = fin, P = LY.plate; if (f.k === 0) { const sl = slotAt(x, y); if (sl) finalRemove(sl.k, sl.i, sl.d); return; }
-    if ((f.k === 1 || f.k === 2) && inRect(x, y, P, 8)) { const [px, py] = toPlate(x, y); f.held = true; f.tx = clamp(px, 20, 340); f.ty = clamp(py, 20, 380); f.hand = null; }
+    if ((f.k === 1 || f.k === 2) && inRect(x, y, P, 8)) { const [px, py] = toPlate(x, y); f.held = true; f.tx = clamp(px, 20, 340); f.ty = clamp(py, 20, 380); f.hand = null; f.still = 0; }
   };
   const finalMove = (x, y) => { const f = fin; if (f && f.held) { const [px, py] = toPlate(x, y); f.tx = clamp(px, 20, 340); f.ty = clamp(py, 20, 380); } };
-  const finalUp = () => { if (fin) fin.held = false; };
+  const finalUp = () => { if (fin) { if (fin.held && !fin.sat) { fin.relAt = fin.t; fin.hand = null; } fin.held = false; } };
 
   // ---- 한 걸음
   function update(dt) {
@@ -446,14 +482,28 @@ Games.germ = function (arg) {
     if (peek && (peek.t += dt) > 5) peek = null;
     for (const p of fx) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.k === 'bub' ? -30 : 240) * dt; } fx = fx.filter(p => p.t < p.m);
     const hide = phase === 'edit' || phase === 'bridge' || phase === 'fail' && false ? 0 : 1; trayOff += (hide - trayOff) * Math.min(1, dt * 9);
-    // 고리의 불: 지금 듣는 줄이 켜진다. 천천히 꺼지고 빨리 켜진다
-    cfg.forEach((c, k) => { for (let i = 0; i < c.rows; i++) { let on = 0; if (sim && sim.m && (phase === 'edit' || phase === 'run')) { const own = sim.progs ? (cfg.length > 1 ? sim.progs[0][k] : sim.progs[0][0]) : null; for (const m of sim.m) if (m.team === 0 && m.prog === own && m.on && m.on.includes(i)) { on = 1; break; } } lit[k][i] += (on - lit[k][i]) * Math.min(1, dt * (on > lit[k][i] ? 18 : 6)); } });
-    if (phase === 'edit') { pump(dt); if (sim.done || sim.t >= 6) { restart(); loops++; } }
+    // 고리의 불: 줄마다 지금 듣는 마릿수. 밝기는 그 비율이고, 가장 많이 듣는 줄만 노란 테가 둘린다
+    const live = sim && sim.m && (phase === 'edit' || phase === 'run');
+    cfg.forEach((c, k) => {
+      const n = c.rows + baseRows.length, arr = Array(n).fill(0); let tot = 0;
+      if (live) { const own = sim.progs ? (cfg.length > 1 ? sim.progs[0][k] : sim.progs[0][0]) : null, H = Array.isArray(sim.hear) ? (cfg.length > 1 ? sim.hear[k] : sim.hear) : null;
+        for (const m of sim.m) if (m.team === 0 && m.prog === own) { tot++; if (!H && m.on) for (const i of m.on) if (i < n) arr[i]++; } if (H) for (let i = 0; i < n; i++) arr[i] = H[i] | 0; }
+      hearN[k] = arr; hearTot[k] = tot; const mx = Math.max(...arr); topRow[k] = mx > 0 ? arr.indexOf(mx) : -1;
+      for (let i = 0; i < n; i++) { const on = tot && arr[i] ? Math.max(0.35, arr[i] / tot) : 0; lit[k][i] += (on - lit[k][i]) * Math.min(1, dt * (on > lit[k][i] ? 18 : 6)); }
+    });
+    // 행동이 바뀌면 머리 위에 행동 그림이 잠깐 뜬다
+    if (live && sim.t > 0.8) { for (const m of sim.m) if (m.team === 0 && m.prog) { const r = m.on && m.on.length ? m.prog[m.on[0]] : null, key = r ? r[1] : ''; if (key !== (prevAct[m.id] || '') && key && acts.length < 6) acts.push({ id: m.id, key, t: 0 }); prevAct[m.id] = key; } }
+    for (const a of acts) a.t += dt; acts = acts.filter(a => a.t < 0.6);
+    if (zoom && (zoom.t += dt) > 0.8) zoom = null;
+    if (tut() && !liOut && bothAt >= 0 && t - bothAt > (tailSeen ? 1.5 : 4)) { liOut = true; liAt = t; toast = { text: '늘 따라가래. 뭘?', face: 8, t: 0, ttl: 4, kind: 'say' }; }
+    if (phase === 'edit') { pump(dt); if (sim.done || (sim.t >= 6 && mode !== 'play' && !lightOn && t - lastUp > 3)) { restart(); loops++; } }
     else if (phase === 'run') {
       pump(dt);
+      if ((mode === 'two' || mode === 'cup') && sim.cnt) { const a = sim.cnt[0], b = sim.cnt[1]; ratioT = a > 0 && b > 0 && (a > 5 * b || b > 5 * a) ? ratioT + dt : 0; if (ratioT > 5) sim.end(a > b ? 1 : -1, 'less'); }
       if (sim.done) { if (mode === 'two' || sim.done > 0) winNow(); else failNow(); }
     } else if (phase === 'fail') { if (phaseT > (toast && toast.hint ? 3.6 : 2.5)) fix(); }
     else if (phase === 'win') { if (phaseT > (mode === 'lab' && L.last ? 1.4 : 1.7)) { phase = 'done'; afterWin(); } }
+    else if (phase === 'parade') paradeUpdate(dt);
     else if (phase === 'final') { fin.z = (fin.z || 0) + ((fin.k >= 1 ? 1 : 0) - (fin.z || 0)) * Math.min(1, dt * 2.5); finalUpdate(dt); }
   }
 
@@ -466,30 +516,34 @@ Games.germ = function (arg) {
     g.fillStyle = '#ffe6d2'; g.strokeStyle = '#7a4a46'; g.lineWidth = 2.4; rr2(g, -9, 2, 18, 46, 9); g.fill(); g.stroke(); rr2(g, -9, -8, 18, 24, 9); g.fill(); g.stroke(); g.restore();
   }
   function drawPlate(g, s, st) {
-    const P = LY.plate, ps = P.s, A = Math.min(1, acc * 30), cols = colors(), dark = L && L.dark;
+    const P = LY.plate, ps = P.s, A = Math.min(1, acc * 30), cols = colors(), dark = L && L.dark || false;
     g.drawImage(geDishBase(), P.x - 10 * ps, P.y - 10 * ps, 380 * ps, 420 * ps);
     g.save(); g.translate(P.x, P.y); g.scale(ps, ps); rr2(g, 0, 0, 360, 400, 24); g.clip();
+    if (zoom) { const z = 1 + 0.6 * Math.sin(zoom.t / 0.8 * 3.1416); g.translate(zoom.x, zoom.y); g.scale(z, z); g.translate(-zoom.x, -zoom.y); }
     for (const p of s.spots) geSpot(g, p, t);
     for (const w of s.walls) geWall(g, w);
     for (const o of s.goals) geGoal(g, o, t);
     for (const o of s.props) geProp(g, o, t);
     for (const p of s.soap) geSoap(g, p, t);
-    const mine = phase === 'edit' || phase === 'run' || phase === 'fail' || phase === 'win', L2 = s.m.slice().sort((a, b) => a.y - b.y);
+    const hold = lightOn && lightAt && (phase === 'edit' || phase === 'run');
+    if (hold) { const [x, y] = lightAt, gr = g.createRadialGradient(x, y, 4, x, y, 110); gr.addColorStop(0, 'rgba(255,244,170,.5)'); gr.addColorStop(0.6, 'rgba(255,236,140,.18)'); gr.addColorStop(1, 'rgba(255,236,140,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, 110, 0, 6.2832); g.fill(); }   // 빛의 바탕은 꼬물이보다 먼저
+    const L2 = s.m.slice().sort((a, b) => a.y - b.y), n = s.m.length, BR = n <= 5 ? 19 : n <= 12 ? 16 : n <= 20 ? 14 : 12.5, two = s.lab && s.lab.kinds === 2, still = phase === 'fail' || phase === 'win';
+    const fresh = {}; for (const f in freshAt) { const q = 1 - (t - freshAt[f]) / 0.45; if (q > 0 && !calm) fresh[f] = q; }
     for (const m of L2) {
-      const ix = m.px === undefined || phase === 'fail' || phase === 'win' ? m.x : m.px + (m.x - m.px) * A, iy = m.px === undefined || phase === 'fail' || phase === 'win' ? m.y : m.py + (m.y - m.py) * A;
-      const look = geLook(m.prog), tg = m.on && m.on.length && m.tg[m.on[0]] || m.tg.find(Boolean), q = m.team === 0 ? (t - popAt - (m.id % 6) * 0.018) / 0.3 : 2, born = (s.t - m.born) / 0.3;
-      geGerm(g, ix, iy, 12.5, { dir: m.dir, v: m.v / 74, look, col: m.team ? cols[1] : m.kind ? '#ffd6a0' : cols[0], t, id: m.id, gaze: tg ? [tg.x - m.x, tg.y - m.y] : null, full: m.full, bite: m.bite, stone: m.stone, glow: m.glow, eyes: m.stone ? 1 : m.cry === 3 || m.cry === 1 ? 2 : 0, on: m.on, hop: !calm && q >= 0 && q < 1 ? q : !calm && born >= 0 && born < 1 && s.t > 0.5 ? born : 0 });
+      const ix = m.px === undefined || still ? m.x : m.px + (m.x - m.px) * A, iy = m.px === undefined || still ? m.y : m.py + (m.y - m.py) * A;
+      const look = geLook(m.prog), tg = m.on && m.on.length && m.tg[m.on[0]] || m.tg.find(Boolean) || (!m.acts && s.light ? s.light : null), q = m.team === 0 ? (t - popAt - (m.id % 6) * 0.018) / 0.3 : 2, born = (s.t - m.born) / 0.3;
+      geGerm(g, ix, iy, BR, { dir: m.dir, v: m.v / 74, look, col: m.team ? cols[1] : two ? (m.kind ? '#ffd6a0' : '#a9d8f0') : m.kind ? '#ffd6a0' : cols[0], flag: two && !m.kind && m.team === 0, big: m.big, gape: m.gape, fresh: m.team === 0 ? fresh : null, t, id: m.id, gaze: tg ? [tg.x - m.x, tg.y - m.y] : null, full: m.full, bite: m.bite, stone: m.stone, glow: m.glow, eyes: m.stone ? 1 : m.cry === 3 || m.cry === 1 ? 2 : 0, on: m.on, hop: !calm && q >= 0 && q < 1 ? q : !calm && born >= 0 && born < 1 && s.t > 0.5 ? born : 0 });
     }
+    for (const a of acts) { const m = s.m.find(q => q.id === a.id); if (!m) continue; const k = a.t / 0.6, x = m.x, y = m.y - BR * (m.big || 1) - 14 - k * 8; g.globalAlpha = 1 - k * k; geDot(g, x, y, 9 / ps, '#fff', GE_INK, 1.2 / ps); geIcon(g, 1, a.key, x, y, 6 / ps); g.globalAlpha = 1; }
+    const sw = t - showAt;   // 끼운 순간 맨 앞 하나가 접시 가운데에 크게 나온다
+    if (sw >= 0 && sw < 0.6 && !calm && phase === 'edit' && s.m.some(m => m.team === 0)) { const m0 = s.m.find(m => m.team === 0), a = Math.sin(sw / 0.6 * 3.1416); g.globalAlpha = a * 0.9; geDot(g, 180, 200, 64, 'rgba(255,255,255,.35)'); g.globalAlpha = Math.min(1, a * 1.6); geGerm(g, 180, 200, 44, { dir: 0.3, v: 0, look: geLook(m0.prog), col: two ? (m0.kind ? '#ffd6a0' : '#a9d8f0') : cols[0], flag: two && !m0.kind, fresh, t, id: 7, eyes: 0, on: m0.on, hop: 0 }); g.globalAlpha = 1; }
     if (dark) {   // 정전: 불이 켜진 곳만 보인다
       if (!geDark) { geDark = document.createElement('canvas'); geDark.width = 360; geDark.height = 400; } const d = geDark.getContext('2d'); d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, 360, 400); d.fillStyle = 'rgba(8,14,34,.8)'; d.fillRect(0, 0, 360, 400); d.globalCompositeOperation = 'destination-out';
       const hole = (x, y, r) => { const gr = d.createRadialGradient(x, y, 4, x, y, r); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.65, 'rgba(0,0,0,.75)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); d.fillStyle = gr; d.beginPath(); d.arc(x, y, r, 0, 6.2832); d.fill(); };
       for (const m of s.m) if (m.glow) hole(m.x, m.y, 74); if (s.light) hole(s.light.x, s.light.y, 60); g.drawImage(geDark, 0, 0);
       for (const m of s.m) if (m.glow) { g.globalAlpha = 0.35; geDot(g, m.x, m.y, 26, '#ffe27a'); g.globalAlpha = 1; }
     }
-    if (lightOn && lightAt && (phase === 'edit' || phase === 'run')) {   // 손전등: 손가락보다 위에 뜬다
-      const [x, y] = lightAt, gr = g.createRadialGradient(x, y, 4, x, y, 110); gr.addColorStop(0, 'rgba(255,244,170,.62)'); gr.addColorStop(0.6, 'rgba(255,236,140,.22)'); gr.addColorStop(1, 'rgba(255,236,140,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, 110, 0, 6.2832); g.fill();
-      geDot(g, x, y, 9, '#fffbe0', '#e0a800', 2.4); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.5; g.setLineDash([4, 6]); g.beginPath(); g.arc(x, y, 110, 0, 6.2832); g.stroke(); g.setLineDash([]);
-    }
+    if (hold) { const [x, y] = lightAt; geDot(g, x, y, 9, '#fffbe0', '#e0a800', 2.4); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1.5; g.setLineDash([4, 6]); g.beginPath(); g.arc(x, y, 110, 0, 6.2832); g.stroke(); g.setLineDash([]); }
     g.restore();
     // 혼잣말 풍선(접시 밖에 글자 크기를 지켜 그린다)
     for (const m of s.m) if (m.say && phase !== 'win') {
@@ -500,25 +554,29 @@ Games.germ = function (arg) {
   let geDark = null;
   function drawRing(g, k, a) {
     const R = LY.rings[k], act = cfg.length === 1 || sel === k, pitch = LY.pitch, mine = sim && (phase === 'run' || phase === 'edit');
-    g.save(); g.globalAlpha = a * (act ? 1 : 0.66);
+    const tint = cfg.length > 1 ? (k ? ['#f0b48a', '#ffd9b8'] : ['#7fc3e6', '#c4e8fa']) : ['#c9a56e', '#c9a56e'];
+    g.save(); g.globalAlpha = a * (act || phase === 'run' || phase === 'parade' ? 1 : 0.66);
     g.fillStyle = 'rgba(10,22,48,.66)'; rr2(g, R.x, R.y, R.w, R.h, 16); g.fill();
-    rr2(g, R.x + 3, R.y + 3, R.w - 6, R.h - 6, 14); g.lineWidth = 5; g.strokeStyle = act && cfg.length > 1 ? '#ffe0a0' : '#c9a56e'; g.stroke(); g.setLineDash([2.5, 5]); g.strokeStyle = 'rgba(122,86,40,.8)'; g.stroke();
+    rr2(g, R.x + 3, R.y + 3, R.w - 6, R.h - 6, 14); g.lineWidth = 5; g.strokeStyle = act ? tint[1] : tint[0]; g.stroke(); g.setLineDash([2.5, 5]); g.strokeStyle = 'rgba(122,86,40,.8)'; g.stroke();
     if (mine) { const per = 2 * (R.w + R.h); g.setLineDash([22, per - 22]); g.lineDashOffset = -t * 90; g.lineWidth = 3; g.strokeStyle = 'rgba(255,248,200,.85)'; g.stroke(); }
     g.setLineDash([]);
-    if (cfg.length > 1) { const nm = ['길잡이', '일꾼'][k] || '고리'; g.font = '13px "Do Hyeon"'; const w = g.measureText(nm).width + 14; pill(g, R.x + 22, R.y - 2, w, 16, act ? '#ffe0a0' : '#7d8aa6'); g.fillStyle = GE_INK; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(nm, R.x + 22 + w / 2, R.y + 7); }
+    if (cfg.length > 1) { const nm = ['길잡이', '일꾼'][k] || '고리'; g.font = '13px "Do Hyeon"'; const w = g.measureText(nm).width + 14; pill(g, R.x + 22, R.y + 2, w, 16, tint[1]); g.fillStyle = GE_INK; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(nm, R.x + 22 + w / 2, R.y + 10); }
     const off = i => { if (!rowDrag || rowDrag.k !== k) return 0; if (i === rowDrag.i) return rowDrag.dy; const a0 = rowDrag.i, to = rowDrag.to; return to > a0 && i > a0 && i <= to ? -pitch : to < a0 && i < a0 && i >= to ? pitch : 0; };
     const order = R.rows.map((_, i) => i).sort((p, q) => (rowDrag && rowDrag.k === k && p === rowDrag.i ? 1 : 0) - (rowDrag && rowDrag.k === k && q === rowDrag.i ? 1 : 0));
     for (const i of order) {
       const r = R.rows[i], y = r.y + off(i), lv = lit[k][i], row = rings[k][i];
-      if (lv > 0.03) { rr2(g, r.gx - 3, y - 1, r.dx + r.sw - r.gx + 6, r.h + 2, 11); g.fillStyle = 'rgba(255,226,110,' + 0.34 * lv + ')'; g.fill(); g.strokeStyle = 'rgba(255,238,150,' + 0.95 * lv + ')'; g.lineWidth = 2.6; g.stroke(); }
+      if (lv > 0.03) { rr2(g, r.gx - 3, y - 1, r.dx + r.sw - r.gx + 6, r.h + 2, 11); g.fillStyle = 'rgba(255,226,110,' + 0.34 * lv + ')'; g.fill(); const top = topRow[k] === i; g.strokeStyle = top ? 'rgba(255,214,60,.98)' : 'rgba(255,238,150,' + 0.4 * lv + ')'; g.lineWidth = top ? 3.4 : 1.6; g.stroke(); }
       const beadX = R.x + 3, beadY = y + r.h / 2; if (lv > 0.03) geDot(g, beadX, beadY, 11, 'rgba(255,240,150,' + 0.5 * lv + ')'); geDot(g, beadX, beadY, 5.5, lv > 0.3 ? '#fff3a0' : '#8b6a3a', '#3d2a14', 1.4);
-      g.strokeStyle = 'rgba(205,184,143,.9)'; g.lineWidth = 3; g.lineCap = 'round'; for (let j = -1; j <= 1; j++) { g.beginPath(); g.moveTo(r.gx + 6, y + r.h / 2 + j * 6); g.lineTo(r.gx + 20, y + r.h / 2 + j * 6); g.stroke(); }
+      if (hearN[k][i] > 0 && sim && (phase === 'run' || phase === 'edit')) { g.fillStyle = lv > 0.5 ? '#ffe9a8' : '#cdb88f'; g.font = '19px "Do Hyeon"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(hearN[k][i], r.gx + 13, y + r.h / 2 - 5); g.font = '10px "Do Hyeon"'; g.fillText('마리', r.gx + 13, y + r.h / 2 + 9); } else { g.strokeStyle = 'rgba(205,184,143,.9)'; g.lineWidth = 3; g.lineCap = 'round'; for (let j = -1; j <= 1; j++) { g.beginPath(); g.moveTo(r.gx + 6, y + r.h / 2 + j * 6); g.lineTo(r.gx + 20, y + r.h / 2 + j * 6); g.stroke(); } }
       for (const d of [0, 1]) {
         const key = row[d], x = d ? r.dx : r.wx, hid = drag && drag.from === 'slot' && press && press.sl && press.sl.k === k && press.sl.i === i && press.sl.d === d;
         if (key && !hid) { const at = slotPop[k + ',' + i + ',' + d], q = at === undefined ? 1 : (t - at) / 0.32; gePiece(g, d, key, x, y, r.sw, r.h, { row: true, hot: lv > 0.5, sc: !calm && q >= 0 && q < 1 ? 1 + 0.3 * Math.sin(q * 3.1416) * (1 - q * 0.4) : 1 }); }
         else { gePath(g, d, x, y, r.sw, r.h, 9, 6); g.fillStyle = 'rgba(255,255,255,.07)'; g.fill(); g.setLineDash([5, 4]); g.strokeStyle = 'rgba(190,210,240,.65)'; g.lineWidth = 2; g.stroke(); g.setLineDash([]); g.fillStyle = 'rgba(190,210,240,.7)'; g.font = '14px "Do Hyeon"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(d ? '무엇을' : '언제', x + r.sw / 2 + (d ? 3 : -2), y + r.h / 2); }
       }
     }
+    if (R.base) R.base.forEach((r, j) => { const lv = lit[k][cfg[k].rows + j] || 0, row = baseRows[j]; g.globalAlpha = a * 0.8; if (lv > 0.03) { rr2(g, r.gx - 3, r.y - 1, r.dx + r.sw - r.gx + 6, r.h + 2, 11); g.fillStyle = 'rgba(255,226,110,' + 0.3 * lv + ')'; g.fill(); }
+      g.fillStyle = '#9fb2cf'; rr2(g, r.gx + 6, r.y + r.h / 2 - 2, 14, 11, 3); g.fill(); g.strokeStyle = '#9fb2cf'; g.lineWidth = 2.4; g.beginPath(); g.arc(r.gx + 13, r.y + r.h / 2 - 3, 4.5, 3.14, 6.28); g.stroke();
+      gePiece(g, 0, row[0], r.wx, r.y, r.sw, r.h, { row: true, hot: lv > 0.5 }); gePiece(g, 1, row[1], r.dx, r.y, r.sw, r.h, { row: true, hot: lv > 0.5 }); g.fillStyle = 'rgba(40,50,80,.28)'; rr2(g, r.wx, r.y, r.dx + r.sw - r.wx, r.h, 9); g.fill(); });
     g.restore();
   }
   const trayPress = it => press && press.k === 'piece' && press.key === it.key && press.d === it.d;
@@ -526,13 +584,14 @@ Games.germ = function (arg) {
     const T = LY.tray; if (a < 0.02) return; const dy = (1 - a) * (T.h + 30);
     g.save(); g.globalAlpha = a; g.translate(0, dy);
     g.fillStyle = 'rgba(255,255,255,.05)'; const ys = [...new Set(T.items.map(i => i.y))]; for (const y of ys) { rr2(g, T.x, y - 2, T.w, 50, 14); g.fill(); }
-    for (const it of T.items) { const pr = trayPress(it) && drag ? 0.3 : 1; g.globalAlpha = a * pr; gePiece(g, it.d, it.key, it.x, it.y, it.w, it.h, { sc: trayPress(it) && !drag ? 1.08 : 1 }); }
+    for (const it of T.items) { const pr = trayPress(it) && drag ? 0.3 : 1; g.globalAlpha = a * pr; gePiece(g, it.d, it.key, it.x, it.y, it.w, it.h, { sc: trayPress(it) && !drag ? 1.08 : it.key === 'li' && t - liAt < 0.5 && !calm ? 1 + 0.45 * Math.sin((t - liAt) / 0.5 * 3.1416) : 1 }); }
     g.restore();
   }
   function drawSide(g) {
     const B = LY.btn, sd = LY.side, run = phase === 'run' || phase === 'fail', hidden = phase === 'bridge';
     let label = phase === 'edit' ? (mode === 'two' && side === 0 ? '가리기' : '풀어놓기!') : phase === 'win' || phase === 'done' ? '성공!' : '고치기', col = phase === 'edit' ? '#ffd23e' : phase === 'win' ? '#8be28b' : '#ff8a65';
     if (mode === 'two' && side === 0 && phase === 'edit') col = '#c8b6ff';
+    if (mode === 'play') { label = '비우기'; col = '#cfe6f3'; }
     const dn = press && press.k === 'btn' ? 0.95 : 1; g.save(); g.translate(B.x + B.w / 2, B.y + B.h / 2); g.scale(dn, dn); rr2(g, -B.w / 2, -B.h / 2, B.w, B.h, 16); g.fillStyle = col; g.fill(); g.strokeStyle = GE_INK; g.lineWidth = 3; g.stroke(); g.fillStyle = 'rgba(255,255,255,.35)'; rr2(g, -B.w / 2 + 6, -B.h / 2 + 5, B.w - 12, 10, 5); g.fill();
     g.fillStyle = GE_INK; g.font = '25px "Do Hyeon"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, 0, 3); g.restore();
     if (hidden) return;
@@ -548,40 +607,49 @@ Games.germ = function (arg) {
   function drawBar(g) {
     const b = LY.bar; if (phase === 'bridge') return; g.save();
     // 꼬물이 얼굴: 조각을 끼우면 폴짝 바뀐다
-    const cp = mode === 'two' ? SIDE[side][1] : GE_BODY, P = rings[sel].map(r => (full(r) ? r : null)), hop = (t - popAt) / 0.3;
+    const cp = mode === 'two' ? SIDE[side][1] : cfg.length > 1 ? (sel ? '#ffc7a6' : '#a9d8f0') : GE_BODY, P = rings[sel].map(r => (full(r) ? r : null)), hop = (t - popAt) / 0.3;
     geDot(g, b.x + 24, b.y + 24, 24, 'rgba(120,170,220,.22)', '#4d6a96', 2.5); g.save(); g.beginPath(); g.arc(b.x + 24, b.y + 24, 23, 0, 6.2832); g.clip();
-    geGerm(g, b.x + 24, b.y + 27, 15, { dir: Math.sin(t) * 0.3, v: 0, look: geLook(P), col: cp, t, id: 3, hop: !calm && hop >= 0 && hop < 1 ? hop : 0, eyes: phase === 'fail' ? 2 : 0, full: false, gaze: [Math.sin(t * 0.7) * 4, 0] }); g.restore();
-    const x0 = b.x + 56; let goal = mode === 'lab' ? L.goal : mode === 'cup' ? asker.name + '의 꼬물이를 이겨라' : mode === 'two' ? SIDE[side][0] + ' 차례. 둘이 하나씩 짠다' : '놀이 접시. 마음대로 해 본다';
-    const run = phase === 'run' || phase === 'win', pw = run ? 62 : 0; g.fillStyle = '#e4f2fb'; g.textAlign = 'left'; g.textBaseline = 'middle'; let f = 17; g.font = f + 'px "Do Hyeon"'; const w = b.w - 56 - pw - 4;
+    geGerm(g, b.x + 24, b.y + 27, 15, { dir: Math.sin(t) * 0.3, v: 0, look: geLook(P), col: cp, t, id: 3, hop: !calm && hop >= 0 && hop < 1 ? hop : 0, flag: cfg.length > 1 && !sel, fresh: (() => { const o = {}; for (const f in freshAt) { const q = 1 - (t - freshAt[f]) / 0.45; if (q > 0 && !calm) o[f] = q; } return o; })(), eyes: phase === 'fail' ? 2 : 0, full: false, gaze: [Math.sin(t * 0.7) * 4, 0] }); g.restore();
+    const x0 = b.x + 56; let goal = mode === 'lab' ? L.goal : mode === 'cup' ? asker.name + '의 꼬물이를 이겨라' : mode === 'two' ? (phase === 'run' || phase === 'win' ? '45초 뒤 더 많이 남은 편이 이긴다' : SIDE[side][0] + ' 차례. 둘이 하나씩 짠다') : '놀이 접시. 마음대로 해 본다';
+    const run = phase === 'run' || phase === 'win', pw = run ? (mode === 'two' || mode === 'cup' ? 84 : 62) : 0;
+    if (toast && toast.kind === 'say') { const T = toast, a = Math.min(1, T.t * 5, (T.ttl - T.t) * 3); g.globalAlpha = a; pill(g, b.x + 52, b.y + 2, b.w - 52 - pw, 44, '#fff', GE_INK); if (T.face >= 0) { g.save(); g.beginPath(); g.arc(b.x + 72, b.y + 24, 18, 0, 6.2832); g.fillStyle = '#e8f4fb'; g.fill(); g.clip(); castHead(g, CAST[T.face], b.x + 72, b.y + 26, 0.78); g.restore(); } g.fillStyle = GE_INK; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = '700 17px Gaegu'; const tl = geWrap(g, T.text, b.w - 52 - pw - (T.face >= 0 ? 58 : 20)); tl.slice(0, 2).forEach((l, i) => g.fillText(l, b.x + (T.face >= 0 ? 96 : 66), b.y + 24 + (i - (Math.min(2, tl.length) - 1) / 2) * 18)); g.globalAlpha = 1; g.restore(); return; } g.fillStyle = '#e4f2fb'; g.textAlign = 'left'; g.textBaseline = 'middle'; let f = 17; g.font = f + 'px "Do Hyeon"'; const w = b.w - 56 - pw - 4;
     let lines = geWrap(g, goal, w); if (lines.length > 1) { f = 15; g.font = f + 'px "Do Hyeon"'; lines = geWrap(g, goal, w); }
     if (lines.length === 1) { g.fillText(lines[0], x0, b.y + 16); g.font = '700 15px Gaegu'; g.fillStyle = '#ffdcb8'; g.fillText(geName(rings[sel]), x0, b.y + 37, w); } else lines.slice(0, 3).forEach((l, i) => g.fillText(l, x0, b.y + 12 + i * 17));
-    if (run) { const sc = sim.got + '/' + sim.need, tm = Math.ceil(sim.left); pill(g, b.x + b.w - pw, b.y + 3, pw, 42, 'rgba(10,22,48,.7)', '#4d6a96'); g.textAlign = 'center'; g.fillStyle = '#fff3a0'; g.font = '20px "Do Hyeon"'; g.fillText(mode === 'lab' || mode === 'cup' ? (mode === 'cup' || mode === 'two' ? sim.cnt[0] + ':' + sim.cnt[1] : sc) : sim.cnt[0] + ':' + sim.cnt[1], b.x + b.w - pw / 2, b.y + 18); g.fillStyle = tm <= 8 ? '#ff9c8a' : '#a9c0e0'; g.font = '14px "Do Hyeon"'; g.fillText(tm + '초', b.x + b.w - pw / 2, b.y + 36); }
+    if (run) { const sc = sim.got + '/' + sim.need, tm = Math.ceil(sim.left); pill(g, b.x + b.w - pw, b.y + 3, pw, 42, 'rgba(10,22,48,.7)', '#4d6a96'); g.textAlign = 'center'; g.fillStyle = '#fff3a0'; g.font = '20px "Do Hyeon"'; if (mode === 'two' || mode === 'cup') { const cl = colors(); g.fillStyle = cl[0]; g.textAlign = 'right'; g.fillText(sim.cnt[0], b.x + b.w - pw / 2 - 6, b.y + 18); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(':', b.x + b.w - pw / 2, b.y + 17); g.fillStyle = cl[1]; g.textAlign = 'left'; g.fillText(sim.cnt[1], b.x + b.w - pw / 2 + 6, b.y + 18); g.textAlign = 'center'; } else g.fillText(mode === 'lab' ? sc : sim.cnt[0] + ':' + sim.cnt[1], b.x + b.w - pw / 2, b.y + 18); g.fillStyle = tm <= 8 ? '#ff9c8a' : '#a9c0e0'; g.font = '14px "Do Hyeon"'; g.fillText(tm + '초', b.x + b.w - pw / 2, b.y + 36); }
     g.restore();
   }
   function drawToast(g) {
-    const P = LY.plate, T = toast; if (!T || phase === 'final') return; const a = Math.min(1, T.t * 5, T.kind === 'fail' ? 1 : (T.ttl - T.t) * 3), w = P.w - 16; let lines, hh;
+    const P = LY.plate, T = toast; if (!T || phase === 'final' || T.kind === 'say') return; const a = Math.min(1, T.t * 5, T.kind === 'fail' ? 1 : (T.ttl - T.t) * 3), w = P.w - 16; let lines, hh;
     g.save(); g.globalAlpha = a; g.font = '700 ' + (T.kind === 'oops' ? 21 : 19) + 'px Gaegu'; const tw = w - (T.face >= 0 ? 56 : 30);
     lines = geWrap(g, T.text, tw); const hl = T.hint ? geWrap(g, T.who + ': ' + T.hint, tw) : []; hh = 14 + lines.length * 24 + (hl.length ? hl.length * 20 + 6 : 0); hh = Math.max(hh, T.face >= 0 ? 52 : 0);
-    const x = P.x + 8, y = T.kind === 'fail' ? P.y + P.h * 0.32 - hh / 2 : P.y + 8 + (1 - Math.min(1, T.t * 6)) * -12;
-    if (T.kind === 'oops') { pill(g, x, y, w, hh + 22, '#fff3a8', '#b88a1a'); g.fillStyle = '#d96b5a'; g.fillRect(x + 14, y + 4, 3, hh + 14); g.fillStyle = '#7a6420'; g.font = '14px "Do Hyeon"'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText('사고 일지에 적었다', x + 26, y + 6); g.fillStyle = GE_INK; g.font = '700 22px Gaegu'; g.fillText(T.text, x + 26, y + 24); }
+    const x = P.x + 8, y = P.y + P.h - hh - (T.kind === 'oops' ? 46 : 12) + (1 - Math.min(1, T.t * 6)) * 14;
+    if (T.kind === 'oops') { pill(g, x, y, w, hh + 22 + (T.line ? 16 : 0), '#fff3a8', '#b88a1a'); g.fillStyle = '#d96b5a'; g.fillRect(x + 14, y + 4, 3, hh + 14 + (T.line ? 16 : 0)); g.fillStyle = '#7a6420'; g.font = '14px "Do Hyeon"'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText('사고 일지에 적었다', x + 26, y + 6); g.fillStyle = GE_INK; g.font = '700 22px Gaegu'; g.fillText(T.text, x + 26, y + 22); if (T.line) { g.fillStyle = '#7a6b64'; g.font = '700 16px Gaegu'; g.fillText(T.line, x + 26, y + 46); } }
     else { pill(g, x, y, w, hh, T.kind === 'fail' ? 'rgba(14,26,56,.94)' : 'rgba(255,255,255,.96)', GE_INK); if (T.face >= 0) { g.save(); g.beginPath(); g.arc(x + 28, y + 28, 22, 0, 6.2832); g.fillStyle = '#e8f4fb'; g.fill(); g.clip(); castHead(g, CAST[T.face], x + 28, y + 30, 0.95, T.kind === 'fail' ? 5 : undefined); g.restore(); }
       g.fillStyle = T.kind === 'fail' ? '#fff3df' : GE_INK; g.textAlign = 'left'; g.textBaseline = 'top'; g.font = '700 19px Gaegu'; lines.forEach((l, i) => g.fillText(l, x + (T.face >= 0 ? 56 : 14), y + 8 + i * 24)); if (hl.length) { g.fillStyle = '#ffdcb8'; g.font = '700 17px Gaegu'; hl.forEach((l, i) => g.fillText(l, x + 56, y + 14 + lines.length * 24 + i * 20)); } }
     g.restore();
   }
+  function drawFoeRing(g) {   // 대회: 상대의 고리도 같은 모양(위 두 줄은 짠 것, 아래 두 줄은 잠긴 것)
+    const P = LY.plate, rows = [...fr.prog.map(r => [r, 0]), ...GE_BASE.map(r => [r, 1])], pw = 58, rh = 32, w = pw * 2 + 40, h = rows.length * rh + 26 + (fr.tip ? 34 : 0), x = P.x + 8, y = P.y + 8;
+    g.save(); g.globalAlpha = 0.96; pill(g, x, y, w, h, 'rgba(10,22,48,.86)', '#c9a56e'); g.fillStyle = '#ffdcb8'; g.font = '13px "Do Hyeon"'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(asker.name + '의 고리', x + 10, y + 6);
+    rows.forEach(([r, lock], i) => { const yy = y + 22 + i * rh; g.globalAlpha = lock ? 0.7 : 1; gePiece(g, 0, r[0], x + 10, yy, pw, rh - 3, { row: true }); gePiece(g, 1, r[1], x + 10 + pw + 4, yy, pw + 6, rh - 3, { row: true }); });
+    if (fr.tip) { g.globalAlpha = 1; g.fillStyle = '#cfe6f3'; g.font = '700 14px Gaegu'; geWrap(g, '접시: ' + fr.tip, w - 16).slice(0, 2).forEach((l, i) => g.fillText(l, x + 10, y + h - 34 + i * 16)); }
+    g.restore();
+  }
   function drawPeek(g) {
     const P = LY.plate, sh = []; let m = null, title = '', rows = [];
-    if (fr && mode === 'cup') { title = asker.name + '의 고리'; rows = fr.prog.map(geSentence); } else if (peek && peek.m && phase === 'edit' && sim.m.includes(peek.m)) { m = peek.m; title = '낯선 세균의 고리'; rows = m.prog.map(geSentence).filter(Boolean); if (!rows.length) rows = ['(비었다)']; } else return;
+    if (fr && mode === 'cup') { drawFoeRing(g); return; } else if (peek && peek.m && phase === 'edit' && sim.m.includes(peek.m)) { m = peek.m; title = '낯선 세균의 고리'; rows = m.prog.map(geSentence).filter(Boolean); if (!rows.length) rows = ['(비었다)']; } else return;
     const w = 190, h = 24 + rows.length * 21, x = mode === 'cup' ? P.x + 8 : clamp(screen(m.x, m.y)[0] - w / 2, P.x + 6, P.x + P.w - w - 6), y = mode === 'cup' ? P.y + 8 : clamp(screen(m.x, m.y)[1] - h - 20, P.y + 6, P.y + P.h - h - 6);
     g.save(); g.globalAlpha = 0.95; pill(g, x, y, w, h, '#f2ead2', '#7a6b64'); g.fillStyle = '#d96b5a'; g.fillRect(x + 8, y + 4, 3, h - 8); g.fillStyle = '#7a6b64'; g.font = '13px "Do Hyeon"'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(title, x + 16, y + 5); g.fillStyle = GE_INK; g.font = '700 17px Gaegu'; rows.forEach((r, i) => g.fillText(r, x + 16, y + 22 + i * 21)); g.restore();
   }
   function drawRibbon(g) {
-    const P = LY.plate; if (phase === 'final' || phase === 'bridge') return; let text = geName(rings[sel]), warm = false;
-    if (phase === 'run' && sim) { for (let k = 0; k < cfg.length; k++) for (let i = 0; i < lit[k].length; i++) if (lit[k][i] > 0.5 && !warm) { text = '지금: ' + geSentence(rings[k][i]); warm = true; } }
-    g.save(); g.font = '700 16px Gaegu'; const w = Math.min(P.w - 20, g.measureText(text).width + 26); pill(g, P.x + (P.w - w) / 2, P.y + P.h - 28, w, 22, warm ? 'rgba(255,226,110,.95)' : 'rgba(10,22,48,.72)'); g.fillStyle = warm ? GE_INK : '#fff3df'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, P.x + P.w / 2, P.y + P.h - 16); g.restore();
+    const P = LY.plate; if (phase !== 'run' && phase !== 'edit' || !sim || !sim.m) return; let text = '';
+    for (let k = 0; k < cfg.length && !text; k++) if (topRow[k] >= 0 && hearN[k][topRow[k]] > 0) { const i = topRow[k], r = i < rings[k].length ? rings[k][i] : baseRows[i - rings[k].length]; text = '지금 ' + hearN[k][i] + '마리: ' + geSentence(r); }
+    if (!text) return;
+    g.save(); g.font = '700 16px Gaegu'; const w = Math.min(P.w - 20, g.measureText(text).width + 26); pill(g, P.x + (P.w - w) / 2, P.y + P.h - 28, w, 22, 'rgba(255,226,110,.95)'); g.fillStyle = GE_INK; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, P.x + P.w / 2, P.y + P.h - 16); g.restore();
   }
   function tutor() {
-    if (mode !== 'lab' || no !== 0 || book.s[0] || phase === 'fail' || touchedOnce) return null; const r0 = rings[0][0], T = LY.tray.items;
-    if (phase === 'edit') { if (!r0[0]) { const it = T.find(i => !i.d && i.key === 'li'); return it && [it.x + it.w / 2, it.y + 26]; } if (!r0[1]) { const it = T.find(i => i.d && i.key === 'go'); return it && [it.x + it.w / 2, it.y + 26]; } return [LY.btn.x + LY.btn.w / 2, LY.btn.y + 34]; }
+    if (mode !== 'lab' || no !== 0 || book.s[0] || phase === 'fail' || touchedOnce) return null; const r0 = rings[0][0], T = LY.tray.items, at = (d, key) => { const it = T.find(i => !!i.d === !!d && i.key === key); return it && [it.x + it.w / 2, it.y + 26]; };
+    if (phase === 'edit') { if (!liOut) { if (!r0[0]) return at(0, 'al'); if (!r0[1]) return at(1, 'go'); return null; } if (r0[0] !== 'li') return at(0, 'li'); if (!r0[1]) return at(1, 'go'); return [LY.btn.x + LY.btn.w / 2, LY.btn.y + 34]; }
     if (phase === 'run') { const m = sim.m[0]; if (!m) return null; const [x, y] = screen(m.x, m.y); return [x, y + 46 * LY.plate.s + 6, 1]; }
     return null;
   }
@@ -608,11 +676,12 @@ Games.germ = function (arg) {
     // 접시: 처음엔 평소 크기, 조각이 다 빠지면 화면 가운데로 커진다
     drawPlate(g, sim); g.save(); g.translate(P.x, P.y); g.scale(P.s, P.s); const L0 = geLook(finProg());
     g.globalAlpha = a; geGerm(g, f.x, f.y, 22, { dir: f.dir, v: f.v, look: L0, col: GE_BODY, t, id: 1, hop: f.k === 3 && f.t > 0.2 && f.t < 0.6 ? (f.t - 0.2) / 0.4 : f.sat ? 0 : 0, eyes: f.sat ? 1 : 0, gaze: f.k === 3 && f.t < 1.1 ? [0, 8] : f.held ? [f.tx - f.x, f.ty - f.y] : null, glow: false, on: [] }); g.globalAlpha = 1;
-    if (f.hand && f.k === 1) { const q = (t % 2) / 2; g.strokeStyle = 'rgba(255,255,255,' + 0.5 * (1 - q) + ')'; g.lineWidth = 3; g.beginPath(); g.arc(180, 240, 20 + q * 40, 0, 6.2832); g.stroke(); }
+    if (f.hand) { const q = (t % 2) / 2; g.strokeStyle = 'rgba(255,255,255,' + 0.5 * (1 - q) + ')'; g.lineWidth = 3; g.beginPath(); g.arc(90, 320, 20 + q * 40, 0, 6.2832); g.stroke(); }
+    if (f.held) geDot(g, f.tx, f.ty, 40, 'rgba(255,244,170,.25)');
     g.restore();
     if (f.k === 0 || f.k === 1) { const ra = f.k === 0 ? 1 : Math.max(0, 1 - f.t * 1.4); if (ra > 0) { for (let k = 0; k < cfg.length; k++) drawRing(g, k, ra); } }
     if (f.say) { g.save(); g.globalAlpha = Math.min(1, f.sayT * 1.2); g.fillStyle = '#fff3df'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 30px Gaegu'; g.fillText(f.say, Wc / 2, P.y - 22 > 28 ? P.y - 22 : P.y + P.h + 24); g.restore(); }
-    if (f.hand && f.k === 1) { const [sx, sy] = screen(180, 240); g.globalAlpha = 0.5 + 0.3 * Math.sin(t * 3); geHand(g, sx + 6, sy + 30, 0); g.globalAlpha = 1; }
+    if (f.hand) { const [sx, sy] = screen(90, 320); g.globalAlpha = 0.5 + 0.3 * Math.sin(t * 3); geHand(g, sx + 6, sy + 30, 0); g.globalAlpha = 1; }
     for (const p of fx) { g.globalAlpha = 1 - p.t / p.m; if (p.k === 'ring') { g.strokeStyle = p.c; g.lineWidth = 3; g.beginPath(); g.arc(p.x, p.y, p.r * (0.3 + p.t / p.m), 0, 6.2832); g.stroke(); } else geDot(g, p.x, p.y, p.r, p.c); } g.globalAlpha = 1;
   }
 
@@ -645,7 +714,8 @@ function geLab() {
     else { g.fillStyle = 'rgba(255,255,255,.22)'; g.font = '36px "Do Hyeon"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', 46, 48); }
   });
   const seen = geBits(b.oops); $('oopshd').textContent = '사고 일지 ' + seen + '/' + GE_OOPS.length;
-  $('oops').innerHTML = GE_OOPS.map((o, i) => b.oops >> i & 1 ? '<li><b>' + o.name + '</b><span>' + o.tip + '</span></li>' : '<li class="no"><b>' + '가'.repeat(o.name.length) + '</b><span>' + o.tip + '</span></li>').join('');
+  $('oops').innerHTML = GE_OOPS.map((o, i) => b.oops >> i & 1 ? '<li class="yes"><canvas width="88" height="88" data-oops="' + o.id + '"></canvas><div><b>' + o.name + '</b><span>' + (GE_OOPSLINE[o.id] || o.tip) + '</span></div></li>' : '<li class="no"><b>' + '가'.repeat(o.name.length) + '</b><span>' + o.tip + '</span></li>').join('');
+  for (const c of $('oops').querySelectorAll('canvas')) { const g = c.getContext('2d'), id = c.dataset.oops, P = { tail: [['al', 'go']], stone: [['al', 'ro']], bite: [['fr', 'ea']], soap: [['bl', 'go']], flood: [['al', 'di']], fast: [['al', 'di']], snot: [['al', 'mr']], cheer: [['re', 'go']], apart: [['fr', 'ru']], night: [['al', 'gl']], jail: [['fr', 'ro']], rest: [] }[id] || []; g.scale(2, 2); geGerm(g, 22, 25, 15, { dir: 0.5, v: 0.3, look: geLook(P), col: GE_BODY, t: 1.3, id: 5, eyes: id === 'rest' || id === 'stone' ? 1 : 2, stone: id === 'stone', gape: id === 'bite' ? 1 : 0, full: id === 'flood' || id === 'fast', glow: id === 'night' }); }
   const cupOpen = n >= 4; $('cuphd').textContent = '배양 대회 ' + geBits(b.pals) + '/' + GE_PALS.length;
   $('cupsay').textContent = cupOpen ? '친구의 고리를 먼저 읽고, 거기에 맞춰 내 것을 짠다. 이기면 병이 선반에 놓인다.' : '실험 넷을 끝내면 우리 반이 도전해 온다.';
   $('cup').innerHTML = GE_PALS.map((p, i) => '<button data-pal="' + i + '"' + (cupOpen ? '' : ' disabled') + ' class="' + (b.pals >> i & 1 ? 'won' : '') + '" aria-label="' + CAST[p.id].name + '과 겨루기"><canvas width="124" height="124"></canvas><b>' + CAST[p.id].name + '</b></button>').join('');

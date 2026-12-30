@@ -1,6 +1,6 @@
 // 꼬물이는 시키는 대로(화면): 진짜 터치로 끼우기·빼기·차례 바꾸기, 열두 실험을 본보기 답으로 끝까지, 실패와 넘어가기, 마지막 장면, 대회, 둘이 겨루기, 놀이 접시, 망가진 저장, 네 화면 크기. 모두 "통과"여야 한다.
 // 쓰기: PLAYWRIGHT=... node test/germ.cjs   (셈의 합격 기준은 test/germ-sim.cjs가 잰다)
-const { chromium, devices, PAGE } = require('./lib.cjs');
+const { chromium, devices, PAGE } = require('./lib.cjs'), fs = require('fs'), path = require('path');
 const ok = (n, v, x) => { console.log(v ? '통과' : '실패', n, x === undefined ? '' : x); if (!v) process.exitCode = 1; };
 const SIZES = [[360, 640], [360, 780], [390, 844], [844, 390]];
 (async () => {
@@ -51,46 +51,59 @@ const SIZES = [[360, 640], [360, 780], [390, 844], [844, 390]];
   ok('끼운 고리가 저장됨', Array.isArray(sv) && sv[0].length === 3);
   await h.c.close();
 
-  // ---- 열두 실험: 진짜 터치로 본보기 답을 끼우고, 손전등 봇으로 끝까지
-  const bot = async (p, tries) => p.evaluate(n => new Promise(done => {
-    cancelAnimationFrame(raf); const keep = paint; paint = () => {}; let steps = 0, fell = 0;
-    const fin = r => { paint = keep; done(r); };
-    const loop = () => {
-      for (let k = 0; k < 60; k++) {
-        const g = game.test, ph = g.phase;
-        if (ph === 'run') {
-          const s = g.sim, me = s.m.filter(m => m.team === 0 && !m.stone), goal = s.goals[0], dark = s.lab && s.lab.dark;
-          if (me.length) {
-            let tx, ty;
-            if (dark) { const q = me.filter(m => !m.glow)[0] || me[0]; tx = q.x; ty = q.y; }
-            else {
-              const T = goal ? { x: goal.x, y: goal.y } : (s.spots.filter(p => p.food)[0] || { x: 180, y: 200 });
-              const lead0 = me.slice().sort((a, b) => Math.hypot(a.x - T.x, a.y - T.y) - Math.hypot(b.x - T.x, b.y - T.y))[0], cl = me.filter(m => Math.hypot(m.x - lead0.x, m.y - lead0.y) < 70); const base = { x: cl.reduce((a, m) => a + m.x, 0) / cl.length, y: cl.reduce((a, m) => a + m.y, 0) / cl.length };
-              const d = Math.hypot(T.x - base.x, T.y - base.y) || 1, lead = Math.min(d, 45); tx = base.x + (T.x - base.x) / d * lead; ty = base.y + (T.y - base.y) / d * lead;
-            }
-            g.hand(tx, ty);
-          }
-        } else if (ph === 'fail') { fell++; g.hand(null); g.fix(); if (fell >= n) return fin('fail'); g.release(); }
-        else if (ph === 'win' || ph === 'done' || ph === 'final') { g.hand(null); return fin(ph); }
-        else if (ph === 'edit') g.release();
-        step(1 / 30); if (++steps > 30000) return fin('long');
+  // ---- 열두 실험: 진짜 터치로 본보기 답을 끼우고 풀어놓고, 셈 쪽 시험(test/germ-sim.cjs)의 손전등 길잡이로 손가락을 움직여 끝까지.
+  // 길잡이는 셈 시험에서 가져온다(어디를 비출지 0.4초 늦게 따라가고 30px 흔들린다). 시간은 한 걸음씩 돌리되 손가락은 진짜 터치로 보낸다.
+  const SIMSRC = fs.readFileSync(path.join(__dirname, 'germ-sim.cjs'), 'utf8'), HAND = SIMSRC.slice(SIMSRC.indexOf('const STYLES'), SIMSRC.indexOf('function play('));
+  const getPhase = p => p.evaluate(() => game.test.phase), stepN = (p, n) => p.evaluate(n => { for (let i = 0; i < n; i++) step(1 / 30); }, n);
+  const bot = async (h, l, tries) => {
+    const { p, T } = h; await p.evaluate((src) => { cancelAnimationFrame(raf); paint = () => {}; window.__mk = new Function('const DT = 1 / 30;' + src + ';return { hand, STYLES };')(); }, HAND);
+    let down = false, res = 'fail';
+    for (let a = 0; a < tries; a++) {
+      let ph = await getPhase(p); if (ph === 'fail') { await h.tap(...h.ctr((await h.lay()).btn)); await stepN(p, 2); ph = await getPhase(p); }
+      if (ph === 'edit') { await h.tap(...h.ctr((await h.lay()).btn)); await stepN(p, 2); }
+      await p.evaluate(({ l, a }) => { const st = __mk.STYLES(l); window.__h = __mk.hand(game.test.sim, l, st[a % st.length], a + 1); }, { l, a });
+      for (let k = 0; k < 2400; k++) {
+        const r = await p.evaluate(() => { const g = game.test; if (g.phase !== 'run') return { ph: g.phase }; __h(); const s = g.sim; return { ph: 'run', l: s.light ? [s.light.x, s.light.y] : null, pl: g.lay().plate }; });
+        if (r.ph !== 'run') break;
+        if (r.l) { const x = clamp(r.pl.x + r.l[0] * r.pl.s, r.pl.x + 2, r.pl.x + r.pl.w - 2), y = clamp(r.pl.y + (r.l[1] + 46) * r.pl.s, r.pl.y + 2, r.pl.y + r.pl.h - 2); if (!down) { await T('touchStart', x, y); down = true; } else await T('touchMove', x, y); }
+        else if (down) { await T('touchEnd'); down = false; }
+        await stepN(p, 1);
       }
-      setTimeout(loop, 0);
-    }; loop();
-  }), tries);
-  const WANT = [];
-  for (let i = 0; i < 12; i++) {
+      if (down) { await T('touchEnd'); down = false; }
+      ph = await getPhase(p); res = ph; if (ph === 'win' || ph === 'done' || ph === 'parade' || ph === 'final') return { won: true, tries: a + 1, ph };
+    }
+    return { won: false, ph: res };
+  };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  for (let i = 0; i < (process.env.QUICK ? 0 : 12); i++) {   // QUICK=1이면 열두 실험은 건너뛴다(오래 걸린다)
     h = await mk(null, { germbook: { s: Array(12).fill(1), oops: 0, pals: 0, prog: {}, end: 0 } });
     const ans = await h.p.evaluate(i => { start('germ', i); return game.test.cfg.map(c => c.ans); }, i); await h.p.waitForTimeout(400);
     for (let k = 0; k < ans.length; k++) { await h.p.evaluate(k => game.test.setSel(k), k); await h.fill(ans[k]); }
     const rg = JSON.parse(await h.rings()), filled = rg.flat().filter(r => r[0] && r[1]).length;
     ok((i + 1) + '번 실험: 본보기 답이 끼워짐', filled === ans.flat().length, filled + '줄');
-    const r = await bot(h.p, 4), st = await h.p.evaluate(() => JSON.stringify(game.test.book().s));
-    const won = r === 'win' || r === 'done' || r === 'final';
-    if (won) { await h.p.evaluate(() => { for (let k = 0; k < 120; k++) step(1 / 30); }); await h.p.waitForTimeout(800); }
-    if (won || ![5, 6, 8, 9, 11].includes(i)) ok((i + 1) + '번 실험: 본보기 답으로 끝까지 가서 성공(손전등 봇, 네 번 안에)', won, r);
-    else { console.log('알림', (i + 1) + '번 실험: 단순한 손전등 봇은 못 깸(' + r + '). 이기는 쪽의 화면 흐름은 직접 이긴 것으로 본다'); await h.p.evaluate(() => { game.test.fix(); game.test.release(); game.test.winNow(); game.test.afterWin(); }); await h.p.waitForTimeout(900); }
-    ok((i + 1) + '번 실험: 이기면 ' + (i === 11 ? '마지막 장면' : '결과창') + '으로 감', await h.p.evaluate(i => i === 11 ? game.test.phase === 'final' : !document.getElementById('panel').hidden, i), st);
+    const r = await bot(h, i, 6);
+    ok((i + 1) + '번 실험: 본보기 답을 진짜 터치로 풀어놓고 손전등 길잡이로 끝까지 성공', r.won, JSON.stringify(r));
+    if (r.won && i < 11) { await stepN(h.p, 120); await h.p.waitForTimeout(800); ok((i + 1) + '번 실험: 이기면 결과창으로 감', await h.p.evaluate(() => !document.getElementById('panel').hidden)); }
+    if (r.won && i === 11) {
+      // 푼 뒤 마지막 장면까지 그대로: 나머지가 창문으로 줄지어 나가고 → 조각을 하나씩 빼고 → 안내 손가락 자리를 누르면 → 따라와 앉고 → 떼면 창밖으로
+      let ph = await getPhase(h.p); for (let k = 0; k < 20 && ph !== 'parade'; k++) { await stepN(h.p, 10); ph = await getPhase(h.p); }
+      ok('12번 실험: 이긴 뒤 나머지가 줄지어 나가고 한 마리만 남음', ph === 'parade' && await h.p.evaluate(() => game.test.sim.m.length) >= 1, ph);
+      for (let k = 0; k < 40 && ph === 'parade'; k++) { await stepN(h.p, 10); ph = await getPhase(h.p); }
+      ok('12번 실험: 마지막 장면으로 이어짐', ph === 'final' && await h.p.evaluate(() => game.test.fin().k) === 0, ph);
+      for (let n = 0; n < 6; n++) { const L2 = await h.lay(); const full = await h.p.evaluate(() => game.test.rings().flat().findIndex(r => r[0] || r[1])); if (full < 0) break; const R0 = L2.rings[0].rows[full]; const which = await h.p.evaluate(i => game.test.rings()[0][i][0] ? 0 : 1, full); await h.tap((which ? R0.dx : R0.wx) + R0.sw / 2, R0.y + R0.h / 2); await stepN(h.p, 3); }
+      ok('조각을 모두 빼면 가만히 선다', await h.p.evaluate(() => game.test.fin().k) === 1);
+      await stepN(h.p, 120);
+      const hint = await h.p.evaluate(() => { const f = game.test.fin(), P = game.test.lay().plate; return { hand: f.hand, x: P.x + 90 * P.s, y: P.y + 320 * P.s }; });
+      ok('3초 뒤 안내 손가락이 (90,320)을 가리킴', hint.hand === 1);
+      await h.T('touchStart', hint.x, hint.y); await stepN(h.p, 10); await h.T('touchEnd'); await stepN(h.p, 150);
+      ok('앉기 전에 손을 떼면 2초 뒤 안내가 되돌아옴', await h.p.evaluate(() => game.test.fin().hand) === 1 && await h.p.evaluate(() => game.test.fin().k) === 2);
+      await h.T('touchStart', hint.x, hint.y); let sat = false; for (let k = 0; k < 20 && !sat; k++) { await stepN(h.p, 15); sat = await h.p.evaluate(() => game.test.fin().sat); }
+      ok('안내 손가락이 가리킨 자리를 그대로 누르면 따라와 앉음', sat);
+      await h.T('touchEnd'); for (let k = 0; k < 20 && await h.p.evaluate(() => document.getElementById('panel').hidden); k++) { await stepN(h.p, 15); await h.p.waitForTimeout(60); }
+      await h.p.waitForTimeout(700);
+      ok('손을 떼면 창밖으로 가고 결과창이 뜸', await h.p.evaluate(() => !document.getElementById('panel').hidden), await getPhase(h.p));
+      ok('끝을 본 기록이 남음', await h.p.evaluate(() => JSON.parse(localStorage.getItem('busgame.germbook')).end === 1));
+    }
     await h.p.waitForTimeout(100); await h.c.close();
   }
 
@@ -112,31 +125,17 @@ const SIZES = [[360, 640], [360, 780], [390, 844], [844, 390]];
   ok('본보기 끼우기 단추가 답을 끼워 줌', R[0][0][0] === 'li' && R[0][0][1] === 'go', JSON.stringify(R[0]));
   await h.c.close();
 
-  // ---- 마지막 장면: 조각을 하나씩 빼고, 3초 뒤 손을 대면 따라오고, 떼면 창밖으로 간다
-  h = await mk(null, { germbook: { s: Array(11).fill(7).concat([0]), oops: 0, pals: 0, prog: {}, end: 0 } });
-  await h.p.evaluate(() => start('germ', 11)); await h.p.waitForTimeout(400); await h.fill([['bl', 'ru'], ['li', 'go']]);
-  await h.p.evaluate(() => { cancelAnimationFrame(raf); game.test.startFinal(); raf = requestAnimationFrame(frame); }); await h.p.waitForTimeout(500);
-  L = await h.lay(); for (const r of L.rings[0].rows.slice(0, 2)) for (const x of [r.wx, r.dx]) { await h.tap(x + r.sw / 2, r.y + r.h / 2); await rest(h.p); }
-  ok('조각을 모두 빼면 가만히 선다', await h.p.evaluate(() => game.test.fin().k) === 1);
-  await h.p.waitForTimeout(500); L = await h.lay(); await h.T('touchStart', L.plate.x + L.plate.w * .7, L.plate.y + L.plate.h * .6);
-  for (let i = 0; i < 24; i++) { await h.T('touchMove', L.plate.x + L.plate.w * .7, L.plate.y + L.plate.h * .6); await h.p.waitForTimeout(120); }
-  const fn = await h.p.evaluate(() => game.test.fin()); ok('손을 대면 따라와 옆에 앉음', fn.k === 2 && fn.sat, 'k=' + fn.k + ' sat=' + fn.sat);
-  await h.T('touchEnd'); await h.p.waitForTimeout(9000);
-  ok('손을 떼면 창밖으로 가고 결과창이 뜸', await h.p.evaluate(() => !document.getElementById('panel').hidden), await h.p.evaluate(() => game.test.phase));
-  ok('끝을 본 기록이 남음', await h.p.evaluate(() => JSON.parse(localStorage.getItem('busgame.germbook')).end === 1));
-  await h.c.close();
-
   // ---- 배양 대회, 둘이 겨루기, 놀이 접시, 사고 일지
   h = await mk(null, { germbook: { s: Array(12).fill(7), oops: 0, pals: 0, prog: {}, end: 0 } });
   await h.p.evaluate(() => geLab()); ok('실험 넷을 끝내면 배양 대회가 열림', await h.p.evaluate(() => !document.querySelector('[data-pal="0"]').disabled));
   await h.p.evaluate(() => start('germ', 100)); await h.p.waitForTimeout(400);
   const peek = await h.p.evaluate(() => game.test.mode); ok('대회 판', peek === 'cup');
-  await h.fill([['al', 'ea'], ['re', 'go']]);
+  await h.fill([['re', 'go'], ['st', 'ro']]);
   await h.tap(...h.ctr((await h.lay()).btn)); await h.p.waitForTimeout(200);
   ok('풀어놓으면 손이 막힘(대회)', await h.p.evaluate(() => { cancelAnimationFrame(raf); game.test.hand(10, 10); return game.test.phase === 'run'; }));
   const res = await h.p.evaluate(() => { let i = 0; while (game.test.phase === 'run' && i++ < 3000) step(1 / 30); return game.test.phase + ' ' + game.test.sim.cnt; }); ok('대회가 끝남(이기거나 져도 결과창 없이 돌아옴)', /fail|win|done/.test(res), res);
   await h.c.close();
-  h = await mk(null, ALL); await h.p.evaluate(() => start('germ', 200)); await h.p.waitForTimeout(400); await h.fill([['al', 'ea']]);
+  h = await mk(null, ALL); await h.p.evaluate(() => start('germ', 200)); await h.p.waitForTimeout(400); await h.fill([['al', 'mr']]);
   await h.tap(...h.ctr((await h.lay()).btn)); await h.p.waitForTimeout(300);
   ok('겨루기: 첫째가 짜고 가리면 폰을 넘기는 화면', await h.p.evaluate(() => game.test.phase) === 'bridge' && JSON.parse(await h.rings()).flat(2).every(x => x === null));
   await h.p.waitForTimeout(500); await h.tap(180, 300); await h.p.waitForTimeout(300); await h.fill([['al', 'ru']]);
