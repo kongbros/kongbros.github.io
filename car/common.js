@@ -60,7 +60,7 @@ const peekBox = () => `<button class="peek" id="peek" aria-label="꾹 누르면 
 
 function homeView() {
   if (Q) return quietHome();
-  const next = Math.max(0, GAME.chapters.findIndex((_, i) => prog[i] == null)), ch = GAME.chapters[next];
+  const next = Math.max(0, GAME.chapters.findIndex((_, i) => prog[i] == null && !GAME.skip?.(i))), ch = GAME.chapters[next];
   return `<a class="hub" href="../car/">‹ 보드게임방</a>${GAME.art}<h1>${GAME.title}</h1><p class="soft small" id="off">${offline}</p><p class="drive">${SAFE}</p>
     ${note ? `<p class="note">${esc(note)}</p>` : ''}${G ? btn('resume', '이어서 하기') : ''}${btn('begin', `${next + 1}${GAME.chUnit || '장'} ${ch.name}`, { i: next, c: G ? 'alt' : 'go' })}
     <h2>같이 탄 사람</h2><p class="soft small">운전자는 빼고 두 명부터 네 명까지예요.</p>
@@ -104,7 +104,7 @@ function pointers(el, cb = {}, max = 2) {
     if (live.size >= max || e.clientX < 20 || e.clientX > innerWidth - 20) return;     // 셋째 손가락과 화면 가장자리(뒤로 가기 손짓)는 버린다
     e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch {}
     const i = [...Array(max).keys()].find(k => ![...live.values()].some(a => a.i === k)); live.set(e.pointerId, { i, cx: e.clientX, cy: e.clientY }); touching.add(all);
-    cb.down?.({ i, id: e.pointerId, ...at(e), e });
+    if (cb.down?.({ i, id: e.pointerId, ...at(e), e }) === false) { live.delete(e.pointerId); if (!live.size) touching.delete(all); }   // false를 돌려주면 이 손가락은 세지 않는다
   });
   el.addEventListener('pointermove', e => { const a = live.get(e.pointerId); if (a) { a.cx = e.clientX; a.cy = e.clientY; cb.move?.({ i: a.i, id: e.pointerId, ...at(e), e }); } });
   el.addEventListener('pointerup', e => end(e, false));
@@ -197,7 +197,7 @@ const BASE = {
 addEventListener('popstate', () => { if (!home) toHome(); });
 // 연달아 눌려 두 단계가 한꺼번에 넘어가지 않게 0.35초 안의 두 번째 누름은 버린다(data-fast는 빼고)
 let last = -1e9;
-function act(b) { const now = performance.now(); if (!('fast' in b.dataset) && now - last < 350) return; last = now; const f = !home && over == null && A[b.dataset.a] || BASE[b.dataset.a] || A[b.dataset.a]; f(+b.dataset.i); }
+function act(b) { const now = performance.now(), fast = 'fast' in b.dataset; if (!fast && now - last < 350) return; if (!fast || !GAME.quiet) last = now; const f = !home && over == null && A[b.dataset.a] || BASE[b.dataset.a] || A[b.dataset.a]; f(+b.dataset.i); }
 app.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled || ('now' in b.dataset && e.detail)) return; act(b); });   // data-now는 손으로 누르면 pointerdown에서 이미 했다
 // 다른 손가락이 화면에 닿아 있으면 click이 오지 않는다. 그래도 눌러야 하는 단추는 pointerdown에 듣는다
 app.addEventListener('pointerdown', e => { const b = e.button === 0 && e.target.closest('[data-now]'); if (b && !b.disabled) act(b); });

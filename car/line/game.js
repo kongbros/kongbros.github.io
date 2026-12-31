@@ -1,5 +1,6 @@
 // 「줄을 서시오」 흐름. 글은 전부 data.js, 공통 뼈대는 common.js. 규칙·셈·화면은 docs/design.md 3절.
 // 운전자(사또)는 듣고 말로만 한다. 누르는 것은 폰을 든 사람이다.
+// place()가 car가 아니면(비행기·방) 운전자 대신 한 사람이 사또를 맡아 폰을 들고 누르고, 소리로 하던 것은 몸짓·손짓으로 한다(design2.md 7절). car에서는 아래 AIR 쪽이 하나도 켜지지 않는다.
 const TONE = ['빨간', '파란'], NUMW = ['일', '이', '삼'], LIST = { TOPICS, SOUNDS, THINGS };
 const KIND = { TOPICS: 'word', SOUNDS: 'sound', THINGS: 'thing' }, LINE_AT = ['pick', 'peek', 'line', 'mine', 'torn', 'satto'];
 
@@ -32,6 +33,7 @@ const callOf = name => fill(pool('call', TALK.call), { 이름: name });
 const callCard = ci => { const c = G.cards[ci];
   return c.o === -1 ? (line().list === 'SOUNDS' ? '비켜라! ' : TALK.callBoss[0] + ' ') + tp().boss[0] : c.o === -2 ? `${TALK.dol[0]} ${TALK.callDol[0]} ${tp().dol[0]}` : callOf(lab(c)); };
 const mineTotal = () => G.who.length === 2 ? 4 : G.who.length;
+const aired = () => place() !== 'car';
 // 사또는 화면을 못 본다. 지금 줄, 엽전, 정답은 반드시 소리로도 나온다
 const rowSay = row => `지금 줄은, 작은 쪽부터 ${row.map(i => lab(G.cards[i])).join(', ')}.`;
 const fullTalk = row => [rowSay(row), line().cry ? TALK.cryAsk[0] : '', line().bet ? betSay() : '', TALK[line().bet ? 'bet' : 'flip'][0]].filter(Boolean).join(' ');
@@ -44,7 +46,7 @@ function coinSay(got) {
   return `${now} ${c < a ? `목표까지 ${COUNT[a - c]} 남았습니다.` : c < b ? `목표는 채웠고, 명사또까지 ${COUNT[b - c]} 남았습니다.` : '벌써 명사또감입니다!'}`;
 }
 const peekTalk = ti => { const m = line().mode; if (m === 'torn') return `${titlesSay()} ${TALK.tornAgain[0]}`;
-  return topicSay(tp()) + (m === 'line' && ti === 0 ? ' ' + fill(MID[KIND[line().list]], { 주제: asked(tp(), 50, true) }) : ''); };
+  return topicSay(tp()) + (m === 'line' && ti === 0 && !aired() ? ' ' + fill(MID[KIND[line().list]], { 주제: asked(tp(), 50, true) }) : ''); };
 const tornTalk = h => h < 3 ? `${h ? `지금 맞히면 엽전 ${COUNT[tornCoin(h, 1)]}. 더 들으시려면, ` : ''}${callOf(speaker(h))} 숫자는 ${G.ns[h]}.` : `${TALK.tornLast[0]} 맞히면 엽전 ${COUNT[tornCoin(h, 1)]}. ${titlesSay()}`;
 const mineTalk = h => h < mineTotal() ? callOf(speaker(h)) : TALK[line().ask ? 'mineAsk1' : 'mineAsk'][0];
 
@@ -56,6 +58,10 @@ const ends = t => `<span class="ends"><span>1 ${esc(t.lo)}</span><span>100 ${esc
 const topicRow = t => `<div class="topic"><span class="emo">${t.pic}</span><h2>${esc(title(t))}</h2></div>`;
 const tagC = c => c.o === -1 ? 'boss' : c.o === -2 ? 'dol' : 't' + (c.d ?? 2);
 const pad = ok => `<div class="shown">${G.key || '?'}</div><div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => btn('dig', d, { c: 'alt', i: d, fast: 1 })).join('')}${btn('del', '지우기', { c: 'alt', fast: 1 })}${btn('dig', 0, { c: 'alt', i: 0, fast: 1 })}${btn('guess', ok, { c: 'go', off: !(+G.key >= 1 && +G.key <= 100) })}</div>`;
+// 조용한 자리: 폰이 마지막 사람에게서 사또에게로 건너가는 한 줄, 돌리는 동안 사또가 할 일(차에서는 이방이 사또에게 읽어 주던 것)
+const handLead = () => aired() && G.ti + 1 >= G.turn.length ? `<p class="hand">다 봤으면 사또 ${esc(G.lead)}에게 건네요. 사또는 이 화면을 보지 않아요.</p>` : '';
+// 주제를 고르는 화면이 없는 첫 줄(easy)은 처음 도는 화면에 같은 글을 얹는다
+const midNote = () => aired() && line().mode === 'line' ? `<p class="note">${AIR.mid[KIND[line().list]]}</p>` : '';
 const stamp = (t, no) => `<div class="stamp ${no ? 'no' : ''}">${esc(t)}</div>`;
 
 // 꾹 누르는 동안만 보이는 비밀. i는 사람 번호
@@ -94,14 +100,23 @@ function newLine() {
   if (L.easy) return A.topic(draw('TTOPICS', TOPICS.length, x => TOPICS[x].easy));
   const two = twoTopics(); go('pick', { two }, `${L.scene} ${pool('pick', TALK.pick)} ${two.map((t, i) => `${NUMW[i]} 번, ${title(LIST[L.list][t], true)}.`).join(' ')}`);
 }
-const goalOf = ch => { const { goal: [a, b], lines } = CHAPTERS[ch]; return [a - (who.length >= 4 && lines.some(l => l.mode === 'line') ? 1 : 0), b]; };
-function begin(ch) {
+const goalOf = (ch, n) => { const { goal: [a, b], lines } = CHAPTERS[ch]; return [a - (n >= 4 && lines.some(l => l.mode === 'line') ? 1 : 0), b]; };
+// 조용한 자리에서는 먼저 사또를 맡을 사람을 고른다. 폰을 돌려 보는 것은 사또를 뺀 나머지(G.who)이고, 전체는 G.all
+const begin = ch => aired() ? pickLead(ch) : start(ch, who);
+function pickLead(ch) {
+  const pick = (who.indexOf(load('lead', '')) + 1) % who.length;       // 지난번 사또의 다음 사람이 눌려 있다
+  G = { air: 1, all: [...who], who: [...who], ch, pick }; go('lead', {}, '');
+}
+function start(ch, ws, lead) {
   const c = CHAPTERS[ch];
-  G = { who: [...who], ch, l: 0, s: rnd(who.length), coin: 0, lv: Math.max(0, load('lv', 0) - 1), goal: goalOf(ch) };
+  G = { who: [...ws], ch, l: 0, s: rnd(ws.length), coin: 0, lv: Math.max(0, load('lv', 0) - 1), goal: goalOf(ch, ws.length) };
+  if (lead) Object.assign(G, { air: 1, all: [...who], lead });
   go('intro', {}, `${c.intro.join(' ')} 엽전 ${josa(COUNT[G.goal[0]], '을', '를')} 모으면 이깁니다.`);
 }
 // 인원이 바뀌어 이어서 할 때도 온다. 목표를 지금 인원에 맞춘다
-function redo() { if (G.at === 'intro') return begin(G.ch); if (G.at === 'rule' || LINE_AT.includes(G.at)) G.goal = goalOf(G.ch); if (LINE_AT.includes(G.at)) newLine(); else { render(); if (G.talk) say(G.talk); } }
+function redo() {
+  if (aired()) { if (G.at === 'lead' || !who.includes(G.lead)) return pickLead(G.ch); G.all = [...who]; G.who = who.filter(n => n !== G.lead); }   // 사또가 그대로면 나머지만 새 인원으로
+  if (G.at === 'intro') return begin(G.ch); if (G.at === 'rule' || LINE_AT.includes(G.at)) G.goal = goalOf(G.ch, G.who.length); if (LINE_AT.includes(G.at)) newLine(); else { render(); if (G.talk) say(G.talk); } }
 const canRedo = () => LINE_AT.includes(G.at), hasSecret = () => ['peek', 'line', 'mine', 'torn'].includes(G.at);
 const ruleText = () => LINE_AT.includes(G.at) ? line().needs.map(n => RULE[n].say).join(' ') : '';
 
@@ -112,13 +127,14 @@ const lane = () => {
   return `<div class="lane">${G.row.map((ci, k) => (open ? g(k) : '') + `<button class="tag ${tagC(G.cards[ci])}${G.lift === k ? ' lift' : ''}" data-a="lift" data-i="${k}" data-fast>${esc(lab(G.cards[ci]))}</button>`).join('')}${open ? g(G.row.length) : ''}</div>`;
 };
 const V = {
-  intro: () => `${top_(`${G.ch + 1}장`)}<div class="pic">${chap().pic}</div><h2>${chap().name}</h2>${bubble()}<p class="soft">엽전 ${G.goal[0]}닢을 모으면 이겨요.</p>${btn('start', chap().go, { c: 'go push' })}`,
-  rule: () => `${top_(`${G.ch + 1}장`)}<h2>새 규칙: ${RULE[G.need[0]].name}</h2><p class="rulebig">${RULE[G.need[0]].scr}</p><span class="readme">소리 내어 읽어 주세요</span>${btn('read', '🔊 다시 읽기', { c: 'alt' })}${btn('ok', '알겠소', { c: 'go push' })}`,
+  lead: () => `${top_(`${G.ch + 1}장`)}<h2>오늘의 사또는?</h2><p class="soft">사또는 폰을 들고 눌러요. 비밀이 적힌 화면만 보지 않으면 돼요.</p><div class="pick2">${G.all.map((n, i) => btn('leadPick', esc(n), { c: 'alt' + (G.pick === i ? ' on' : ''), i, fast: 1 })).join('')}</div>${btn('leadRnd', '폰이 정해 줘', { c: 'alt', fast: 1 })}${btn('leadGo', `사또 ${esc(G.all[G.pick])}, 시작!`, { c: 'go push' })}`,
+  intro: () => `${top_(`${G.ch + 1}장`)}<div class="pic">${chap().pic}</div><h2>${chap().name}</h2>${bubble()}<p class="soft">엽전 ${G.goal[0]}닢을 모으면 이겨요.</p>${G.lead ? `<p class="soft">오늘의 사또: <b>${esc(G.lead)}</b></p>` : ''}${btn('start', chap().go, { c: 'go push' })}`,
+  rule: () => `${top_(`${G.ch + 1}장`)}<h2>새 규칙: ${RULE[G.need[0]].name}</h2><p class="rulebig">${RULE[G.need[0]].scr}</p>${hushed() ? '' : `<span class="readme">소리 내어 읽어 주세요</span>${btn('read', '🔊 다시 읽기', { c: 'alt' })}`}${btn('ok', '알겠소', { c: 'go push' })}`,
   pick: () => { const L = line(), last = RULE[L.needs.at(-1)].scr;
     if (L.mode === 'torn') return `${bar()}${bubble()}<p class="soft small">${last}</p><div class="titles">${G.set.map(s => `<div class="tag t2">${esc(s)}</div>`).join('')}</div>${btn('look', '진짜 제목 보기', { c: 'go push' })}`;
-    return `${bar()}${bubble()}<p class="soft small">${last}</p><div class="pick">${G.two.map((t, i) => `<button data-a="topic" data-i="${t}"><span class="emo">${LIST[L.list][t].pic}</span><span>${i + 1}. ${esc(title(LIST[L.list][t]))}</span></button>`).join('')}</div>`; },
+    return `${bar()}${bubble()}<p class="soft small">${last}</p>${midNote()}<div class="pick">${G.two.map((t, i) => `<button data-a="topic" data-i="${t}"><span class="emo">${LIST[L.list][t].pic}</span><span>${i + 1}. ${esc(title(LIST[L.list][t]))}</span></button>`).join('')}</div>`; },
   peek: () => { const m = line().mode, thing = line().list === 'THINGS' && G.ti === 0;
-    return `${bar()}<h2>${esc(G.who[G.i])} 차례</h2>${m === 'line' ? '' : '<p class="soft small">돌려 보기, 사또만 빼고</p>'}${bubble()}${thing ? btn('rec', '물건 추천', { c: 'alt' }) : ''}${G.rec ? `<p class="note">${esc(G.rec)}</p>` : ''}${peekBox()}<button class="go" id="next" data-a="next" disabled>${G.ti + 1 < G.turn.length ? '다음 사람에게' : '다 봤어요'}</button>`; },
+    return `${bar()}<h2>${esc(G.who[G.i])} 차례</h2>${m === 'line' ? '' : '<p class="soft small">돌려 보기, 사또만 빼고</p>'}${bubble()}${G.ti === 0 && line().easy ? midNote() : ''}${thing ? btn('rec', '물건 추천', { c: 'alt' }) : ''}${G.rec ? `<p class="note">${esc(G.rec)}</p>` : ''}${peekBox()}${handLead()}<button class="go" id="next" data-a="next" disabled>${G.ti + 1 < G.turn.length ? '다음 사람에게' : '다 봤어요'}</button>`; },
   line: () => { const t = tp(), L = line(), cur = G.q[0], full = cur == null;
     return `${bar()}${topicRow(t)}${bubble()}${full ? '' : `<div class="now">▶ ${esc(lab(G.cards[cur]))}</div>`}<p class="soft small">${G.lift != null ? '옮길 곳을 눌러요.' : full ? '자리를 옮기려면 선 사람을 눌러요.' : G.row.length ? '사또가 부르는 틈을 눌러요. 위가 작은 쪽.' : '한마디 하면 첫 자리에 서요.'}</p>${lane()}
     ${full ? (L.bet ? `<div class="row">${btn('flip', '틀림없다!', { i: 1 })}${btn('flip', '이만하면 됐다', { i: 0, c: 'go dim' })}</div>` : btn('flip', '호패를 뒤집어라!', { i: 0 })) : G.cards[cur].o >= 0 && G.q.slice(1).some(i => G.cards[i].o >= 0) ? btn('later', '나중에', { c: 'alt' }) : ''}`; },
@@ -142,6 +158,9 @@ const V = {
 
 // ---- 단추
 const A = {
+  leadPick(i) { go('lead', { pick: i }, '', true); },
+  leadRnd() { const was = G.all.indexOf(load('lead', '')), w = G.all.map((_, i) => i === was ? 1 : 2); let r = rnd(w.reduce((a, b) => a + b)), i = 0; while (r >= w[i]) r -= w[i++]; A.leadPick(i); },   // 지난번 사또는 몫을 반으로
+  leadGo() { const lead = G.all[G.pick]; save('lead', lead); start(G.ch, G.all.filter(n => n !== lead), lead); },
   read() { say(G.talk + (G.at === 'line' && G.q.length && G.row.length ? ' ' + rowSay(G.row) : '')); },
   start() { G.l = 0; G.coin = 0; startLine(); },
   ok() { learn([G.need[0]]); const need = G.need.slice(1); need.length ? go('rule', { need }, RULE[need[0]].say) : newLine(); },
@@ -195,6 +214,43 @@ const A = {
   award(i) { go('award', { aw: i }, `${i < 0 ? pool('awardedAll', TALK.awardedAll) : fill(pool('awarded', TALK.awarded), { 이름: G.who[i] })} ${chap().next || ''}`.trim()); },
   nextch() { const c = G.ch + 1; finish(); begin(c); }, more() { const c = G.ch; finish(); begin(c); }, done() { finish(); BASE.home(); },
 };
+
+// ---- 조용한 자리(place가 car가 아님)에서 바뀌는 글과 집·도움 화면. 자료는 한 번 고쳐 쓰고(applyAir), 차에서는 아무것도 안 건드린다
+const AIR = {
+  safe: '사또는 한 명 정해요. 사또는 비밀이 적힌 화면만 보지 않으면 돼요. 목소리는 작게, 몸짓은 크게!',
+  who: '셋부터 넷까지예요. 한 명은 사또를 맡아요.',
+  few: '셋부터 할 수 있어요. 둘이면 이런 게임이 있어요',
+  mid: { word: '폰이 도는 동안 사또는 “딱 가운데인 50”은 무엇인지 본보기를 하나 정해 둬요. 폰이 돌아오면 모두에게 말해 줘요.',
+    sound: '폰이 도는 동안 사또는 “딱 가운데인 50”은 어떤 얼굴과 손짓인지 하나 정해 둬요. 폰이 돌아오면 직접 해 보여 줘요.',
+    thing: '폰이 도는 동안 사또는 물건을 하나 골라 둬요. 이를테면 구멍 난 양말! 폰이 돌아오면 모두에게 말해 줘요.' },
+  rule: { cry: ['줄이 이상하면 딱 한 번, 손을 들고 작게 “억울하옵니다!”라고만 해요. 사또는 듣고 줄을 고칠 수 있어요.', '이번부터 억울한 백성은 손을 들 수 있습니다. 작게, 억울하옵니다! 딱 이 말만 됩니다. 왜 억울한지는 말하면 안 됩니다. 사또 나리는 보고 줄을 고치셔도 됩니다.'],
+    sound: ['소리도 안 나와요. 얼굴과 손으로만 알려요. 억울하면 두 손으로 볼을 감싸요.', '오늘은 소리도 안 납니다. 얼굴과 손으로만 알려 주십시오. 몸짓은 크게 해 주십시오. 억울하면, 두 손으로 볼을 감싸십시오.'],
+    hush: ['사또의 숫자를 몸짓으로만 알려요. 소리도 안 나요. 얼굴과 손으로만! 사또도 몸짓으로 “이것보다 더?” 하고 물어요.', '이번엔 사또 나리의 숫자를 몸짓으로만 알려 드립니다. 소리는 내지 않고, 얼굴과 손으로 해 주십시오. 사또 나리도 되물으실 땐 몸짓으로 물으십시오.'] },
+  flip: '다 되셨으면, 호패를 뒤집으십시오.', cryAsk: '억울한 자는 손을 드시오!', cardSound: '소리 없이 얼굴과 손으로만 해요. 실감 나게!',
+};
+// 소리의 크기로만 견줄 수 있는 소리 주제(loud)는 빼고, 차의 말(운전·차)이 든 글을 바꾼다
+function applyAir() {
+  const swap = { '운전': '낮잠', '차 타기': '긴 이동' }, by = (pic, o) => Object.assign(TOPICS.find(t => t.pic === pic), o);
+  for (const t of TOPICS) if (t.seeds) t.seeds = t.seeds.map(x => swap[x] ?? x);
+  by('🛑', { hi: '당장 멈춰야 한다' }); by('😮', { hi: '의자에서 떨어진다' }); by('🚗', { what: '여기서 하면 {n} 혼나는 일', hi: '쫓겨난다' });
+  SOUNDS.splice(0, SOUNDS.length, ...SOUNDS.filter(t => !t.loud)); for (const t of SOUNDS) t.what = t.what.replace(/내는 소리$/, '내는 얼굴').replace(/웃음소리$/, '웃는 얼굴').replace(/부르는 콧노래$/, '짓는 얼굴');
+  for (const k in AIR.rule) [RULE[k].scr, RULE[k].say] = AIR.rule[k];
+  TALK.flip = [AIR.flip]; TALK.cryAsk = [AIR.cryAsk]; CARD.sound = AIR.cardSound;
+}
+const fewAir = () => aired() && who.length < 3;
+const fewNote = () => { note = AIR.few + ' ›'; render(); scrollTo(0, 0); };
+const homeCar = homeView, helpCar = helpView;
+homeView = () => {
+  if (!aired()) return homeCar();
+  const h = homeCar().replace(SAFE, AIR.safe).replace('같이 탄 사람', '같이 하는 사람').replace('운전자는 빼고 두 명부터 네 명까지예요.', AIR.who).replace(/<button class="alt" data-a="rules">.*?<\/button>/, '');
+  const quiet = hushed() ? h.replace(/<button class="alt" data-a="sound">.*?<\/button>/, '') : h;      // 소리가 없는 곳에는 읽어 주기 단추도 없다
+  return !fewAir() ? quiet : quiet.replace(/(<button class="go" data-a="resume">.*?<\/button>)?<button class="(?:go|alt)" data-a="begin" data-i="\d+">.*?<\/button>/, note ? '' : `<a class="note" href="../car/">${AIR.few} ›</a>`);   // 눌러서 안내가 이미 떴으면 한 번만
+};
+helpView = () => !aired() || !hushed() ? helpCar() : helpCar().replace(/<button class="alt" data-a="sound">.*?<\/button>/, '');
+const baseBegin = BASE.begin, baseResume = BASE.resume;
+Object.assign(BASE, { begin(i) { if (fewAir()) return fewNote(); baseBegin(i); }, resume() { if (fewAir()) return fewNote(); baseResume(); } });
+if (aired()) applyAir();
+if (G && !!G.air !== aired()) finish();                  // 차에서 하던 판을 비행기에서 이어 하지 않는다(그 반대도)
 
 const ART = `<svg class="art" viewBox="0 0 400 176" aria-hidden="true"><path d="M0 150H400V176H0Z" fill="#e8b84a"/><path d="M20 30Q200 6 380 30L366 52H34Z" fill="#26324d"/><path d="M34 52H366V62H34Z" fill="#d8432f"/><path d="M34 62H366V70H34Z" fill="#f6d36b"/><path d="M46 70H62V150H46ZM338 70H354V150H338Z" fill="#b5341f"/>
 ${[[105, 60, '#3c6fb4'], [172, 44, '#d8432f'], [235, 54, '#e8b84a'], [298, 36, '#8a5bb0']].map(([x, h, c]) => `<path d="M${x - 19} 152L${x - 13} ${146 - h}H${x + 13}L${x + 19} 152Z" fill="${c}"/><circle cx="${x}" cy="${136 - h}" r="15" fill="#ffdfc0"/><path d="M${x - 24} ${128 - h}H${x + 24}V${132 - h}H${x - 24}ZM${x - 11} ${128 - h}V${112 - h}H${x + 11}V${128 - h}Z" fill="#1d2233"/><circle cx="${x - 5}" cy="${138 - h}" r="2" fill="#1d2233"/><circle cx="${x + 5}" cy="${138 - h}" r="2" fill="#1d2233"/><path d="M${x - 4} ${144 - h}Q${x} ${148 - h} ${x + 4} ${144 - h}" stroke="#1d2233" stroke-width="1.8" fill="none"/>`).join('')}</svg>`;

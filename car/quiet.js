@@ -73,7 +73,7 @@ function quietHome() {
 }
 function quietHelp() {
   return `<div class="top"><span>도움</span></div><h2>무엇을 도와드릴까요?</h2>${hasSecret() ? btn('who', '내 비밀 다시 보기', { c: 'alt' }) : ''}${canRedo() ? btn('redo', `이 ${GAME.unit} 새로 하기`, { c: 'alt' }) + '<p class="soft small">비밀을 들켰을 때 눌러요. 점수는 그대로예요.</p>' : ''}
-    ${btn('pick', '폰이 정해 줘', { c: 'alt', fast: 1 })}<div class="picked" id="picked" role="status"></div>${btn('dim', `화면 더 어둡게 · ${load('dim', false) ? '켜짐' : '꺼짐'}`, { c: 'alt' })}${btn('home', '그만하기, 나중에 이어서', { c: 'alt' })}${btn('back', '돌아가기', { c: 'go push' })}`;
+    ${GAME.help?.() || ''}${btn('pick', '폰이 정해 줘', { c: 'alt', fast: 1 })}<div class="picked" id="picked" role="status"></div>${btn('dim', `화면 더 어둡게 · ${load('dim', false) ? '켜짐' : '꺼짐'}`, { c: 'alt' })}${btn('home', '그만하기, 나중에 이어서', { c: 'alt' })}${btn('back', '돌아가기', { c: 'go push' })}`;
 }
 Object.assign(BASE, {
   tag(i) {

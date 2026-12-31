@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko" data-v="__VERSION__">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>네 게 더 커!</title>
+<meta name="description" content="둘이 칼줄의 양 끝을 하나씩 끌어 똑같이 자른다. 쌍둥이 도깨비 포장마차. 소리 없이, 인터넷 없이도 된다.">
+<meta name="theme-color" content="#12172b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="네 게 더 커!">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/*FONTS*/
+/*QUIET*/
+:root { --q-bg:#12172b; --q-deep:#232a49; --q-line:#4d4a6e; --q-text:#e9e2d0; --q-soft:#b8b1a0; --q-btn:#ffcf70; --q-btn-ink:#12172b; --q-gold:#ffcf70; --q-font:'Jua'; }
+body { background:radial-gradient(circle at 50% 0, #3a2a3c 0, var(--q-bg) 60%) fixed; }
+#app { padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 10px); gap:6px; }
+h2,.go,.stamp,.say b { font-family:'Jua','Apple SD Gothic Neo',sans-serif; }
+/* 판: 위 쌍둥이, 아래 접시. 높이가 모자라면 판이 줄어든다(손가락 좌표가 어긋나지 않게 가로·세로 비율은 그대로) */
+.stg { display:block; width:min(100%, calc((100dvh - var(--rest, 232px)) * .947)); aspect-ratio:360/380; margin:0 auto; border-radius:14px; touch-action:none; overflow:hidden; }
+.stat { text-align:center; font-size:16px; min-height:46px; line-height:1.35; } .stat span { display:block; } .stat b { display:block; color:var(--q-gold); font:20px 'Jua',sans-serif; }
+.talk { color:var(--q-soft); font-size:16px; }
+.okrow { display:flex; gap:8px; margin-top:auto; } .okrow.small { margin-top:0; } .okrow .go { flex:1; font-size:22px; min-height:60px; padding:6px 8px; }
+.okrow.small .go { min-height:50px; font-size:19px; }
+.go.lit { background:#fff3c9; box-shadow:0 0 0 4px var(--q-gold), 0 5px 0 rgba(0,0,0,.55); }
+.go.lit::before { content:'💡 '; }
+.ring { cursor:grab; } .ring.hold circle:first-child { stroke-width:7; r:31; }
+.stat i { font-style:normal; } .rname { font:17px 'Jua',sans-serif; fill:#fff3c9; stroke:#12172b; stroke-width:5px; paint-order:stroke; } .ring.off { opacity:.3; }
+/* 자르기: 칼이 번쩍(0.2초) → 조각이 툭 벌어지고 → 저울 접시로 미끄러지고 → 저울이 흔들리다 서면 숫자. 모두 2초 안 */
+.slash { stroke:#fffbe8; stroke-width:7; stroke-linecap:round; fill:none; stroke-dasharray:1 1; animation:slash .42s ease-out both; } @keyframes slash { 0% { stroke-dashoffset:1; } 45% { stroke-dashoffset:0; opacity:1; } 100% { stroke-dashoffset:0; opacity:0; stroke-width:1; } }
+.pc { transform:var(--t); animation:part .85s ease-in-out both; } @keyframes part { 0%,16% { transform:none; } 30%,48% { transform:var(--g); } 100% { transform:var(--t); } }
+.cutting .bigplate { animation:gone .3s .4s both; } @keyframes gone { to { opacity:0; } } .sp,.beam { animation:come .3s .4s both; } @keyframes come { from { opacity:0; } }
+.beam { transform:rotate(var(--a)); animation:come .3s .4s both, wob .85s .75s ease-in-out both; } .bob { transform:translateY(var(--y)); animation:bob .85s .75s ease-in-out both; }
+@keyframes wob { 0% { transform:rotate(0deg); } 25% { transform:rotate(var(--w)); } 50% { transform:rotate(calc(var(--a) - var(--w) * .7)); } 75% { transform:rotate(calc(var(--a) + var(--w) * .3)); } 100% { transform:rotate(var(--a)); } }
+@keyframes bob { 0% { transform:none; } 25% { transform:translateY(var(--w)); } 50% { transform:translateY(calc(var(--y) - var(--w) * .7)); } 75% { transform:translateY(calc(var(--y) + var(--w) * .3)); } 100% { transform:translateY(var(--y)); } }
+.late { animation:pop .3s 1.55s both; } .late.soon,.still .late { animation-delay:.85s; } @keyframes pop { from { opacity:0; } }
+.before { animation:gone .15s 1.55s both; } .still .before { animation-delay:.85s; }
+.still .pc,.still .sp { animation:none; } .still .beam { animation:wob .85s ease-in-out both; } .still .bob { animation-delay:0s; }
+.num { text-anchor:middle; fill:#ffcf70; font-family:'Jua'; stroke:#12172b; stroke-width:6px; paint-order:stroke; }
+.cheer { animation:cheer .4s 1.55s cubic-bezier(.3,1.8,.5,1) both; } .still .cheer { animation-delay:.85s; } @keyframes cheer { from { transform:scale(.3) rotate(-12deg); } }
+.coin { width:26px; height:26px; vertical-align:-5px; margin-right:3px; } .why { text-align:center; font-size:18px; } .rec { text-align:center; color:var(--q-gold); font:20px 'Jua',sans-serif; }
+.says { display:grid; gap:6px; } .say { background:var(--q-deep); border-radius:12px; padding:6px 12px; font-size:17px; line-height:1.35; } .say b { margin-right:6px; }
+.coinline { text-align:center; color:var(--q-gold); font:20px 'Jua',sans-serif; }
+.row3 { display:flex; gap:8px; } .row3 .go { flex:1; font-size:20px; min-height:56px; padding:4px; } .ask { text-align:center; font-size:17px; }
+.story p { font-size:20px; line-height:1.55; margin-bottom:10px; } .story .goal { color:var(--q-gold); font-family:'Jua',sans-serif; }
+.fin { font:28px/1.5 'Jua',sans-serif; text-align:center; padding:30px 8px; } .clue { background:var(--q-deep); border-left:5px solid var(--q-gold); border-radius:8px; padding:10px 14px; }
+.lid { cursor:pointer; } .fog { transition:opacity .6s; }
+.toyline { text-align:center; font-size:16px; min-height:44px; color:var(--q-soft); } .toyline b { font-family:'Jua',sans-serif; }
+.hand { margin:0; }
+@media (prefers-reduced-motion:reduce) { .fog { transition:none; } .pc,.sp,.beam,.bob,.late,.cheer { animation:none; } .slash,.cutting .bigplate,.before { display:none; } }
+</style>
+</head>
+<body>
+<main id="app"><h1>네 게 더 커!</h1><p>화면을 여는 중이에요. 계속 이대로면 <a style="color:#ffcf70" href="https://kongbros.github.io/half/">여기를 눌러</a> 다시 열어 주세요.</p></main>
+<script>
+/*SCRIPTS*/
+</script>
+</body>
+</html>

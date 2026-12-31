@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko" data-v="__VERSION__">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>수상한 친절</title>
+<meta name="description" content="왜 갑자기 잘해 줘? 너 임무지? 몰래 잘해 주는 명령을 들키지 않고 해내는 놀이. 조용한 자리에서도, 인터넷 없이도 된다.">
+<meta name="theme-color" content="#14120f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="수상한 친절">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/*FONTS*/
+/*QUIET*/
+:root { --q-bg:#14120f; --q-deep:#2a2218; --q-line:#6b5538; --q-text:#e6dac0; --q-soft:#d9caa8; --q-btn:#cdbf9f; --q-btn-ink:#14100a; --q-gold:#e3b36b; --q-font:'Gowun Batang'; --wax:#a32732; }
+.type, .ord, .typo, .card .big { font-family:'Nanum Gothic Coding',monospace; }
+.hand { color:#2a2118; }
+/* 이야기 */
+.story { font:19px/1.55 'Gowun Batang',serif; } .manners { background:var(--q-deep); border-left:5px solid var(--wax); border-radius:8px; padding:8px 14px 8px 30px; font-size:16px; line-height:1.45; display:grid; gap:2px; }
+.artrow { display:flex; align-items:center; gap:12px; } .artrow svg { width:84px; flex:none; } .artrow h2 { font-size:28px; }
+.where { text-align:left; } .where small { font-size:16px; color:var(--q-soft); } .where b { color:var(--q-gold); font-weight:400; }
+.rulebig ul { padding-left:20px; display:grid; gap:4px; font-size:19px; line-height:1.4; } .note p { font-size:16px; } .note .alt { width:100%; margin-top:6px; }
+.foot { position:sticky; bottom:0; margin-top:auto; padding:8px 0 2px; background:linear-gradient(transparent, var(--q-bg) 18%); display:grid; gap:8px; }
+/* 작전 중 */
+.boss { display:flex; align-items:center; gap:10px; } .boss svg { width:92px; flex:none; }
+.say { position:relative; background:var(--q-deep); border-radius:14px; padding:8px 12px; font:17px/1.4 'Gowun Batang',serif; } .boss .say { flex:1; } .boss .say::before { content:''; position:absolute; left:-9px; top:30px; border:9px solid transparent; border-left:0; border-right-color:var(--q-deep); }
+.meter { background:var(--q-deep); border-radius:12px; padding:8px 12px; display:grid; gap:6px; } .meter b { font:400 26px 'Gowun Batang',serif; color:var(--q-gold); } .meter b small { font-size:16px; color:var(--q-soft); }
+.dots { display:flex; flex-wrap:wrap; gap:5px; } .dots i { width:19px; height:19px; border-radius:50%; background:var(--wax); box-shadow:inset 0 0 0 3px #741820; } .dots i.off { background:none; box-shadow:none; border:2px dashed var(--q-line); } .dots em { font-style:normal; font-size:16px; color:var(--q-gold); }
+.envs { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.env { background:var(--q-deep); border:2px solid var(--q-line); border-radius:14px; padding:8px 6px; display:flex; flex-direction:column; align-items:center; gap:1px; min-height:112px; } .env svg { width:76px; height:auto; } .env b { font:400 19px 'Gowun Batang',serif; color:var(--q-text); } .env small { font-size:16px; color:var(--q-soft); line-height:1.25; }
+.env b i { display:block; font:16px/1.2 sans-serif; color:var(--q-soft); }
+.tix { font-size:17px; letter-spacing:.1em; color:var(--q-gold); } .tix s { text-decoration:none; color:var(--q-line); }
+/* 봉투 보기 */
+.peek { min-height:150px; font-size:20px; } .peek.on { position:fixed; inset:0; z-index:50; background:#14120f; color:var(--q-text); border:0; border-radius:0; gap:6px; padding:calc(env(safe-area-inset-top) + 12px) 18px 12px; justify-content:flex-start; align-items:stretch; text-align:left; }
+.rulebig small, .prize small { font-size:16px; }
+.peek.watch { background:var(--q-deep); border-style:solid; }
+.say.solo, .card .stamp { font-size:22px; padding:2px 14px; margin:0; }
+.peek .eye { font-size:46px; line-height:1; } .peek .hint { font-size:17px; color:var(--q-soft); }
+.veil { position:fixed; inset:0; z-index:50; background:#14120f; padding:calc(env(safe-area-inset-top) + 12px) 18px 12px; display:flex; flex-direction:column; gap:6px; overflow:hidden; pointer-events:none; } .veil[hidden] { display:none; }
+.veil h3 { font:400 22px 'Gowun Batang',serif; color:var(--q-gold); } .veil .small { color:var(--q-soft); }
+.ord { margin:0; background:#211a12; border-left:6px solid var(--q-btn); border-radius:4px 10px 10px 4px; padding:5px 10px; font-size:16px; line-height:1.38; color:#cdbf9f; word-break:keep-all; } .ord b { font-size:22px; font-weight:400; margin-right:2px; } .ord small { color:var(--q-soft); font-size:16px; margin-left:6px; white-space:nowrap; } .ord.word { border-left-color:var(--wax); background:#2a181b; } .ord em { font-style:normal; color:var(--q-gold); }
+.typo { opacity:.32; margin-left:6px; letter-spacing:.05em; font-size:16px; }
+.seals { display:flex; gap:10px; } .seals button { flex:1; min-height:60px; font-size:34px; padding:0; } .cap { text-align:center; color:var(--q-soft); font-size:16px; }
+.bigseal { text-align:center; font-size:92px; line-height:1.1; }
+.small-peek .peek { min-height:92px; flex:none; }
+.pickrow { display:grid; gap:10px; } .pickrow .alt { min-height:60px; font-size:22px; } .pickrow.two { grid-template-columns:1fr 1fr; } .two .alt { font-size:19px; }
+.fresh { color:var(--q-gold); }
+/* 상: 넷이면 두 칸 */
+.aw { flex:1; display:flex; flex-direction:column; gap:10px; } .n4 .prizes { grid-template-columns:1fr 1fr; } .n4 .prize { padding:4px 10px 8px; } .n4 .prize b { font-size:20px; } .n4 .prize p { line-height:1.35; }
+/* 보고회 */
+.card { background:var(--q-deep); border:2px solid var(--q-line); border-top:8px solid var(--wax); border-radius:6px 6px 16px 16px; padding:10px 14px 14px; display:grid; gap:8px; animation:flip .45s ease-out; } .card small { color:var(--q-soft); font-size:16px; } .card .big { font-size:19px; line-height:1.5; }
+.card .res { display:flex; align-items:center; gap:10px; justify-content:space-between; } .card .res span { color:var(--q-gold); font-size:16px; }
+@keyframes flip { from { transform:rotateX(80deg); opacity:0; } }
+.endp { display:grid; gap:12px; text-align:center; } .endp svg { width:140px; margin:0 auto; } .endp p { font:21px/1.6 'Gowun Batang',serif; }
+.up { color:var(--q-gold); }
+@media (prefers-reduced-motion:reduce) { .card { animation:none; } }
+</style>
+</head>
+<body>
+<main id="app"><h1>수상한 친절</h1><p>화면을 여는 중이에요. 계속 이대로면 <a style="color:#e3b36b" href="https://kongbros.github.io/kind/">여기를 눌러</a> 다시 열어 주세요.</p></main>
+<script>
+/*SCRIPTS*/
+</script>
+</body>
+</html>

@@ -30,6 +30,10 @@ button:focus-visible,input:focus-visible { outline:3px solid var(--beam); outlin
 .push { margin-top:auto; } .soft { color:var(--soft); } .small { font-size:16px; }
 .paper { background:var(--paper); color:var(--ink); border-radius:6px; padding:20px; }
 .top { display:flex; justify-content:space-between; align-items:center; color:var(--soft); font-size:16px; } .top button { min-height:44px; padding:0 8px; margin:-6px -8px; }
+/* 조용한 자리: 폰을 탐정에게 건네는 한 줄, 손가락으로 답하는 안내 */
+.hand { background:var(--beam); color:var(--ink); border-radius:10px; padding:8px 12px; font-size:16px; font-weight:700; text-align:center; }
+.fingers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } .fingers span { background:var(--seat); border:2px solid var(--line); border-radius:12px; padding:6px 8px; text-align:center; font-size:15px; color:var(--soft); } .fingers b { display:block; font-size:22px; font-weight:400; color:#fff; }
+a.note { display:block; color:#1d2233; text-decoration:none; }
 .drive { border-left:6px solid var(--beam); background:var(--seat); padding:12px 14px; border-radius:0 12px 12px 0; }
 svg.art { display:block; width:100%; height:auto; }
 ol { padding-left:26px; display:grid; gap:6px; }

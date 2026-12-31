@@ -34,28 +34,6 @@
    ]
   },
   {
-   "name": "발연기 극장",
-   "url": "../feet/",
-   "icons": [
-    {
-     "src": "../feet/icon-192.png",
-     "sizes": "192x192",
-     "type": "image/png"
-    }
-   ]
-  },
-  {
-   "name": "딱 한 획",
-   "url": "../stroke/",
-   "icons": [
-    {
-     "src": "../stroke/icon-192.png",
-     "sizes": "192x192",
-     "type": "image/png"
-    }
-   ]
-  },
-  {
    "name": "수상한 친절",
    "url": "../kind/",
    "icons": [

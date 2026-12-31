@@ -30,7 +30,7 @@ const CUTS = {
 
 // 여섯 밤. hs는 접시마다의 어려움(DISHES의 h). goal 목표 엽전, gold 금도장
 const NIGHTS = [
-  { name: '첫 손님', pic: '🏮', kind: 'half', go: '불을 켜자', hs: [1, 1, 2, 2, 2, 3, 3, 3], goal: 8, gold: 12,
+  { name: '첫 손님', pic: '🏮', kind: 'half', go: '불을 켜자', hs: [1, 1, 2, 2, 3, 3], goal: 6, gold: 9,
     intro: '밤마다 골목 끝에 포장마차가 열린다. 첫 손님은 도깨비 쌍둥이 콩이와 팥이. 무엇이든 둘이 반으로 나눠 먹는다.\n그런데 조금이라도 다르면 싸운다. 시끄러워서 다른 손님이 못 온다.',
     win: '쌍둥이가 빈 접시를 포개 놓고 갔다. 내일 또 온단다. 큰일이다.', lose: '쌍둥이가 등을 돌리고 먹었다. 그래도 집에는 같은 길로 갔다.',
     clue: '가는 길에 팥이가 넘어졌다. 콩이가 손을 내밀었다. “빨리 일어나. 내일도 싸워야지.”' },
@@ -65,10 +65,11 @@ const FINALE = {
 const DUEL = { name: '사장님들끼리', pic: '⚔️', go: '앞치마를 벗자', hs: [1, 2, 2, 3, 3, 4],
   intro: '손님이 끊긴 늦은 밤. 남은 음식을 사장님 둘이 나눠 먹기로 했다.\n한 사람이 자르고, 다른 사람이 먼저 고른다.',
   equal: '눈이 칼을 이기지 못했다. 똑같다!', pick: '큰 쪽을 골랐다. {n}만큼 더 먹는다.', cut: '작은 쪽을 골랐다! 자른 사람이 {n}만큼 더 먹는다.',
-  end: ['오늘의 칼솜씨: {a}. 둘로 가른 차이가 평균 {n}밖에 안 됐다.', '오늘의 눈썰미: {a}. 세 번 가운데 {n}번 큰 쪽을 알아봤다.'] };
+  end: ['오늘의 칼솜씨: {a}. 둘로 가른 차이가 평균 {n}밖에 안 됐다.', '오늘의 눈썰미: {a}. 세 번 가운데 {n}번 큰 쪽을 알아봤다.'],
+  none: '오늘의 눈썰미: {a}. 접시가 너무 반듯해서 눈이 할 일이 없었다.' };
 
 // ---- 쌍둥이의 싸움. [작은 쪽을 받은 도깨비, 큰 쪽을 받은 도깨비]. 다 나올 때까지 되풀이하지 않는다
-const SMALL = [   // 아주 조금 다를 때
+const LITTLE = [   // 아주 조금 다를 때
   ['네 게 더 커!', '네 눈이 작은 거야.'], ['네 게 요만큼 더 커.', '요만큼은 공기야.'], ['나는 맨날 작은 거야!', '나는 맨날 네 잔소리야!'], ['저울 다시 달아!', '저울도 피곤하대.'],
   ['바꾸자.', '바꾸면 네 게 더 커지잖아.'], ['네가 먼저 골랐잖아!', '먼저 고르는 것도 실력이야.'], ['한 입만 떼어 줘.', '네 한 입은 너무 커.'], ['내가 동생이니까 큰 거 줘.', '우리 쌍둥이야.'],
   ['내가 3분 먼저 태어났거든?', '그럼 3분 먼저 먹었어야지.'], ['공평하게 나누랬지!', '공평해. 네 기분만 안 공평해.'], ['내 건 왜 납작해?', '방금 네가 눌러 봤잖아.'], ['네 거 봐. 볼록하잖아.', '숨 쉬는 중이야.'],
@@ -180,4 +181,4 @@ const TWIN = (who = 'kong', mood = 'calm') => {
 };
 const NAMES = { kong: '콩이', pat: '팥이', nokdu: '녹두' };   // 왼쪽(위쪽) 조각은 콩이, 오른쪽(아래쪽) 조각은 팥이. 셋이면 가운데가 녹두
 
-if (typeof module !== 'undefined') module.exports = { KEY, TITLE, TAG, HOW, RULES, CUTS, NIGHTS, FINALE, DUEL, SMALL, MID, BIG, FAIR, TOP, THREE, TRIM, MORE, JUDGE, PRIZES, DISHES, LONG, TOPPED, TWIN, NAMES };
+if (typeof module !== 'undefined') module.exports = { KEY, TITLE, TAG, HOW, RULES, CUTS, NIGHTS, FINALE, DUEL, LITTLE, MID, BIG, FAIR, TOP, THREE, TRIM, MORE, JUDGE, PRIZES, DISHES, LONG, TOPPED, TWIN, NAMES };
