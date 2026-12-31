@@ -67,6 +67,8 @@ h1 { font-size:28px; font-weight:400; line-height:1.05; }
 #bus { background:#bfe6f5; color:var(--navy); } #crewsay { font-size:18px; margin:2px 0 6px; word-break:keep-all; } #crewsay.go { font-family:'Gaegu','Do Hyeon',sans-serif; font-weight:700; font-size:30px; line-height:1.15; }
 #crew { list-style:none; padding:0; margin-top:14px; display:grid; gap:8px; } #crew li { display:grid; grid-template-columns:56px 1fr auto; gap:12px; align-items:center; padding:8px 14px 8px 10px; border-radius:14px; background:rgba(255,255,255,.45); }
 #crew li.on { background:#fff; } #crew canvas { width:56px; height:56px; } #crew b { font-weight:400; font-size:22px; display:block; } #crew span { font-size:16px; line-height:1.3; color:#4a5d8c; } #crew li:not(.on) b { color:#6f83ad; } #crew em { font-style:normal; font-size:18px; color:#c2410c; font-variant-numeric:tabular-nums; }
+#guesthead { margin:18px 0 0; font-size:22px; font-weight:400; color:var(--navy); } #guesthead em { font-style:normal; color:#c2410c; font-variant-numeric:tabular-nums; }
+#guests { list-style:none; padding:0; margin-top:8px; display:grid; gap:8px; } #guests li { display:grid; grid-template-columns:56px 1fr auto; gap:12px; align-items:center; padding:8px 14px 8px 10px; border-radius:14px; background:rgba(255,255,255,.45); cursor:pointer; } #guests li.on { background:#fff; } #guests canvas { width:56px; height:56px; } #guests b { font-weight:400; font-size:22px; display:block; } #guests li:not(.on) b { color:#6f83ad; } #guests span { font-size:16px; line-height:1.3; color:#4a5d8c; } #guests em { font-style:normal; font-size:14px; color:#4a5d8c; max-width:6.5em; text-align:right; word-break:keep-all; line-height:1.25; } #guests li:focus-visible { outline:3px solid var(--yellow); }
 
 /* ── 숙제 격추: 시간표 ── */
 #plan { background:#f7f8f3; color:#2b3a67; }
@@ -286,7 +288,7 @@ h1 { font-size:28px; font-weight:400; line-height:1.05; }
 .prow { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-top:2px; } #pscore { font-size:50px; line-height:1.15; font-variant-numeric:tabular-nums; } #pbest { font-size:19px; color:var(--yellow); }
 #pstars { display:flex; gap:6px; margin:10px 0 2px; } #pstars div { width:76px; text-align:center; } #pstars u { width:44px; height:44px; margin:auto; background:#33477a; } #pstars .on u { background:var(--yellow); }
 #pstars small { display:block; font-size:14px; line-height:1.2; margin-top:4px; color:#8fa3d3; } #pstars .on small { color:var(--yellow); }
-#pgot { display:flex; align-items:center; gap:10px; margin:8px 0 2px; font-size:18px; color:var(--yellow); word-break:keep-all; } #pgot canvas { position:static; height:58px; flex:none; animation:hop .5s 3; } @keyframes hop { 50% { transform:translateY(-9px); } }
+#pgot { display:flex; align-items:center; gap:10px; margin:8px 0 2px; font-size:18px; color:var(--yellow); word-break:keep-all; } #pgot canvas { position:static; height:58px; flex:none; animation:hop .5s 3; } #pgot.big canvas { height:78px; } @keyframes hop { 50% { transform:translateY(-9px); } }
 #gothi { font-family:'Gaegu','Do Hyeon',sans-serif; font-weight:700; font-size:21px; color:#fff; } #gothi:empty { display:none; }
 #pnote { font-size:17px; line-height:1.35; color:#cfdcf7; white-space:pre-line; word-break:keep-all; }
 .pbtn { display:flex; gap:8px; margin-top:8px; } .pbtn button { flex:1; width:auto; } #again { min-height:50px; font-size:19px; color:#fff; border:2px solid #5871ad; border-radius:14px; }
@@ -295,7 +297,7 @@ h1 { font-size:28px; font-weight:400; line-height:1.05; }
 #home { min-height:50px; font-size:19px; color:#cfdcf7; }
 @media (min-width:700px) { #panel { align-items:center; } #panel .box { border-radius:24px; } }
 @media (prefers-reduced-motion:reduce) { #panel .box, #pgot canvas { animation:none; } }
-@media (max-height:480px) { #panel .box { max-width:640px; padding:12px 22px; } #psay { font-size:22px; } #pstars u { width:30px; height:30px; } #pscore { font-size:34px; } #pgot canvas { height:40px; } #go { min-height:48px; margin-top:8px; font-size:22px; } .pbtn { margin-top:5px; } .pbtn button { min-height:40px; } }
+@media (max-height:480px) { #panel .box { max-width:640px; padding:12px 22px; } #psay { font-size:22px; } #pstars u { width:30px; height:30px; } #pscore { font-size:34px; } #pgot canvas { height:40px; } #pgot.big canvas { height:54px; } #go { min-height:48px; margin-top:8px; font-size:22px; } .pbtn { margin-top:5px; } .pbtn button { min-height:40px; } }
 
 /* 우리 반 소풍: 모눈종이에 사진을 붙인 사진첩 */
 #bussay.seat { color:var(--yellow); animation:seat 1.6s steps(1) infinite; } @keyframes seat { 50% { opacity:.4; } } @media (prefers-reduced-motion:reduce) { #bussay.seat { animation:none; } }
@@ -456,6 +458,7 @@ h1 { font-size:28px; font-weight:400; line-height:1.05; }
   <header><button id="busback" aria-label="뒤로">&lt;</button><h2>우리 반 버스</h2><span id="crewn"></span></header>
   <p id="crewsay"></p><canvas id="crewart" class="busart"></canvas>
   <ul id="crew"></ul>
+  <h3 id="guesthead">몰래 탄 손님 <em id="guestn"></em></h3><ul id="guests"></ul>
 </div></section>
 
 <section id="album" hidden><div class="in">

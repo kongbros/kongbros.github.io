@@ -286,5 +286,64 @@ const FAKE = `for (let n = 0; n < 16; n++) PC_PLAY[n] = { word: '톡톡', ask: '
   }
   p = await mk(null, 16); const wd = await p.evaluate(() => { const c = document.createElement('canvas').getContext('2d'); c.font = '700 30px Gaegu'; const L = [...PC_STOPS.flatMap(s => [s.hi, s.bye]), '나또박: 하나 모자라.', '조용희: …내가 찍고 있었어.', '타이머로 한 번 더!', '일어나. 내가 깨워 준다고 했잖아.', '…아, 네가 깨워 주기로 했나?', '다 왔다. 진짜로 다 왔다.'], bad = []; for (const s of L) for (const l of pcWrap(c, s, 316)) if (c.measureText(l).width > 318) bad.push(l); return bad; });
   ok('글은 한 줄씩 상자 폭 안에 들어간다', !wd.length, wd.join('/'));
+
+  // ── 몰래 탄 손님: 없으면 지금과 같고, 있으면 장면마다 나온다 ──
+  const setG = (p, bits) => p.evaluate(b => { GUEST.forEach((g, i) => { g.on = () => !!(b >> i & 1); }); busGuests(); }, bits);
+  const GP = { book: { me: ME, got: [1, ...Array(15).fill(3)], seen: 65535, done: 15 } };
+  p = await mk({ picnicbook: GP.book }, 16);
+  const base = await p.evaluate(() => {   // 손님이 없을 때: 옛 구현과 같은 그림
+    busGuests(); const oldCard = (n, won, k) => { const P = PC_PLAY[n] || {}; return pcCard('old' + n + (won ? 'w' : 'n'), k, 270, 240, pcLines((won ? P.win : P.ng) || ''), false, (g, s) => { g.scale(s / 390, s / 390); try { P.still(g, won); } catch (e) { g.fillStyle = '#ddd'; g.fillRect(0, 0, 390, 390); } }); };
+    const bad = []; for (let n = 0; n < 16; n++) for (const w of [true, false]) if (pcShotCard(n, w, 1).toDataURL() !== oldCard(n, w, 1).toDataURL()) bad.push(n + (w ? 'w' : 'n'));
+    const shot = [1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1], n = shot.filter(v => v).length, a = shot.filter(v => v === 1).length;
+    const oldG = pcCard('oldg', 1, 330, 300, () => [n + '명 중 ' + a + '명이 앞을 봤다', pcGroupLine(a, n)], a === n && n > 0, (g, s) => { g.scale(s / 390, s / 390); pcCrowd(g, pcPeople(shot), 0); });
+    const bus = (o) => { const c = document.createElement('canvas'); c.width = 400; c.height = 300; const g = c.getContext('2d'); pcBus(g, 200, 200, 1, o); return c.toDataURL(); };
+    return { bad, group: pcGroupCard(shot, 1).toDataURL() === oldG.toDataURL() && pcGroupCard(shot, 1, [0, 0, 0]).toDataURL() === oldG.toDataURL(), bus: bus({}) === bus({ gu: 0 }), guest: pcBook().guest.join() };
+  });
+  ok('손님이 없을 때 사진 서른두 장과 단체 사진과 버스가 지금과 같다', !base.bad.length && base.group && base.bus && base.guest === '0,0,0', base.bad.join() + ' ' + JSON.stringify(base));
+  // 정류장마다 그 정류장의 손님이 타 있을 때만 그 정류장 사진 여덟 장이 바뀐다
+  const snap = await p.evaluate(() => { const bits = [8, 4, 1, 2], urls = (b) => { GUEST.forEach((g, i) => { g.on = () => !!(b >> i & 1); }); busGuests(); const o = []; for (let n = 0; n < 16; n++) o.push(pcShotCard(n, true, 1).toDataURL(), pcShotCard(n, false, 1).toDataURL()); return o; };
+    const none = urls(0), res = []; PC_STOPS.forEach((s, si) => { const u = urls(bits[si]), ch = []; for (let n = 0; n < 16; n++) { const c = u[n * 2] !== none[n * 2] && u[n * 2 + 1] !== none[n * 2 + 1], d = u[n * 2] !== none[n * 2] || u[n * 2 + 1] !== none[n * 2 + 1]; if (s.who.includes(n) ? !c : d) ch.push(n); } res.push(ch.join()); });
+    const all = urls(15); let diff = 0; for (let i = 0; i < all.length; i++) if (all[i] !== none[i]) diff++; return { res, diff }; });
+  ok('손님이 탄 정류장의 사진만 바뀐다(휴게소 고양이, 바닷가 안바빠, 숲 꼬물이, 별밤 자명종)', snap.res.every(r => r === '') && snap.diff === 32, JSON.stringify(snap));
+  // 정류장의 큰 버스에 손님이 하나씩 보인다
+  const busd = await p.evaluate(() => { const f = o => { const c = document.createElement('canvas'); c.width = 500; c.height = 400; const g = c.getContext('2d'); pcBus(g, 250, 300, 1, o); return c.toDataURL(); }, z = f({}), r = [1, 2, 4, 8].map(b => f({ gu: b }) !== z); return r.concat(f({ gu: 15 }) !== z); });
+  ok('정류장 버스에 손님 넷이 저마다 보인다', busd.every(Boolean), busd.join());
+  // 첫 화면·소풍 지도의 버스: 손님이 있으면 그림이 달라지고 지붕 손님은 하늘을 더한다
+  await setG(p, 15); await p.evaluate(() => { menu(); picnic(); }); await S(p, 'guest-map');
+  ok('소풍 지도의 버스에도 손님이 있다', await p.evaluate(() => { const c = $('pcbus'); return c.height > 132 * Math.min(devicePixelRatio || 1, 2) && !!c.style.aspectRatio; }));
+  // 단체 사진: 꼬물이가 마지막에 누른 손가락 자리로 따라온다. 손님이 찍힌 수가 따로 적힌다
+  await p.evaluate(() => start('picnic', 4)); await R(1.2); let sg = await st(p); ok('손님 비트가 장면에 들어온다', sg.gu === 15, sg.gu);
+  const t0 = await p.evaluate(() => { const [x, y] = game.test.pos(9); game.down(x, y); game.up(); const s = game.test.st(); return { x, y, g: s.gg }; });
+  await R(0.1); const g1 = (await st(p)).gg; await R(4); const g2 = (await st(p)).gg;
+  ok('꼬물이가 누른 곳으로 꼬물꼬물 따라온다', g1.tx !== 195 || g1.ty !== 372, JSON.stringify(g1)); ok('몇 초 뒤 그 자리에 닿는다', Math.hypot(g2.x - g2.tx, g2.y - g2.ty) < 2 && g2.ty <= 372 && g2.tx >= 14, JSON.stringify(g2));
+  await p.evaluate(() => { game.down(350, 580); game.up(); }); await R(0.1); const g3 = (await st(p)).gg; ok('아이가 없는 곳을 눌러도 그곳으로 간다(바닥은 넘지 않는다)', g3.tx > 300 && g3.ty === 372, JSON.stringify(g3));
+  await p.evaluate(() => { game.test.shoot(); }); await R(0.3); const cap = await p.evaluate(() => { const s = game.test.st(); return [s.ph, s.lastShot.length]; });
+  await S(p, 'guest-group-photo'); ok('연습 사진에도 손님이 찍힌다', cap[0] === 'gphoto' && cap[1] === 17);
+  // 타이머 사진: 자명종 대왕이 맡는다. 저장에 손님과 꼬물이의 자리가 남는다
+  await p.evaluate(() => { const b = pcBook(); b.shot = null; b.guest = [0, 0, 0]; pcSaveBook(b); start('picnic', 5); }); await R(0.3); let tm = await st(p);
+  ok('타이머 사진 앞에 자명종 대왕이 말한다', tm.ph === 'talk' && tm.lines.join() === '자명종 대왕: 타이머? …내가 할게.', tm.lines.join()); await S(p, 'guest-timer-say');
+  for (let i = 0; i < 20 && (await st(p)).ph === 'talk'; i++) await R(0.3); tm = await st(p); ok('이야기가 끝나면 12초가 간다', tm.ph === 'group' && tm.gk === 3 && tm.gT < 0.5, tm.ph + ' ' + tm.gT);
+  await p.evaluate(() => { game.down(60, 560); game.up(); }); await R(7); await S(p, 'guest-timer-6'); await R(3.5); await S(p, 'guest-timer-ring'); await R(1.4); await S(p, 'guest-timer-photo'); tm = await st(p);
+  const bk2 = await book(p); ok('12초에 저절로 찍히고 손님 넷과 꼬물이의 자리가 저장된다', tm.ph === 'gphoto' && bk2.shot && bk2.guest[0] === 15 && Math.abs(bk2.guest[1] - 60) < 2 && bk2.guest[2] > 300, JSON.stringify(bk2.guest) + ' ' + tm.ph);
+  const gcard = await p.evaluate(() => { const b = pcBook(), a = pcGroupCard(b.shot, 1, b.guest), z = pcGroupCard(b.shot, 1, null); return [a.height, z.height, a.toDataURL() !== z.toDataURL()]; });
+  ok('단체 사진 카드: 손님 줄이 한 줄 더 붙는다', gcard[0] > gcard[1] && gcard[2], gcard.join());
+  await R(1.2); await S(p, 'guest-timer-photo2');
+  // 옛 저장(손님 자리가 없다)과 망가진 값
+  p = await mk({ picnicbook: { me: ME, got: Array(16).fill(3), seen: 65535, done: 15, shot: Array(17).fill(1) } }, 16);
+  ok('옛 저장에는 손님 자리가 없어도 된다', await p.evaluate(() => { const b = pcBook(); picnic(); pcOpenGroup(); return b.guest.join() === '0,0,0' && !$('pcpop').hidden && pcGroupCard(b.shot, 1, b.guest).height === pcGroupCard(b.shot, 1).height; }));
+  for (const bad of ['"x"', '[99,999,-5]', '{"a":1}', '[null,"a"]']) { p = await mk({ picnicbook: '{"me":null,"shot":' + JSON.stringify(Array(17).fill(1)) + ',"guest":' + bad + '}' }, 16); ok('망가진 손님 자리 ' + bad, await p.evaluate(() => { const g = pcBook().guest; return g.length === 3 && g[0] >= 0 && g[0] <= 15 && g[1] >= 0 && g[1] <= 390 && g[2] >= 0 && g[2] <= 390; })); }
+  // 쉬지 않고 소풍: 빵집 고양이가 싼 도시락. 엎어지면 고양이가 고개를 젓는다
+  p = await mk({ picnicbook: GP.book }, 16); await setG(p, 8); await p.evaluate(() => start('picnic', -1)); await R(0.5); await S(p, 'guest-run');
+  let lose = null; for (let i = 0; i < 400 && !lose; i++) { await R(0.1); const s = await st(p); if (s.lives < 3) lose = s; }
+  ok('엎어지면 고양이가 고개를 젓는다', lose && lose.catT > 0.5 && lose.lives === 2 && lose.gu === 8, JSON.stringify(lose && [lose.lives, lose.catT])); await R(0.6); await S(p, 'guest-run-lost');
+  ok('고양이 그림은 한 번만 그려 둔다', await p.evaluate(() => { const n = Object.keys(guestCache).filter(k => k.startsWith('3/')).length; for (let i = 0; i < 30; i++) paint(); return n > 0 && Object.keys(guestCache).filter(k => k.startsWith('3/')).length === n; }));
+  ok('고양이가 없으면 도시락은 그대로다(catT 0)', await (async () => { const q = await mk({ picnicbook: GP.book }, 16); await q.evaluate(() => start('picnic', -1)); let s = null; for (let i = 0; i < 400; i++) { await run(q, 0.1); s = await st(q); if (s.lives < 3) break; } return s.lives < 3 && s.gu === 0 && s.catT > 0; })());
+  // 소풍 끝 결과창: 안바빠는 월요일에 도착했다
+  const endNote = async bits => { const q = await mk({ picnicbook: GP.book }, 16); await setG(q, bits); await q.evaluate(() => start('picnic', 4)); await run(q, 1); await q.evaluate(() => game.test.shoot()); await run(q, 3.2);
+    for (let i = 0; i < 30 && (await st(q)).ph === 'talk'; i++) await run(q, 0.5); await run(q, 12.5); await run(q, 3.2);
+    for (let i = 0; i < 80 && (await st(q)).scene !== 'dark'; i++) await run(q, 0.3); await run(q, 1.9); await run(q, 0.7); await q.evaluate(() => { game.down(195, 300); game.up(); }); await run(q, 2.2);
+    await run(q, 2); await q.evaluate(() => { game.down(195, 300); game.up(); }); await run(q, 0.8); await q.evaluate(() => { game.down(195, 300); game.up(); }); await run(q, 1); await q.waitForFunction(() => !$('panel').hidden); await wait(900); return [await q.textContent('#pnote'), await q.textContent('#ptitle')]; };
+  const n4 = await endNote(4), n0 = await endNote(0);
+  ok('안바빠가 타 있으면 결과창에 한 줄', n4[1] === '우리 반 소풍 끝' && n4[0].includes('안바빠는 월요일에 도착했다.'), JSON.stringify(n4)); ok('없으면 그 줄이 없다', n0[1] === '우리 반 소풍 끝' && !n0[0].includes('안바빠'), JSON.stringify(n0));
   ok('화면 오류 없음', !err.length, err.join(' / ')); await b.close();
 })().catch(e => { console.error(e); process.exit(1); });
