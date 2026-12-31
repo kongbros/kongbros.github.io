@@ -88,6 +88,7 @@ const save=()=>{try{localStorage.sfg=JSON.stringify(sv)}catch{}};
 let geo={st:'off'},fix=null,manual=null,seen=new Set,started=false,tgt=null,help=null,rain=false,mode='map',tab='today',spotId=null,filt='all',wx=null,wxLive=false,offline=!navigator.onLine,tileErr=0,hd=null,hdT=0,pickOpen=false,wid=null,followMe=false,firstFit=false,lastHere=null,userTab='today',cache={},ttsOn=false;
 let showC=!!sv.on;if(!showC)tab=userTab='all';
 const setC=v=>{showC=v;sv.on=v?1:0;save();sig=''};
+const HI=["ferry", "niantic", "pyramid", "portsmouth", "cookie", "oldstmary", "dragon", "union", "cable", "cablemuseum", "japantown", "painted", "coit", "northbeach", "lombard", "ghirardelli", "boudin", "koreanchurch", "jagalchi", "smgarden", "burlingame", "filoli", "curiodyssey"];
 const IC={ferry:'⛴️',niantic:'⚓',pyramid:'🔺',cookie:'🥠',oldstmary:'⛪',dragon:'🐉',union:'🏛️',portsmouth:'🚧',superduper:'🍔',cable:'🚋',cablemuseum:'⚙️',japantown:'⛩️',painted:'🏠',coit:'🔭',northbeach:'📚',lombard:'🌷',ghirardelli:'🍫',boudin:'🥖',innout:'🍔',koreanchurch:'🕯️',sfmoma:'🎨',tj:'🛒',jagalchi:'🛒',smgarden:'🎋',burlingame:'🛍️',filoli:'🏡',curiodyssey:'🦊'};
 const sk=new Set(sv.sk),stamps=new Set(sv.st);
 const CB=()=>CO.find(c=>c.id==='B')||CO[1]||CO[0];
@@ -243,6 +244,7 @@ function spotHTML(id){const s=SP[id];if(!s)return'';const closed=s.hours&&s.hour
  let h=`<div class="sd"><div style="display:flex;gap:10px;align-items:center"><button class="btn" data-a="back" style="flex:none;min-width:76px">← 목록</button><h1 style="margin:0;min-width:0">${IC[s.id]||''} ${esc(s.k)}</h1></div><p style="margin:6px 0">${esc(s.one||'')}</p><div id="sdyn" aria-live="off"></div>`;
  if(s.first&&!closed)h+=`<div class="box"><b>먼저 할 일</b><br>${esc(s.first)}</div>`;else if(s.first)h+=`<div class="box">${esc(s.first)}</div>`;
  (s.story||[]).forEach(t=>{h+=`<div class="stry"><h4>${esc(t.t)}</h4><p>${esc(t.x)}</p>${t.u?`<a class="src" href="${esc(t.u)}" target="_blank" rel="noopener">출처: ${esc(hostOf(t.u))}</a>`:''}</div>`});
+ if(HI.includes(s.id))h+=`<div class="row"><a class="btn c" href="history/#at-${esc(s.id)}">📜 역사관에서 더 읽기</a></div>`;
  if(!closed&&s.odd&&s.odd.length)h+=`<h3>특이한 점</h3><ul>${s.odd.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
  if(s.honest)h+=`<h3>솔직한 한마디</h3><p>${esc(s.honest)}</p>`;
  if(!closed&&s.mission)h+=`<div class="box"><b>걷기 미션</b><br>${esc(s.mission)}</div>`;
