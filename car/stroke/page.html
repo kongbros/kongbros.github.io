@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko" data-v="__VERSION__">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>딱 한 획</title>
+<meta name="description" content="한 획이면 다 통한다. 한 획으로 깨어난 그림을 알려 주고, 지우개가 다 먹기 전에 살린다. 말은 쉬고 소리도 없다. 인터넷 없이도 된다.">
+<meta name="theme-color" content="#0c1210">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="딱 한 획">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/*FONTS*/
+/*QUIET*/
+:root { --q-bg:#0c1210; --q-deep:#1f2f28; --q-line:#4a3524; --q-text:#e8eadf; --q-soft:#b4c0b7; --q-btn:#f0d77a; --q-btn-ink:#1b2320; --q-gold:#f0d77a; --q-font:'Gamja Flower'; --pink:#e7a3ad; --sky:#9cc7d8; }
+#app { gap:6px; padding-top:calc(env(safe-area-inset-top) + 8px); padding-bottom:calc(env(safe-area-inset-bottom) + 10px); }
+h1 { font-size:54px; } .center { text-align:center; }
+/* 칠판 판(4×4 ...). 칸 높이는 화면마다 --ch로 줄인다 */
+.bd { display:grid; grid-template-columns:repeat(var(--cols),1fr); gap:4px; --ch:50px; --ef:calc(var(--ch) * .7); } .bd.draw { --ch:46px; }
+.c { position:relative; height:var(--ch); border-radius:8px; background:var(--q-deep); display:grid; place-items:center; padding:0; }
+.c .e { font-size:var(--ef); line-height:1; filter:grayscale(1) brightness(1.08) drop-shadow(0 0 1px #e8eadf); }
+.col .c .e { filter:drop-shadow(0 0 1px #e8eadf); }        /* 까만 그림도 어두운 칠판에서 테가 보이게 */
+.top span { font:23px/1.2 var(--q-font),sans-serif; color:var(--q-gold); }
+.c.gone { visibility:hidden; }
+button.c.sel { outline:3px solid var(--q-gold); outline-offset:-1px; }
+.c.bad { opacity:.8; } .c.bad .e { filter:grayscale(1) brightness(.75); }
+.dust { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+/* 그리는 판 */
+.padw { position:relative; border:6px solid #4a3524; border-radius:10px; background:var(--q-deep); overflow:hidden; }
+.padw svg { display:block; width:100%; height:auto; }
+.padw.sm { width:66%; margin:0 auto; } .padw.cs { width:54%; margin:0 auto; } .padw.mid { width:86%; margin:0 auto; } .padw { border-width:5px; } .padw.dark { background:#070b09; }
+.lock { position:absolute; inset:0; display:grid; place-items:center; text-align:center; padding:8px 16px; background:rgba(12,18,16,.78); font:22px/1.25 var(--q-font),sans-serif; pointer-events:none; }
+.cs .lock { font-size:17px; padding:4px; }
+/* 칠판 위쪽: 창틀(살린 그림)과 지우개 */
+.stat { display:flex; align-items:center; gap:8px; min-height:34px; }
+.ledge { flex:1; display:flex; flex-wrap:wrap; gap:1px 2px; align-items:center; min-height:32px; border-bottom:5px solid #4a3524; padding-bottom:1px; }
+.ledge .s { font-size:23px; line-height:1; } .ledge .s.ph { visibility:hidden; } .ledge small { margin-left:auto; color:var(--q-soft); font-size:16px; padding-left:6px; }
+.er { width:51px; height:34px; flex:none; display:block; } .erbig { width:168px; height:112px; display:block; margin:auto; }
+.eat { display:flex; align-items:center; gap:10px; margin-top:6px; } .eat .erbig { width:132px; height:88px; flex:none; margin:0; } .eat .bub { flex:1; min-height:88px; position:relative; } .eat .bub::before { content:''; position:absolute; left:-9px; top:50%; margin-top:-8px; border:8px solid transparent; border-left:0; border-right-color:var(--q-deep); }
+.eyes { color:var(--q-soft); font-size:16px; line-height:1.3; text-align:center; }
+/* 꾹 보기와 힌트 */
+.pr { display:flex; gap:8px; }
+.pr .peek { flex:1; min-height:54px; height:54px; border-radius:12px; padding:2px 6px; font-size:17px; line-height:1.25; flex-direction:row; flex-wrap:nowrap; gap:6px; }
+.pr .peek.on { background:#26382f; color:var(--q-text); border-style:solid; }
+.pk { font-size:36px; font-style:normal; line-height:1; } .hs { display:flex; align-items:center; gap:2px; } .hs svg { width:30px; height:30px; flex:none; } .hb { border-radius:50%; margin:0 2px; }
+.pks { display:flex; align-items:center; gap:6px; } .pks .pk { font-size:var(--pk); } .dusty { position:relative; } .dusty::after { content:''; position:absolute; left:4%; right:4%; bottom:-3px; height:28%; border-radius:50%; background:#cfd8d2; opacity:.85; }
+.eg { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:12px; } .eg svg { width:76px; height:60px; background:var(--q-bg); border-radius:8px; } .eg i { font-style:normal; font-size:38px; line-height:1; }
+.sum { text-align:center; font-size:17px; color:var(--q-soft); } .sum b { color:var(--q-gold); }
+.lost { display:flex; flex-wrap:wrap; align-items:center; gap:4px; color:var(--q-soft); } .lost small { font-size:16px; margin-right:4px; } .lost i { font-style:normal; font-size:24px; line-height:1.1; filter:grayscale(1); }
+.prizes { gap:6px; } .prize { padding:2px 14px 6px; } .prize small { font-size:16px; line-height:1.3; display:block; } .prize b { font-size:22px; } .prize p { line-height:1.35; }
+.hintb { flex:0 0 66px; min-height:54px; border:2px solid var(--q-line); border-radius:12px; font-size:16px; line-height:1.2; }
+.tl { display:flex; gap:6px; } .tl .alt { flex:1; min-height:40px; padding:2px; font-size:17px; line-height:1.1; } .tl .alt small { display:block; font-size:16px; }
+.sw { display:grid; grid-template-columns:repeat(6,1fr); gap:5px; } .swb { min-height:40px; border-radius:10px; background:var(--c); border:3px solid rgba(232,234,223,.3); font:20px var(--q-font),sans-serif; color:var(--ink,#1b2320); }
+.swb.on { border-color:var(--q-text); outline:3px solid var(--q-gold); outline-offset:-1px; }
+.bd.tight { --ch:38px; } .bd.tighter { --ch:33px; }
+.pr .peek small { font-size:16px; display:block; }
+#go,.go { min-height:56px; }
+/* 말풍선과 결과 */
+.bub { background:var(--q-deep); border-radius:14px; padding:8px 12px; min-height:48px; font:21px/1.3 var(--q-font),sans-serif; display:flex; align-items:center; }
+.cnt { text-align:center; color:var(--q-soft); font-size:16px; min-height:22px; } #cnt { min-height:46px; line-height:1.4; display:grid; place-content:center; } .said,.tale,.clue { color:var(--q-soft); font-size:17px; text-align:center; } .clue { font-style:italic; color:var(--sky); }
+.fly { position:fixed; z-index:50; pointer-events:none; display:grid; place-items:center; line-height:1; }
+.wall { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .wall figure { background:var(--q-deep); border-radius:8px; padding:4px; } .wall svg { display:block; width:100%; height:auto; } .wall figcaption { font:17px/1.25 var(--q-font),sans-serif; text-align:center; padding:2px 2px 4px; }
+.stick { position:sticky; bottom:8px; }
+.line { font:26px/1.4 var(--q-font),sans-serif; text-align:center; padding:12px 6px; min-height:120px; display:grid; place-items:center; }
+.toy svg { max-width:100%; touch-action:none; }
+@media (prefers-reduced-motion:reduce) { .c, .fly { transition:none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="chalk" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
+<filter id="smudge" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.4"/></filter>
+</defs></svg>
+<main id="app"><h1>딱 한 획</h1><p>화면을 여는 중이에요. 계속 이대로면 <a style="color:#f0d77a" href="https://kongbros.github.io/stroke/">여기를 눌러</a> 다시 열어 주세요.</p></main>
+<script>
+/*SCRIPTS*/
+</script>
+</body>
+</html>

@@ -198,6 +198,10 @@ addEventListener('popstate', () => { if (!home) toHome(); });
 // 연달아 눌려 두 단계가 한꺼번에 넘어가지 않게 0.35초 안의 두 번째 누름은 버린다(data-fast는 빼고)
 let last = -1e9;
 function act(b) { const now = performance.now(), fast = 'fast' in b.dataset; if (!fast && now - last < 350) return; if (!fast || !GAME.quiet) last = now; const f = !home && over == null && A[b.dataset.a] || BASE[b.dataset.a] || A[b.dataset.a]; f(+b.dataset.i); }
+// data-now 단추는 누르는 순간 화면이 바뀐다. 그 손가락을 뗄 때 오는 click이 새 화면의 단추(같은 자리의 [상 받기])를 누르지 않게 삼킨다
+let ghost = false;
+addEventListener('pointerdown', e => { ghost = !!e.target.closest?.('[data-now]'); }, true);
+addEventListener('click', e => { if (ghost && e.detail && !e.target.closest?.('[data-now]')) { e.stopPropagation(); e.preventDefault(); } ghost = false; }, true);
 app.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled || ('now' in b.dataset && e.detail)) return; act(b); });   // data-now는 손으로 누르면 pointerdown에서 이미 했다
 // 다른 손가락이 화면에 닿아 있으면 click이 오지 않는다. 그래도 눌러야 하는 단추는 pointerdown에 듣는다
 app.addEventListener('pointerdown', e => { const b = e.button === 0 && e.target.closest('[data-now]'); if (b && !b.disabled) act(b); });

@@ -17,8 +17,12 @@ async function open(b, n, seat, extra = {}) {
   });
   await p.goto(URL);
   const names = ['가', '나', '다', '라'].slice(0, n);
-  await p.evaluate(([names, n, seat, extra]) => { localStorage.clear(); localStorage.setItem('car.all', JSON.stringify(names.map(x => ({ n: x, on: true })))); localStorage.setItem('car.who', JSON.stringify(names)); localStorage.setItem('car.seat', JSON.stringify({ [n]: seat })); for (const k in extra) localStorage.setItem(k, JSON.stringify(extra[k])); }, [names, n, seat, extra]);
-  await p.reload(); p.cdp = await c.newCDPSession(p); p.pts = {}; return p;
+  // 붐비면 저장이 새로 고침보다 늦을 때가 있다. 남았는지 보고 넘어간다
+  for (let k = 0; k < 5; k++) {
+    await p.evaluate(([names, n, seat, extra]) => { localStorage.clear(); localStorage.setItem('car.all', JSON.stringify(names.map(x => ({ n: x, on: true })))); localStorage.setItem('car.who', JSON.stringify(names)); localStorage.setItem('car.seat', JSON.stringify({ [n]: seat })); for (const k in extra) localStorage.setItem(k, JSON.stringify(extra[k])); }, [names, n, seat, extra]);
+    await p.reload(); if (await p.evaluate(n => JSON.parse(localStorage.getItem('car.all') || '[]').filter(x => x.on).length === n && who.length === n, n)) break; await sleep(200);
+  }
+  p.cdp = await c.newCDPSession(p); p.pts = {}; return p;
 }
 // 손가락: 닿은 점들을 다 알려 주며 시작·이동, 뗄 때는 그 점만
 const send = (p, type, ids) => p.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: ids.map(id => ({ x: p.pts[id][0], y: p.pts[id][1], id })) });

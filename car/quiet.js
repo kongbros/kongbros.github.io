@@ -60,16 +60,17 @@ function pickName() {
 
 // ---- 첫 화면과 도움(2-5)
 function quietHome() {
-  const next = Math.max(0, GAME.chapters.findIndex((_, i) => prog[i] == null)), ch = GAME.chapters[next], u = GAME.chUnit || '장', n = who.length, aisle = seatNow() === 'aisle';
+  const num = i => /^(아무 밤|섞어 공연)$/.test(GAME.chapters[i].name) ? '' : `${i + 1}${GAME.chUnit || '장'} `;   // 다 본 뒤의 덤에는 번호를 안 붙인다
+  const left = GAME.chapters.findIndex((_, i) => prog[i] == null), next = left < 0 ? GAME.again ?? 0 : left, ch = GAME.chapters[next], u = GAME.chUnit || '장', n = who.length, aisle = seatNow() === 'aisle';
   const [front, back] = sides(0), names = s => s.map(i => esc(who[i])).join(' · ');
   return `<a class="hub" href="../car/">‹ 보드게임방</a>${GAME.toy ? `<div id="toy" class="toy">${GAME.toy()}</div>` : ''}<h1>${GAME.title}</h1><p class="tagline">${TAG}</p><p class="soft small" id="off">${offline}</p>
-    ${note ? `<p class="note">${esc(note)}</p>` : ''}${G ? btn('resume', '이어서 하기') : ''}${btn('begin', `${next + 1}${u} ${ch.name}`, { i: next, c: G ? 'alt' : 'go' })}
+    ${note ? `<p class="note">${esc(note)}</p>` : ''}${G ? btn('resume', '이어서 하기') : ''}${btn('begin', `${num(next)}${ch.name}`, { i: next, c: G ? 'alt' : 'go' })}
     <h2>오늘 할 사람 <small>${n}명</small></h2><div class="tagrow">${roster.map((p, i) => `<button class="nmtag${p.on ? ' on' : ''}" data-a="tag" data-i="${i}" aria-pressed="${p.on}">${esc(p.n)}</button>`).join('')}</div>
     ${n > 2 ? `<h2>자리</h2><div class="row seg">${btn('seat', '나란히', { i: 0, c: 'alt' + (aisle ? '' : ' on') })}${btn('seat', '통로 사이', { i: 1, c: 'alt' + (aisle ? ' on' : '') })}</div>` : ''}
     ${aisle && n > 2 ? `<div class="seatmap"><span>${names(front)}</span><i>통로</i><span>${names(back)}</span></div>${btn('swap', '자리 바꾸기', { c: 'alt' })}` : ''}
     <details class="fold"${fold ? ' open' : ''}><summary>이름 고치기·더하기</summary><div class="roster">${roster.map((p, i) => `<div><input data-i="${i}" value="${esc(p.n)}" maxlength="8" aria-label="${i + 1}번째 이름">${roster.length > 1 ? `<button data-a="drop" data-i="${i}" aria-label="${esc(p.n)} 빼기">−</button>` : ''}</div>`).join('')}</div>${roster.length < ROSTER_MAX ? btn('add', '한 명 더', { c: 'alt' }) : ''}</details>
     <h2>하는 법</h2><ol>${HOW.map(t => `<li>${t}</li>`).join('')}</ol>
-    <details class="chs"><summary>이야기 고르기</summary>${GAME.chapters.map((c, i) => `<button class="alt" data-a="begin" data-i="${i}">${c.pic} ${i + 1}${u} ${c.name}${prog[i] == null ? '' : ` <small>${GAME.medals[prog[i]]}</small>`}</button>`).join('')}</details>${GAME.foot ? GAME.foot() : ''}`;
+    <details class="chs"><summary>이야기 고르기</summary>${GAME.chapters.map((c, i) => `<button class="alt" data-a="begin" data-i="${i}">${c.pic} ${num(i)}${c.name}${prog[i] == null ? '' : ` <small>${GAME.medals[prog[i]]}</small>`}</button>`).join('')}</details>${GAME.foot ? GAME.foot() : ''}`;
 }
 function quietHelp() {
   return `<div class="top"><span>도움</span></div><h2>무엇을 도와드릴까요?</h2>${hasSecret() ? btn('who', '내 비밀 다시 보기', { c: 'alt' }) : ''}${canRedo() ? btn('redo', `이 ${GAME.unit} 새로 하기`, { c: 'alt' }) + '<p class="soft small">비밀을 들켰을 때 눌러요. 점수는 그대로예요.</p>' : ''}

@@ -472,8 +472,4 @@ function endNight() {
   const N = NK(), b = bonus(), k = G.coin >= N.gold + b ? 0 : G.coin >= N.goal + b ? 1 : 2;
   const d = G.best ? Math.abs(G.best.a - 50) : 9; G.rec = d < load('best', 9); if (G.rec) save('best', d); medal(G.ch, k); save('lv', clamp(load('lv', 0) + (k === 0 ? 1 : k === 2 ? -1 : 0), -1, 1)); go('end', { k });
 }
-// data-now 단추는 누르는 순간 화면이 바뀐다. 그 손가락을 뗄 때 오는 click이 새 화면의 단추(같은 자리의 [상 받기])를 누르지 않게 삼킨다
-let ghost = false;
-addEventListener('pointerdown', e => { ghost = !!e.target.closest?.('[data-now]'); }, true);
-addEventListener('click', e => { if (ghost && e.detail && !e.target.closest?.('[data-now]')) { e.stopPropagation(); e.preventDefault(); } ghost = false; }, true);
 boot();

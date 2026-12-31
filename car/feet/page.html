@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a0f16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>발연기 극장</title>
+<style>
+/*FONTS*/
+/*QUIET*/
+:root { --q-bg:#2a0f16; --q-deep:#5c1620; --q-line:#8a3440; --q-text:#f3e3c7; --q-soft:#d4bfa2; --q-btn:#e0b04a; --q-btn-ink:#2a0f16; --q-gold:#e0b04a; --q-font:'Song Myung'; }
+/* 무대: 폭 가득, 비율은 viewBox가 정한다(손가락 좌표가 어긋나지 않게 상자 비율을 그대로 둔다) */
+.stg { display:block; width:100%; height:auto; border-radius:10px; background:#150709; touch-action:none; }
+.toy { position:relative; } .toysvg { width:min(100%, calc(44dvh * 360 / 390)); aspect-ratio:360 / 390; margin:0 auto; }
+.say { position:absolute; left:6px; right:6px; top:6px; padding:6px 12px; border-radius:12px; background:rgba(42,15,22,.82); border:2px solid var(--q-line); font-size:17px; text-align:center; pointer-events:none; }
+.say.done { border-color:var(--q-gold); color:var(--q-gold); } .say.squat { top:auto; bottom:6px; }
+.tip { fill:none; stroke:#e0b04a; stroke-width:3; animation:tip 1.2s ease-out infinite; transform-box:fill-box; transform-origin:center; pointer-events:none; } @keyframes tip { from { transform:scale(.5); opacity:1; } to { transform:scale(1.5); opacity:0; } }
+.stw { position:relative; }
+.again { position:absolute; right:8px; top:8px;      /* 발은 늘 아래에 있다. 위에 둬야 신발을 안 가린다 */ min-height:48px; padding:0 14px; border-radius:12px; background:#2a0f16; border:2px solid var(--q-line); font-size:16px; }
+.mid { position:absolute; left:11%; top:50%; width:78%; margin-top:-30px; }      /* 가운데에 두되 transform은 쓰지 않는다(누르면 .go:active가 transform을 덮어써 단추가 손가락 밑에서 달아난다) */
+.bar { height:8px; background:var(--q-deep); border-radius:4px; overflow:hidden; flex:none; } .bar i { display:block; height:100%; width:0; background:var(--q-gold); }
+.opts { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.opt { min-height:50px; padding:4px 8px; border-radius:10px; background:var(--q-deep); border:2px solid var(--q-line); font-size:16px; line-height:1.2; text-align:center; }
+.opt.on { background:var(--q-btn); color:var(--q-btn-ink); border-color:var(--q-btn); font-weight:700; } .opt:disabled { opacity:.45; }
+#sure { width:100%; min-height:54px; border-radius:12px; background:var(--q-btn); color:var(--q-btn-ink); font-size:24px; font-family:var(--q-font); box-shadow:0 4px 0 rgba(0,0,0,.55); } #sure:disabled { opacity:.4; box-shadow:none; }
+.peek { font-size:17px; } .peek .sec { display:block; font-family:var(--q-font); font-size:30px; line-height:1.25; margin:6px 0; color:#7a1f2b; } .peek .role { display:block; font-size:19px; color:#5c1620; margin-bottom:8px; } .peek.on .soft { color:#6b4a36; } .oth { display:block; font-size:16px; line-height:1.5; }
+.peek.mini { flex:1.2; min-height:60px; border-width:2px; border-radius:12px; font-size:17px; padding:6px; }
+.peek.mini.on { position:fixed; left:22px; right:22px; width:auto; top:90px; z-index:60; min-height:300px; }
+.row .go { font-size:26px; }
+.ttl { text-align:center; font-size:24px; }
+.big2 { font-size:34px; color:var(--q-gold); margin:8px 0; }
+.boxpic { text-align:center; } .boxpic svg { height:min(150px, 24dvh); max-width:100%; } .boxpic.lit { align-self:center; padding:8px 40px; border-radius:16px; background:radial-gradient(#8a3440, #4a1822); }
+.verdict { text-align:center; font-family:var(--q-font); font-size:22px; line-height:1.2; color:var(--q-gold); } .verdict.no { color:#e0a07a; } .verdict b { margin-left:6px; }
+.stg.low { width:min(100%, calc(35dvh * 1.2)); margin:0 auto; } .pair { display:block; height:130px; margin:14px auto 0; } #endBtn:disabled { visibility:hidden; }
+.crit { display:flex; align-items:center; gap:10px; background:var(--q-deep); border-radius:12px; padding:6px 12px; } .crit svg { flex:none; width:68px; height:50px; } .crit p { font-size:17px; line-height:1.35; }
+.guests { background:#2f0f18; border-radius:10px; padding:2px; } .gst { display:block; width:100%; height:auto; }
+.gst .new { animation:come .55s ease-out both; transform-box:fill-box; } @keyframes come { from { transform:translateY(-34px) scale(.3); opacity:0; } 60% { transform:translateY(4px) scale(1.1); opacity:1; } }
+.story { background:var(--q-deep); border-top:5px solid var(--q-gold); border-radius:12px; padding:18px; font-size:22px; line-height:1.55; margin:12px 0; font-family:var(--q-font); }
+.stamp { font-size:34px; }
+@media (max-height:600px) { .boxpic svg { height:84px; } .peek { min-height:150px; } [data-at=intro] #app { gap:6px; font-size:16px; } [data-at=stage] .stg { width:calc(44dvh * 360 / 390); margin:0 auto; } }      /* 아주 작은 폰 */
+@media (prefers-reduced-motion:reduce) { .gst .new, .tip { animation:none; } }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>/*SCRIPTS*/</script>
+</body>
+</html>
