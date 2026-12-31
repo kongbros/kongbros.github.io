@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>보드게임방</title>
-<meta name="description" content="차 안에서 폰 하나로 다 같이 하는 말놀이 모음. 인터넷 없이도 된다.">
+<meta name="description" content="폰 하나로 다 같이 하는 보드게임 모음. 차 안에서도 비행기에서도, 인터넷 없이도 된다.">
 <meta name="theme-color" content="#ffc93c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,55 +14,123 @@
 <link rel="icon" href="icon-192.png">
 <style>
 /*FONTS*/
+:root { --bg:#ffc93c; --ink:#1d2233; --chip:#fff3c4; }
+body.air { --bg:#14120f; --ink:#e9e2d0; --chip:#2a251c; }
 * { box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent; }
-html,body { min-height:100%; background:#ffc93c; }
-body { color:#1d2233; font:18px/1.45 'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif; word-break:keep-all; }
-main { max-width:460px; min-height:100vh; min-height:100dvh; margin:auto; padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 18px); display:flex; flex-direction:column; gap:14px; }
-h1 { font:400 44px/1.1 'Black Han Sans',sans-serif; } h1 + p { margin-top:-6px; }
-#off { font-weight:700; font-size:16px; }
+html,body { min-height:100%; background:var(--bg); }
+body { color:var(--ink); font:17px/1.4 'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif; word-break:keep-all; }
+main { max-width:460px; min-height:100vh; min-height:100dvh; margin:auto; padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 18px); display:flex; flex-direction:column; gap:10px; }
+h1 { font:400 40px/1.1 'Black Han Sans',sans-serif; } #off { font-weight:700; font-size:15px; margin-top:-4px; }
+button { font:inherit; color:inherit; border:0; background:none; cursor:pointer; touch-action:manipulation; }
+button:focus-visible,.box:focus-visible,.all:focus-visible { outline:4px solid var(--ink); outline-offset:3px; }
+/* 어디예요? 몇 명? */
+.ask { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:6px 10px; } .ask b { font-size:15px; white-space:nowrap; line-height:1.2; } .ask small { font-weight:400; font-size:12px; }
+.seg { display:flex; gap:6px; } .seg button { flex:1; min-height:44px; padding:2px 4px; border-radius:10px; border:2px solid var(--ink); font-size:15px; font-weight:700; line-height:1.15; } .seg button[aria-pressed=true] { background:var(--ink); color:var(--bg); }
+.tools { display:flex; gap:6px; } .tools button { flex:1; min-height:48px; border-radius:12px; border:3px solid var(--ink); font-weight:700; } #pick,#dim[aria-pressed=true] { background:var(--ink); color:var(--bg); } #say { font-weight:700; min-height:0; } #say:empty { display:none; }
+.op { display:block; background:var(--chip); border-radius:10px; padding:8px 12px; font-weight:700; color:inherit; text-decoration:none; } .op[hidden] { display:none; }
 /* 게임 상자: 뚜껑(그림과 이름)과 옆면(설명) */
-.box { display:block; color:#fff; text-decoration:none; border-radius:10px; box-shadow:0 7px 0 rgba(29,34,51,.35); overflow:hidden; touch-action:manipulation; } .box:active { transform:translateY(5px); box-shadow:0 2px 0 rgba(29,34,51,.35); }
-.box:focus-visible,button:focus-visible,.all:focus-visible { outline:4px solid #1d2233; outline-offset:3px; }
-.box .lid { display:flex; align-items:center; gap:12px; padding:12px 14px; } .box svg { width:104px; flex:none; border-radius:6px; } .box h2 { font-weight:400; font-size:34px; line-height:1.1; } .box .say { font-size:16px; margin-top:4px; }
-.box .side { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 12px; padding:8px 14px; font-size:16px; } .box .go { font-weight:700; }
-.line .lid { background:#0f5c52; } .line .side { background:#0a463f; } .line h2 { font-family:'Yeon Sung',sans-serif; font-size:40px; } .line .go { color:#f6d36b; }
+.boxes { display:grid; gap:12px; }
+.box { display:block; color:#fff; text-decoration:none; border-radius:10px; box-shadow:0 6px 0 rgba(0,0,0,.35); overflow:hidden; touch-action:manipulation; } .box:active { transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,.35); }
+.box.pick { outline:5px solid var(--ink); outline-offset:3px; } .box.no { opacity:.6; box-shadow:none; }
+.box .lid { display:flex; align-items:center; gap:12px; min-height:92px; padding:8px 12px; } .box svg { width:76px; height:76px; flex:none; border-radius:6px; } .box h2 { font-weight:400; font-size:30px; line-height:1.1; } .box .say { font-size:14px; line-height:1.3; margin-top:2px; }
+.box .side { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 12px; padding:6px 12px; font-size:14px; line-height:1.35; } .box .go { font-weight:700; } .box .read { font-weight:700; }
+.line .lid { background:#0f5c52; } .line .side { background:#0a463f; } .line h2 { font-family:'Yeon Sung',sans-serif; font-size:34px; } .line .go { color:#f6d36b; }
 .mafia .lid { background:#232b45; } .mafia .side { background:#151a2b; } .mafia h2 { font-family:'Black Han Sans',sans-serif; } .mafia .go { color:#ffd766; }
-.tip { border-top:3px solid #1d2233; padding-top:12px; } .tip ul { padding-left:22px; margin-top:4px; }
-#add { min-height:54px; border:3px solid #1d2233; border-radius:12px; background:none; font:700 18px/1.2 inherit; font-family:inherit; color:inherit; } [hidden] { display:none !important; }
+.half .lid { background:#3a2a3c; } .half .side { background:#12172b; } .half h2 { font-family:'Jua',sans-serif; } .half .go { color:#ffcf70; }
+.feet .lid { background:#7a1f2b; } .feet .side { background:#2a0f16; } .feet h2 { font-family:'Song Myung',serif; } .feet .go { color:#e0b04a; }
+.stroke .lid { background:#1f2f28; } .stroke .side { background:#0c1210; } .stroke h2 { font-family:'Gamja Flower',sans-serif; font-size:34px; } .stroke .go { color:#f0d77a; }
+.kind .lid { background:#4a3a28; } .kind .side { background:#14120f; } .kind h2 { font-family:'Gowun Batang',serif; font-size:28px; } .kind .go { color:#cdbf9f; }
+.tip { border-top:3px solid var(--ink); padding-top:10px; font-size:15px; } [hidden] { display:none !important; }
+#add { min-height:54px; border:3px solid var(--ink); border-radius:12px; font-weight:700; }
 .all { margin-top:auto; color:inherit; min-height:44px; display:flex; align-items:center; }
 @media (orientation:landscape) and (max-height:480px) { main { max-width:760px; } .boxes { grid-template-columns:1fr 1fr; } }
-.boxes { display:grid; gap:18px; }
-@media (max-width:340px) { .box svg { width:72px; } .box h2,.line h2 { font-size:30px; } }
+@media (max-width:340px) { h1 { font-size:34px; } .box svg { width:60px; height:60px; } .box h2,.line h2,.stroke h2 { font-size:25px; } }
+html.dim::after { content:''; position:fixed; inset:0; z-index:99; background:#000; opacity:.55; pointer-events:none; }
 </style>
 </head>
 <body>
 <main>
   <h1>보드게임방</h1>
-  <p>폰 하나로 다 같이. 운전하는 사람도 귀와 입으로 함께해요.</p>
   <p id="off" role="status"></p>
-  <div class="boxes">
-    <a class="box line" data-key="carline2." href="../line/"><span class="lid"><svg viewBox="0 0 100 80" aria-hidden="true"><path fill="#e2f0ec" d="M0 0h100v80H0z"/><path fill="#e8b84a" d="M0 68h100v12H0z"/><g><path d="M12 68l4-22h12l4 22z" fill="#3c6fb4"/><circle cx="22" cy="40" r="8" fill="#ffdfc0"/><path d="M9 34h26v3H9zM16 24h12v10H16z" fill="#1d2233"/><path d="M40 68l4-32h12l4 32z" fill="#d8432f"/><circle cx="50" cy="30" r="8" fill="#ffdfc0"/><path d="M37 24h26v3H37zM44 14h12v10H44z" fill="#1d2233"/><path d="M68 68l4-40h12l4 40z" fill="#8a5bb0"/><circle cx="78" cy="22" r="8" fill="#ffdfc0"/><path d="M65 16h26v3H65zM72 6h12v10H72z" fill="#1d2233"/></g></svg>
-      <span><h2>줄을 서시오</h2><p class="say">숫자 대신 한마디! 모두 한편이 되어 줄을 세워요.</p></span></span><span class="side"><span>운전자까지 3~5명 · 6~8분</span><span class="go"></span></span></a>
-    <a class="box mafia" data-key="carmafia2." href="../mafia/"><span class="lid"><svg viewBox="0 0 100 80" aria-hidden="true"><path fill="#2f3a5e" d="M0 0h100v80H0z"/><circle cx="82" cy="16" r="8" fill="#f4e8c9"/><path d="M26 58q-6-34 7-41l9 9h16l9-9q13 7 7 41-24 16-48 0z" fill="#8a93a8"/><path d="M24 36q26-7 52 0v13q-26 7-52 0z" fill="#ffd766"/><circle cx="38" cy="42" r="5" fill="#151a2b"/><circle cx="62" cy="42" r="5" fill="#151a2b"/><ellipse cx="50" cy="57" rx="5" ry="3.500" fill="#151a2b"/></svg>
-      <span><h2>차 안의 도둑</h2><p class="say">시치미 떼는 도둑은 누구? 묻고 속이고 찾아요.</p></span></span><span class="side"><span>운전자까지 3~5명 · 7~8분</span><span class="go"></span></span></a>
-  </div>
+  <div class="ask"><b>어디예요?</b><div class="seg" id="place"></div><b id="numl">몇 명?</b><div class="seg" id="num"></div></div>
+  <div class="tools"><button id="pick">🎲 폰이 골라 줘</button><button id="dim" aria-pressed="false">🌙 화면 어둡게</button></div>
+  <p id="say" role="status"></p>
+  <a class="op" id="op" href="../kind/" hidden></a>
+  <div class="boxes" id="boxes"></div>
+  <p class="tip" id="tip" hidden>폰이 의자 틈에 빠지면 의자를 움직이지 말고 승무원을 불러요.</p>
   <button id="add" hidden>홈 화면에 추가</button>
-  <div class="tip"><b>처음이라면</b><ul><li>「줄을 서시오」 1장이 가장 쉬워요.</li><li>폰은 운전하지 않는 사람이 들어요.</li><li>이름은 한 번만 적으면 두 게임이 같이 써요.</li></ul></div>
   <a class="all" href="../">콩브로스 게임랜드 전체 보기</a>
 </main>
 <script>
+// 지금 열어 둔 게임. 새 게임이 다 지어지고 올라가면 id를 더한다(저장 목록도 이것을 따른다)
+const READY = ['line', 'mafia'];
+// when: 1 좋다, 0 안 된다(까닭은 no). by: 인원별 한 줄. 줄을 서시오·차 안의 도둑의 인원은 운전하는 사람까지 센 수
+const NO_CAR = '화면을 오래 봐서 멀미가 나요. 차가 서면 해요.', NO_THREE = '셋부터 할 수 있어요.';
+const BOX = [
+  { id: 'half', name: '네 게 더 커!', key: 'half1.', say: '쌍둥이 도깨비가 안 싸우게, 똑같이 반으로.', time: '3~4분', when: { air: 1, car: 0, room: 1 }, no: NO_CAR, by: { 1: '혼자 두 손으로도 돼요.', 2: '칼줄을 하나씩 잡아요. 안 건네요.', 3: '한 명은 저울지기예요.', 4: '두 편이 번갈아. 건네기 두세 번.' },
+    art: '<path fill="#12172b" d="M0 0h100v80H0z"/><path fill="#b9501f" d="M0 22L50 4l50 18z"/><circle cx="30" cy="46" r="17" fill="#9cbf63"/><circle cx="70" cy="46" r="17" fill="#bb6456"/><path d="M12 66h76" stroke="#ffcf70" stroke-width="3"/><circle cx="12" cy="66" r="4" fill="#ffcf70"/><circle cx="88" cy="66" r="4" fill="#ffcf70"/>' },
+  { id: 'feet', name: '발연기 극장', key: 'feet1.', read: 1, say: '얼굴은 굳었다. 발로만 연기한다.', time: '5~8분', when: { air: 1, car: 0, room: 1 }, no: NO_CAR, by: { 2: '한 명이 연기하고 한 명이 맞혀요.', 3: '돌아가며 연기해요.', 4: '둘이 신발 한 짝씩. 건네기 여섯 번.' },
+    art: '<path fill="#2a0f16" d="M0 0h100v80H0z"/><path fill="#7a1f2b" d="M0 0h18v80H0zM82 0h18v80H82z"/><path fill="#6b4a36" d="M0 66h100v14H0z"/><path d="M30 60h16c3 5 12 4 14 8v4H30z" fill="#17130f"/><path d="M58 60h16c3 5 12 4 14 8v4H58z" fill="#c43a48"/><path d="M38 20q12-14 24 0v26q-12 6-24 0z" fill="#fbeed6"/>' },
+  { id: 'stroke', name: '딱 한 획', key: 'stroke1.', say: '한 획만 긋고 알아맞혀요. 지우개가 다 먹기 전에!', time: '5~6분', when: { air: 1, car: 0, room: 1 }, no: NO_CAR, by: { 2: '번갈아 긋고 골라요.', 3: '한 명과 두 명으로, 편을 바꿔 가며.', 4: '두 편이 획을 주고받아요. 건네기 여섯 번쯤.' },
+    art: '<path fill="#4a3524" d="M0 0h100v80H0z"/><path fill="#1f2f28" d="M5 5h90v70H5z"/><path d="M16 56q16-34 30-8t38-26" stroke="#e8eadf" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="62" y="52" width="28" height="16" rx="5" fill="#5b86a8"/><circle cx="70" cy="58" r="2.500" fill="#f4f1e6"/><circle cx="82" cy="58" r="2.500" fill="#f4f1e6"/>' },
+  { id: 'kind', name: '수상한 친절', key: 'kind1.', read: 1, say: '왜 갑자기 잘해 줘? 너 임무지?', time: '한 시간쯤, 폰은 잠깐씩', when: { air: 1, car: 1, room: 1 }, carBy: 1, by: { 2: '서로 몰래 잘해 줘요.', 3: '누가 누구에게 하는지 몰라요.', 4: '두 편으로 짜고 해요.' },
+    art: '<path fill="#14120f" d="M0 0h100v80H0z"/><path fill="#8a6b45" d="M12 22h76v50H12z"/><path fill="#7a5d3a" d="M12 22l38 28 38-28z"/><circle cx="50" cy="48" r="9" fill="#a32732"/><path d="M45 47h3M52 47h3M47 52q3 3 6 0" stroke="#e6dac0" stroke-width="1.500" fill="none"/>' },
+  { id: 'line', name: '줄을 서시오', key: 'carline2.', say: '숫자 대신 한마디! 줄을 세워요.', time: '6~8분', when: { air: 1, car: 1, room: 1 }, min: 3, no: NO_THREE, by: { 3: '한 명이 사또, 둘이 줄을 서요.', 4: '한 명이 사또, 셋이 줄을 서요.', 5: '한 명이 사또, 넷이 줄을 서요.' },
+    art: '<path fill="#e2f0ec" d="M0 0h100v80H0z"/><path fill="#e8b84a" d="M0 68h100v12H0z"/><g><path d="M12 68l4-22h12l4 22z" fill="#3c6fb4"/><circle cx="22" cy="40" r="8" fill="#ffdfc0"/><path d="M9 34h26v3H9zM16 24h12v10H16z" fill="#1d2233"/><path d="M40 68l4-32h12l4 32z" fill="#d8432f"/><circle cx="50" cy="30" r="8" fill="#ffdfc0"/><path d="M37 24h26v3H37zM44 14h12v10H44z" fill="#1d2233"/><path d="M68 68l4-40h12l4 40z" fill="#8a5bb0"/><circle cx="78" cy="22" r="8" fill="#ffdfc0"/><path d="M65 16h26v3H65zM72 6h12v10H72z" fill="#1d2233"/></g>' },
+  { id: 'mafia', name: '차 안의 도둑', key: 'carmafia2.', say: '시치미 떼는 도둑은 누구?', time: '7~8분', when: { air: 1, car: 1, room: 1 }, min: 3, no: NO_THREE, by: { 3: '탐정 한 명, 용의자는 둘과 앵무새.', 4: '탐정 한 명, 용의자 셋.', 5: '탐정 한 명, 용의자 넷.' },
+    art: '<path fill="#2f3a5e" d="M0 0h100v80H0z"/><circle cx="82" cy="16" r="8" fill="#f4e8c9"/><path d="M26 58q-6-34 7-41l9 9h16l9-9q13 7 7 41-24 16-48 0z" fill="#8a93a8"/><path d="M24 36q26-7 52 0v13q-26 7-52 0z" fill="#ffd766"/><circle cx="38" cy="42" r="5" fill="#151a2b"/><circle cx="62" cy="42" r="5" fill="#151a2b"/><ellipse cx="50" cy="57" rx="5" ry="3.500" fill="#151a2b"/>' },
+];
+const PLACES = [['air', '✈️ 비행기·조용한 곳'], ['car', '🚗 달리는 차'], ['room', '🏠 방·식당']];
+const ls = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('car.' + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('car.' + k, JSON.stringify(v)); } catch {} } };
+let place = ls.get('place', null), num = ls.get('n', 4), last = ls.get('recent', []);
+if (!['air', 'car', 'room'].includes(place)) { place = 'car'; ls.set('place', place); }       // 처음 연 폰: 지금까지처럼 차
+const counts = () => place === 'car' ? [3, 4, 5] : [2, 3, 4], roster = () => BOX.filter(b => READY.includes(b.id));
+const ok = b => b.when[place] && num >= (b.min || 0);                                              // 지금 할 수 있나
+const byLine = b => b.by[b.id === 'line' || b.id === 'mafia' ? num : place === 'car' ? num - 1 : num] || '';
+
+function draw() {
+  if (!counts().includes(num)) { num = Math.min(Math.max(num, counts()[0]), counts().at(-1)); ls.set('n', num); }
+  document.body.classList.toggle('air', place === 'air'); document.documentElement.classList.toggle('dim', !!ls.get('dim', false));
+  document.getElementById('place').innerHTML = PLACES.map(([id, t]) => `<button data-p="${id}" aria-pressed="${id === place}">${t}</button>`).join('');
+  document.getElementById('num').innerHTML = counts().map(n => `<button data-n="${n}" aria-pressed="${n === num}">${n}</button>`).join(''); document.getElementById('numl').innerHTML = '몇 명?' + (place === 'car' ? '<br><small>운전자까지</small>' : '');
+  document.getElementById('dim').setAttribute('aria-pressed', !!ls.get('dim', false));
+  document.getElementById('tip').hidden = place !== 'air';
+  const list = roster(), first = place === 'car' ? ['line', 'mafia', 'kind'] : [], rank = b => (ok(b) ? 0 : 100) + (first.includes(b.id) ? first.indexOf(b.id) : 10 + BOX.indexOf(b));
+  document.getElementById('boxes').innerHTML = [...list].sort((a, b) => rank(a) - rank(b)).map(b => `<a class="box ${b.id}${ok(b) ? '' : ' no'}" id="b-${b.id}" data-key="${b.key}" data-id="${b.id}" href="../${b.id}/"><span class="lid"><svg viewBox="0 0 100 80" aria-hidden="true">${b.art}</svg>
+    <span><h2>${b.name}</h2><p class="say">${b.say}</p></span></span><span class="side"><span>${ok(b) ? byLine(b) : b.no}${b.id === 'kind' && place === 'car' ? ' 운전하는 사람은 빼요.' : ''}</span><span>${b.time}</span>${b.read ? '<span class="read">글을 읽어요</span>' : ''}<span class="go"></span></span></a>`).join('');
+  marks();
+}
 // 상자마다 하던 판과 어디까지 봤는지를 알린다
 function marks() {
   for (const b of document.querySelectorAll('.box')) { let g, p; try { g = JSON.parse(localStorage.getItem(b.dataset.key + 'game')); p = Object.keys(JSON.parse(localStorage.getItem(b.dataset.key + 'prog')) || {}).length; } catch {}
     b.querySelector('.go').textContent = g ? '하던 판 이어서 ›' : p ? `이야기 ${p}개 봤어요 ›` : '시작하기 ›'; }
+  let k; try { k = JSON.parse(localStorage.getItem('kind1.game')); } catch {}      // 수상한 친절이 작전 중이면 맨 위에
+  const op = document.getElementById('op'); op.hidden = !(k && READY.includes('kind'));
+  if (!op.hidden) op.textContent = `작전 중 · 도장 ${k.stamps ?? '?'}/${k.goal ?? '?'} ›`;
 }
-marks(); addEventListener('pageshow', marks);
-// 여기를 한 번 열면 게임 둘도 폰에 저장한다
-const off = document.getElementById('off');
+document.addEventListener('click', e => {
+  const t = e.target.closest('button,.box'); if (!t) return;
+  if (t.dataset.p) { place = t.dataset.p; ls.set('place', place); draw(); }
+  else if (t.dataset.n) { num = +t.dataset.n; ls.set('n', num); draw(); }
+  else if (t.id === 'dim') { ls.set('dim', !ls.get('dim', false)); draw(); }
+  else if (t.id === 'pick') pick();
+  else if (t.dataset.id) { last = [t.dataset.id, ...last.filter(x => x !== t.dataset.id)].slice(0, 3); ls.set('recent', last); }
+});
+// 지금 할 수 있는 것 가운데 하나. 최근에 한 것은 몫을 반으로. 무엇을 할지로 다투지 않게 한다
+function pick() {
+  const can = roster().filter(ok), w = can.map(b => last.includes(b.id) ? 1 : 2), say = document.getElementById('say');
+  if (!can.length) { say.textContent = '지금은 할 수 있는 게임이 없어요. 사람 수를 바꿔 보세요.'; return; }
+  let r = crypto.getRandomValues(new Uint32Array(1))[0] % w.reduce((a, b) => a + b), i = 0; while (r >= w[i]) r -= w[i++];
+  document.querySelectorAll('.box.pick').forEach(x => x.classList.remove('pick')); const el = document.getElementById('b-' + can[i].id);
+  el.classList.add('pick'); el.scrollIntoView({ block: 'nearest' }); say.textContent = `오늘은 「${can[i].name}」!`;
+}
+draw(); addEventListener('pageshow', marks);
+// 여기를 한 번 열면 게임들도 폰에 저장한다
+const off = document.getElementById('off'), N = READY.length + 1;
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  off.textContent = '인터넷 없이 열 수 있게 저장하는 중...';
-  const keep = p => navigator.serviceWorker.register(p + 'sw.js', { scope: p }).then(r => r.active || new Promise((ok, no) => { const w = r.installing || r.waiting; w.addEventListener('statechange', () => { if (w.state === 'activated') ok(); if (w.state === 'redundant') no(Error('저장 실패')); }); }));
-  Promise.all(['./', '../line/', '../mafia/'].map(keep)).then(() => { off.textContent = '✅ 게임 둘 다 저장 끝. 인터넷 없이도 열려요.'; })
+  let done = 0; off.textContent = `인터넷 없이 열 수 있게 저장하는 중 0/${N}`;
+  const keep = p => navigator.serviceWorker.register(p + 'sw.js', { scope: p }).then(r => r.active || new Promise((ok, no) => { const w = r.installing || r.waiting; w.addEventListener('statechange', () => { if (w.state === 'activated') ok(); if (w.state === 'redundant') no(Error('저장 실패')); }); })).then(() => { off.textContent = `인터넷 없이 열 수 있게 저장하는 중 ${++done}/${N}`; });
+  Promise.all(['./', ...READY.map(id => `../${id}/`)].map(keep)).then(() => { off.textContent = `✅ 게임 ${READY.length}개 다 저장 끝. 인터넷 없이도 열려요.`; })
     .catch(() => { off.textContent = '아직 다 저장하지 못했어요. 인터넷이 될 때 다시 열어 주세요.'; });
 }
 let ask; addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; document.getElementById('add').hidden = false; });

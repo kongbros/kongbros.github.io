@@ -1,3 +1,92 @@
-{ "name": "보드게임방", "short_name": "보드게임방", "lang": "ko", "id": "./", "start_url": "./", "scope": "../", "display": "standalone", "background_color": "#ffc93c", "theme_color": "#ffc93c",
-  "icons": [ { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" } ],
-  "shortcuts": [ { "name": "줄을 서시오", "url": "../line/", "icons": [ { "src": "../line/icon-192.png", "sizes": "192x192", "type": "image/png" } ] }, { "name": "차 안의 도둑", "url": "../mafia/", "icons": [ { "src": "../mafia/icon-192.png", "sizes": "192x192", "type": "image/png" } ] } ] }
+{
+ "name": "보드게임방",
+ "short_name": "보드게임방",
+ "lang": "ko",
+ "id": "./",
+ "start_url": "./",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#ffc93c",
+ "theme_color": "#ffc93c",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "네 게 더 커!",
+   "url": "../half/",
+   "icons": [
+    {
+     "src": "../half/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "발연기 극장",
+   "url": "../feet/",
+   "icons": [
+    {
+     "src": "../feet/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "딱 한 획",
+   "url": "../stroke/",
+   "icons": [
+    {
+     "src": "../stroke/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "수상한 친절",
+   "url": "../kind/",
+   "icons": [
+    {
+     "src": "../kind/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "줄을 서시오",
+   "url": "../line/",
+   "icons": [
+    {
+     "src": "../line/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "차 안의 도둑",
+   "url": "../mafia/",
+   "icons": [
+    {
+     "src": "../mafia/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ]
+}
