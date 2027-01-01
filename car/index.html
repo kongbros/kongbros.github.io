@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-v="045ec691a9">
+<html lang="ko" data-v="cda3282812">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -44,7 +44,7 @@ button:focus-visible,.box:focus-visible,.all:focus-visible { outline:4px solid v
 .half .lid { background:#3a2a3c; } .half .side { background:#12172b; } .half h2 { font-family:'Jua',sans-serif; } .half .go { color:#ffcf70; }
 .feet .lid { background:#7a1f2b; } .feet .side { background:#2a0f16; } .feet h2 { font-family:'Song Myung',serif; } .feet .go { color:#e0b04a; }
 .stroke .lid { background:#1f2f28; } .stroke .side { background:#0c1210; } .stroke h2 { font-family:'Gamja Flower',sans-serif; font-size:34px; } .stroke .go { color:#f0d77a; }
-.dragon .lid { background:#3a2436; } .dragon .side { background:#14101c; } .dragon .go { color:#f0c04a; }
+.dragon h2 { font-family:'Black Han Sans',sans-serif; } .dragon .lid { background:#3a2436; } .dragon .side { background:#14101c; } .dragon .go { color:#f0c04a; }
 .same .lid { background:#1d3a4a; } .same .side { background:#10212b; } .same h2 { font-family:'Jua',sans-serif; } .same .go { color:#ffcf70; }
 .kind .lid { background:#4a3a28; } .kind .side { background:#14120f; } .kind h2 { font-family:'Gowun Batang',serif; font-size:28px; } .kind .go { color:#cdbf9f; }
 .firstly { display:block; background:#d8432f; color:#fff; font-weight:700; font-size:15px; padding:3px 12px; }
@@ -71,7 +71,7 @@ html.dim::after { content:''; position:fixed; inset:0; z-index:99; background:#0
 </main>
 <script>
 // 지금 열어 둔 게임. 새 게임이 다 지어지고 올라가면 id를 더한다(저장 목록도 이것을 따른다)
-const READY = ['half', 'feet', 'stroke', 'kind', 'line', 'mafia'];
+const READY = ['dragon', 'same', 'half', 'feet', 'stroke', 'kind', 'line', 'mafia'];
 // when: 1 좋다, 0 안 된다(까닭은 no). by: 인원별 한 줄. 줄을 서시오·차 안의 도둑의 인원은 운전하는 사람까지 센 수
 const NO_CAR = '화면을 오래 봐서 멀미가 나요. 차가 서면 해요.', NO_THREE = '셋부터 할 수 있어요.';
 const BOX = [

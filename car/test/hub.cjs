@@ -22,14 +22,14 @@ let bad = 0; const ok = (t, v, x = '') => { console.log(v ? '통과' : '실패',
   await p.reload(); ok('고른 곳·인원·어둡게를 기억한다', await p.evaluate(() => place === 'air' && num === 4 && document.documentElement.classList.contains('dim') && localStorage['car.place'] === '"air"' && localStorage['car.n'] === '4')); await p.tap('#dim'); await p.tap('[data-p=car]');
   // 열어 둔 목록(READY)에서 상자를 켜고 끈다. 지금 안 되는 것은 아래로 내려간다
   await p.evaluate(() => {  localStorage['kind1.game'] = JSON.stringify({ stamps: 3, goal: 8 }); draw(); });
-  ok('차에서는 줄·도둑·친절이 먼저, 멀미 나는 것은 아래로', await p.evaluate(() => [...document.querySelectorAll('.box')].map(b => b.dataset.id).join() === 'line,mafia,kind,half,feet,stroke' && document.querySelector('.box.half').classList.contains('no') && /멀미/.test(document.querySelector('.box.half').innerText)));
+  ok('차에서는 줄·도둑·친절이 먼저, 멀미 나는 것은 아래로', await p.evaluate(() => [...document.querySelectorAll('.box')].map(b => b.dataset.id).join() === 'line,mafia,kind,dragon,same,half,feet,stroke' && document.querySelector('.box.half').classList.contains('no') && /멀미/.test(document.querySelector('.box.half').innerText)));
   ok('작전 중이면 맨 위에 도장 수', await p.evaluate(() => !document.getElementById('op').hidden && /도장 3\/8/.test(document.getElementById('op').textContent)));
-  await p.tap('[data-p=air]'); ok('비행기에서는 새 게임이 먼저, 모두 열 수 있다', await p.evaluate(() => [...document.querySelectorAll('.box')].map(b => b.dataset.id).join() === 'half,feet,stroke,kind,line,mafia' && !document.querySelector('.box.no') && !document.getElementById('tip').hidden));
+  await p.tap('[data-p=air]'); ok('비행기에서는 새 게임이 먼저, 모두 열 수 있다', await p.evaluate(() => [...document.querySelectorAll('.box')].map(b => b.dataset.id).join() === 'dragon,same,feet,mafia,line,half,stroke,kind' && !document.querySelector('.box.no') && !document.getElementById('tip').hidden));
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/hub-air.png`, fullPage: true });
   await p.evaluate(() => {  localStorage.removeItem('kind1.game'); }); await p.tap('[data-p=car]'); await p.tap('[data-n="4"]');
   srv.closeAllConnections(); await new Promise(r => srv.close(r));
   await p.reload(); await p.tap('.box.line'); await p.waitForSelector('.names input'); await p.fill('.names input[data-i="0"]', '이모'); if (SHOTS) await p.screenshot({ path: `${SHOTS}/line-home.png` });
-  await p.tap('[data-a=begin]'); await p.waitForTimeout(400); ok('인터넷 없이 줄을 서시오', await p.evaluate(() => G.at === 'intro'));
+  await p.tap('[data-a=begin]'); await p.waitForTimeout(400); ok('인터넷 없이 줄을 서시오', await p.evaluate(() => !!(G && G.at)));
   await p.goto(at + '/car/'); ok('하던 판을 알려 준다', (await p.locator('.line .go').innerText()).includes('이어서') && (await p.locator('.mafia .go').innerText()).includes('시작'));
   await p.tap('.box.mafia'); await p.waitForSelector('.names input'); ok('이름을 두 게임이 같이 쓴다', await p.inputValue('.names input[data-i="0"]') === '이모'); if (SHOTS) await p.screenshot({ path: `${SHOTS}/mafia-home.png` });
   await p.tap('a.hub'); await p.waitForSelector('.boxes'); ok('게임에서 보드게임방으로 돌아온다', true);

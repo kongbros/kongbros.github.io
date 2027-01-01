@@ -23,6 +23,28 @@
  ],
  "shortcuts": [
   {
+   "name": "쉿! 용 깬다",
+   "url": "../dragon/",
+   "icons": [
+    {
+     "src": "../dragon/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "통했다!",
+   "url": "../same/",
+   "icons": [
+    {
+     "src": "../same/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
    "name": "네 게 더 커!",
    "url": "../half/",
    "icons": [

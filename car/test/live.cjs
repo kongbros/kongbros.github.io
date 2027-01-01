@@ -1,6 +1,6 @@
 // 올린 뒤 실제 주소를 본다: 내 폴더의 판과 같은지(5분까지 기다린다), 저장되는지, 인터넷을 끊고도 시작되는지. PLAYWRIGHT=<경로> node car/test/live.cjs [car|line|mafia|half|feet|stroke|kind]  (인자가 없으면 car와 아래 READY의 게임)
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright'), fs = require('fs'), path = require('path');
-const READY = ['half', 'feet', 'stroke', 'kind', 'line', 'mafia'];   // 올라간 게임. hub/page.html의 READY와 같게 둔다
+const READY = ['dragon', 'same', 'half', 'feet', 'stroke', 'kind', 'line', 'mafia'];   // 올라간 게임. hub/page.html의 READY와 같게 둔다
 const ver = t => (t.match(/data-v="([^"]+)"/) || [])[1], ok = (t, v, x = '') => { console.log(v ? '통과' : '실패', t, x); if (!v) process.exitCode = 1; return v; };
 (async () => {
   const b = await chromium.launch({ channel: 'chrome' });

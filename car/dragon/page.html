@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko" data-v="__VERSION__">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>쉿! 용 깬다</title>
+<meta name="description" content="꾹 누르면 금화가 쌓인다. 용이 눈 뜨기 전에 떼라. 소리 없이, 인터넷 없이도 된다.">
+<meta name="theme-color" content="#14101c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="쉿! 용 깬다">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/*FONTS*/
+/*QUIET*/
+:root { --q-bg:#14101c; --q-deep:#241a33; --q-line:#4a3a63; --q-text:#f1e6cc; --q-soft:#b9aacb; --q-btn:#f3d36b; --q-btn-ink:#14101c; --q-gold:#f3d36b; --q-font:'Black Han Sans'; }
+body { background:radial-gradient(circle at 50% 30%, #2c2040 0, var(--q-bg) 70%) fixed; }
+#app { padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 12px); gap:6px; }
+body[data-at=home] #app, body[data-at=help] #app { padding:calc(env(safe-area-inset-top) + 14px) 22px calc(env(safe-area-inset-bottom) + 18px); gap:10px; }
+body[data-at=den] #app { height:100dvh; overflow:hidden; }
+.toy svg { max-height:200px; } #dz { cursor:pointer; }
+.coin { width:20px; height:20px; vertical-align:-4px; margin-right:3px; flex:none; }
+
+/* 굴 화면: 위에 달, 가운데 용, 글, 아래에 자리 */
+.moons { font-size:22px; letter-spacing:.3em; color:var(--q-gold); } .moons i { font-style:normal; } .moons .now { animation:blink 1.4s ease-in-out infinite; }
+.cave { position:relative; flex:1 1 0; min-height:100px; } .cave svg { position:absolute; inset:0; width:100%; height:100%; } #dragon,.mini { position:absolute; inset:0; }
+.line { font-size:19px; line-height:1.3; text-align:center; min-height:50px; display:flex; align-items:center; justify-content:center; } .sub { text-align:center; color:var(--q-soft); font-size:16px; min-height:22px; }
+.hand { margin:0; } .front { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; font-size:16px; } .front span { border:2px solid var(--c); border-radius:14px; padding:2px 10px; } .front b { margin-left:3px; }
+.front .coin,.lose + .best .coin { width:16px; height:16px; }
+
+/* 자리: 안 누르면 테두리만, 누르면 25% 채움. 숫자는 금화 값 */
+.pads { --ph:min(250px, 40dvh); display:grid; gap:8px; height:var(--ph); } .p1 { grid-template-columns:1fr; } .p2 { grid-template-columns:1fr 1fr; } .p3 { grid-template-columns:repeat(3,1fr); } .p4 { grid-template-columns:1fr 1fr; grid-template-rows:minmax(0,1fr) minmax(0,1fr); }
+.pad { position:relative; min-width:0; min-height:0; border:3px solid var(--c); border-radius:20px; color:var(--c); display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:6px 4px; touch-action:none; overflow:visible; transition:background .12s, box-shadow .12s; }
+.pad:not(.down):not(.out):not(.bust):not(.night) { animation:breathe 2.6s ease-in-out infinite; }
+.pad.down { background:color-mix(in srgb, var(--c) 25%, transparent); box-shadow:0 0 0 3px color-mix(in srgb, var(--c) 35%, transparent), 0 0 28px color-mix(in srgb, var(--c) 45%, transparent); animation:none; }
+.pad .nm { font:400 18px/1.1 var(--q-font),sans-serif; max-width:100%; overflow-wrap:anywhere; text-align:center; } .p3 .nm { font-size:16px; } .p4 { --g:2px; } .p4 .pad { justify-content:center; gap:2px; padding:4px; }
+.pad .fp { width:34%; min-width:30px; max-width:70px; opacity:.85; } .p4 .fp { display:none; } .night .fp,.pad.out .fp,.pad.bust .fp { display:none; }
+.pad .num { font:400 40px/1 var(--q-font),sans-serif; color:var(--q-text); text-align:center; } .p1 .num,.p2 .num { font-size:46px; } .pad.down .num { font-size:26px; }
+.night .pad .num { font-size:74px; color:var(--q-gold); text-shadow:0 3px 0 rgba(0,0,0,.5); } .night.p3 .pad .num { font-size:56px; } .night.p4 .pad .num { font-size:52px; }
+.night .pad.out .num,.night .pad.bust .num,.pad.out .num,.pad.bust .num { font-size:26px; } .night .pad.bust .num { color:#f0a090; } .night .pad.out .num { color:#9be09b; }
+.pad .bag { font-size:16px; color:var(--q-text); } .pad .bag b { font-weight:700; }
+.pad.alone .num { animation:fat .5s ease-in-out infinite alternate; text-shadow:0 0 18px var(--q-gold), 0 3px 0 rgba(0,0,0,.5); } .pad.alone { box-shadow:0 0 0 3px var(--q-gold), 0 0 34px var(--q-gold); }
+.pad.gemhit { animation:gemhit .55s ease-out; }
+.pad .fly { position:absolute; left:0; right:0; top:34%; text-align:center; font:400 54px/1 var(--q-font),sans-serif; color:var(--q-gold); pointer-events:none; text-shadow:0 3px 0 rgba(0,0,0,.5); }
+.p3 .fly { font-size:40px; } .p4 .fly { font-size:38px; } .fly.up { animation:fup .8s ease-out both; } .fly.blow { animation:fblow .9s cubic-bezier(.3,.1,.6,1) both; }
+
+.pad.out .num::before,.pad.bust .num::before { display:block; font:normal 52px/1.15 'Apple Color Emoji','Noto Color Emoji',sans-serif; } .pad.out .num::before { content:'🤫'; } .pad.bust .num::before { content:'😱'; animation:eek .18s linear 8; } .p4 .pad.out .num::before,.p4 .pad.bust .num::before { font-size:30px; } .p4 .pad.out .num,.p4 .pad.bust .num { font-size:22px !important; }
+.night .hand-show,.out .hand-show,.bust .hand-show { display:none; }
+/* 마지막 밤: 더미도 숫자도 보석 색, 더미 옆에 💎×2 */
+.cave.gems::after { content:'💎×2'; position:absolute; right:4%; bottom:0; background:#8fd8ee; color:#14101c; border-radius:18px; padding:0 14px; font:400 30px/42px var(--q-font),sans-serif; transform:rotate(-5deg); } .night.gems .pad:not(.out):not(.bust) .num { color:#8fd8ee; }
+.gems #dragon svg > path:nth-of-type(1) { fill:#2b6b7d; } .gems #dragon svg > path:nth-of-type(2) { fill:#3f93a8; } .gems #dragon svg > g:first-of-type { fill:#a9e6f7; }
+#dragon.night svg { animation:snore 2.6s ease-in-out infinite; transform-origin:50% 92%; } @keyframes snore { 50% { transform:scale(1.02,1.045); } } @keyframes eek { 25% { transform:translateX(-5px) rotate(-8deg); } 75% { transform:translateX(5px) rotate(8deg); } }
+/* 용: 자는 동안 z는 멈춰 있고 밤에만 떠오른다. 조짐은 눈꺼풀이 움찔, 깨면 콧김과 흔들림 */
+.zz text { opacity:.9; } .night .zz text { animation:zf 1.5s ease-in-out infinite; } .night .zz text:nth-child(2) { animation-delay:.5s; } .night .zz text:nth-child(3) { animation-delay:1s; }
+.lid { transform-box:fill-box; transform-origin:center; animation:lid .22s ease-in-out infinite alternate; } .halo { transform-box:fill-box; transform-origin:center; animation:halo .55s ease-out infinite; } .glint { animation:halo .55s ease-out infinite; transform-box:fill-box; transform-origin:center; }
+.puff { animation:puff .9s ease-out both; } .puff circle { transform-box:fill-box; transform-origin:center; } .woke svg { animation:jolt .5s ease-out; } .shake { animation:shake .45s ease-out; }
+.gem { position:absolute; left:58%; top:-4%; width:46px; height:46px; opacity:0; pointer-events:none; } .gem svg { position:static; width:100%; height:100%; }
+.gem.drop { animation:gemdrop linear both; }
+#fx { position:fixed; left:0; top:0; width:100vw; height:100dvh; pointer-events:none; z-index:5; }
+#gust { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:6; } #gust i { position:absolute; left:-10vw; top:18vh; width:46vw; height:46vw; border-radius:50%; background:radial-gradient(circle, #fff 0, rgba(255,255,255,.35) 40%, rgba(255,255,255,0) 70%); opacity:0; }
+#gust.on i { animation:gust .8s ease-out both; } #gust.on i:nth-child(2) { animation-delay:.08s; top:30vh; } #gust.on i:nth-child(3) { animation-delay:.16s; top:10vh; }
+.pad.bust { animation:jig .5s ease-out; border-style:dashed; } .gusted .pad.out { animation:none; }
+
+/* 끝 화면 */
+.mini { position:relative; height:104px; flex:none; } .mini svg { position:absolute; inset:0; width:100%; height:100%; }
+.tally dd { display:flex; align-items:center; } .tally dd .coin { margin-right:4px; } .sw { display:inline-block; width:14px; height:14px; border-radius:50%; margin-right:8px; vertical-align:-1px; }
+.tally div { padding:4px 12px; } .lose { text-align:center; font-size:17px; } .best { text-align:center; color:var(--q-soft); font-size:16px; }
+body[data-at=end] #app { gap:6px; } body[data-at=end] h2 { font-size:28px; } body[data-at=end] .stamp { font-size:24px; } body[data-at=end] .go { font-size:24px; min-height:56px; } body[data-at=end] .alt { min-height:44px; }
+
+@keyframes blink { 50% { opacity:.25; } }
+@keyframes breathe { 50% { box-shadow:0 0 16px color-mix(in srgb, var(--c) 55%, transparent); border-color:color-mix(in srgb, var(--c) 55%, transparent); } }
+@keyframes zf { 0%,100% { transform:translateY(0); opacity:.3; } 50% { transform:translateY(-10px); opacity:1; } }
+@keyframes lid { from { transform:scaleY(1); } to { transform:scaleY(4.200); } }
+@keyframes halo { from { transform:scale(.6); opacity:1; } to { transform:scale(1.5); opacity:0; } }
+@keyframes puff { from { transform:translateX(24px) scale(.3); opacity:0; } 30% { opacity:1; } to { transform:translateX(-50px) scale(1.7); opacity:0; } }
+@keyframes jolt { 0% { transform:scale(1); } 25% { transform:scale(1.14) rotate(-3deg); } 60% { transform:scale(1.04) rotate(2deg); } 100% { transform:scale(1); } }
+@keyframes shake { 0%,100% { transform:translateX(0); } 20% { transform:translateX(-7px); } 40% { transform:translateX(6px); } 60% { transform:translateX(-4px); } 80% { transform:translateX(3px); } }
+@keyframes gemdrop { 0% { opacity:0; transform:translateY(0) scale(.4); } 12% { opacity:1; transform:translateY(0) scale(1); } 70% { opacity:1; transform:translateY(2px) rotate(8deg); } 100% { opacity:1; transform:translateY(calc(var(--h, 120px))) rotate(-10deg); } }
+@keyframes gemhit { 0% { background:color-mix(in srgb, #8fd8ee 70%, transparent); } 100% { } }
+@keyframes fat { from { transform:scale(1); } to { transform:scale(1.18); } }
+@keyframes fup { from { transform:translateY(0) scale(1); opacity:1; } to { transform:translateY(-130px) scale(.5); opacity:0; } }
+@keyframes fblow { from { transform:translate(0,0) rotate(0); opacity:1; } to { transform:translate(-240px,-90px) rotate(-200deg) scale(.3); opacity:0; } }
+@keyframes gust { from { transform:translate(0,0) scale(.5); opacity:.95; } to { transform:translate(70vw,40vh) scale(2.3); opacity:0; } }
+@keyframes jig { 0%,100% { transform:none; } 25% { transform:rotate(-3deg) translateX(-8px); } 60% { transform:rotate(2deg) translateX(5px); } }
+@media (prefers-reduced-motion:reduce) { .moons .now,.pad,.zz text,.lid,.halo,.glint,.pad.alone .num { animation:none !important; } }
+</style>
+</head>
+<body>
+<main id="app"><h1>쉿! 용 깬다</h1><p>화면을 여는 중이에요. 계속 이대로면 <a style="color:#f3d36b" href="https://kongbros.github.io/dragon/">여기를 눌러</a> 다시 열어 주세요.</p></main>
+<script>
+/*SCRIPTS*/
+</script>
+</body>
+</html>

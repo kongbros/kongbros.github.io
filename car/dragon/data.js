@@ -13,16 +13,19 @@ const RULES = {};
 
 // ---- 셈 (모의실험으로 정한 값. 아래 SIM)
 // 용이 깨는 때 T초 = t0 + m × (−ln U), 가장 늦어도 cap. U는 0~1의 고른 수. 밤을 시작할 때 한 번 정하고 화면·저장 어디에도 적지 않는다
+// later: 둘째 밤부터 쓰는 t0(첫 밤만 느긋하다. 뒤 밤도 길면 일찍 떼는 아이가 더 진다)
 // rate: 쥐고 있는 사람마다 1초에 쌓이는 금화. 같이 시작한 사람이 다 떼고 혼자 남으면 × ALONE
 // 진짜 조짐: real 확률로 T − lead초부터 눈꺼풀이 떨린다(깰 때까지). 가짜 조짐: 1초에 fake번꼴로 0.6초 떨다 만다(T − 1.2초 뒤로는 안 나온다)
 // gem: 보석이 떨어지는 용. 밤마다 chance 확률로, 시작 뒤 at[0]~at[1]초 사이에 천장에 보이고 fall초 뒤 그때 쥐고 있는 사람 모두에게 +worth
 const ALONE = 1.5;          // 혼자 남으면 금화가 굵어진다
+const HANDFUL = 5;          // 누르자마자 쥐는 한 줌. 일찍 떼는 아이도 빈손이 아니고 따라갈 만하다
+const BOUNCE = 250;         // 떼었다가 이 시간(ms) 안에 같은 자리를 다시 누르면 안 뗀 것으로 친다(비행기가 흔들려 손가락이 튄 것)
 const SOLO = 1.15;          // 통로에서 제 편이 혼자일 때(처음부터 혼자). 둘이 할 때의 한 사람 몫과 같아지는 값
 const NIGHTS = [1, 1, 2];   // 밤마다 금화 값. 마지막 밤은 금화 대신 보석(하나가 2개 몫). 챙긴 수 × 값을 자루에 더한다
 const NIGHT_NAMES = ['첫째 밤', '둘째 밤', '마지막 밤'];
 const DRAGONS = [
   { id: 'sleepy', name: '잠꾸러기 용', pic: '😴', go: '살금살금 들어가자', say: '한번 잠들면 잘 안 깬다. 잘 안 깰 뿐이다.',
-    t0: 1.2, m: 3, cap: 13, rate: 4, real: 0.6, lead: 0.9, fake: 0.2, body: '#3f7a4a', head: '#4f9159', belly: '#c9c07a' },
+    t0: 2.5, later: 1.2, m: 3, cap: 13, rate: 3, real: 0.7, lead: 1.1, fake: 0.3, body: '#3f7a4a', head: '#4f9159', belly: '#c9c07a' },
   { id: 'light', name: '선잠 자는 용', pic: '👀', go: '숨을 참고 들어가자', say: '금방 깬다. 대신 금화가 와르르 쏟아진다.',
     t0: 0.8, m: 2, cap: 9, rate: 6, real: 0.6, lead: 0.8, fake: 0.2, body: '#8a4a3a', head: '#a65a44', belly: '#e0b98a' },
   { id: 'sly', name: '자는 척하는 용', pic: '😏', go: '속지 말고 들어가자', say: '눈꺼풀을 자꾸 실룩거린다. 진짜일까, 장난일까.',
@@ -87,11 +90,10 @@ const BOX = { id: 'dragon', name: TITLE, key: KEY, say: '꾹 누르면 금화가
 // ---- 시험한 셈 (docs/design3.md 3-5). 사람을 “금화 몇 개에서 떼는가”와 “조짐에 놀라 떼는 확률”로 흉내 낸 값이다. 절대값이 아니라 서로 견주는 데 쓴다
 const SIM = {
   base: 'sleepy, 둘이, 밤값 1·1·2, 8000판씩',
-  worst: { 겁쟁이: 12, 조심: 21, 보통: 39, 욕심: 54, 왕욕심: 45 },      // 가장 나쁜 상대를 만났을 때 이길 몫(%). 6·10·14·20·30개에서 떼는 사람
-  bustPerNight: 20,                                                      // 보통으로 하는 사람이 밤마다 꽝이 되는 비율(%)
-  leadKeeps: 77,                                                         // 둘째 밤까지 앞선 사람이 끝내 이기는 비율(%). 밤값이 1·1·1이면 84
-  winnerCoins: { mean: 40, over40: 54, over60: 18 },                     // 이긴 사람의 금화
-  nightSeconds: 3.1,                                                     // 한 밤의 길이 평균(보통과 욕심이 할 때)
+  worst: { 겁쟁이: 19, 조심: 37, 보통: 44, 욕심: 43, 왕욕심: 28 },      // 가장 나쁜 상대를 만났을 때 이길 몫(%). 1.5·2.5·3.5·5·7.5초에서 떼는 사람(조짐만 보고 떼는 사람까지 견줌)
+  bustPerNight: 22,                                                      // 보통으로 하는 사람이 밤마다 꽝이 되는 비율(%)
+  winnerCoins: { mean: 43, over40: 60, over60: 19 },                     // 이긴 사람의 금화
+  nightSeconds: 2.9,                                                     // 한 밤의 길이 평균(보통과 욕심이 할 때)
 };
 
-if (typeof module !== 'undefined') module.exports = { KEY, TITLE, TAG, HOW, RULES, ALONE, SOLO, NIGHTS, NIGHT_NAMES, DRAGONS, MEDALS, MEDAL_AT, LINE, PAD, END, COLORS, dragonSvg, COIN, GEM, BOX_ART, ICON_ART, BOX, SIM };
+if (typeof module !== 'undefined') module.exports = { KEY, TITLE, TAG, HOW, RULES, ALONE, HANDFUL, BOUNCE, SOLO, NIGHTS, NIGHT_NAMES, DRAGONS, MEDALS, MEDAL_AT, LINE, PAD, END, COLORS, dragonSvg, COIN, GEM, BOX_ART, ICON_ART, BOX, SIM };
