@@ -27,12 +27,15 @@ h1{font-size:clamp(23px,7vw,32px);line-height:1.28;font-weight:800;margin:4px 0 
 #bow path{fill:none;stroke-width:9;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .7s ease-out}
 .bow #bow path{stroke-dashoffset:0}
 #new{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}#new svg,.pal svg,#grid svg{overflow:visible}#new svg{width:min(52vw,28dvh,220px);filter:drop-shadow(0 6px 0 rgba(0,0,0,.15))}
-/* 단추: 행복은 크고 말랑하게, 불행은 작지만 언제든 누를 수 있게 */
-.row{display:grid;grid-template-columns:minmax(88px,1fr) 2.1fr;gap:18px;align-items:end;padding:0 6px 10px 0}
-#s{border:0;border-radius:20px;height:68px;font-size:19px;font-weight:700;background:#5b7485;color:#fff;box-shadow:0 5px 0 #3a4f5d;transition:transform .08s,box-shadow .08s}
-#s:active{transform:translateY(5px);box-shadow:none}
-.hw{position:relative;transform-origin:50% 100%;transform:scale(var(--big,1));transition:transform .4s cubic-bezier(.3,1.8,.5,1)}
-#h{position:relative;display:block;width:100%;border:0;border-radius:46px;height:clamp(104px,18dvh,146px);font-size:clamp(34px,10vw,44px);font-weight:900;letter-spacing:-.02em;background:#ff6a3d;color:#2b0f05;box-shadow:0 11px 0 #b93c17,inset 0 9px 0 rgba(255,255,255,.28);transform-origin:50% 100%;animation:breathe 2.4s ease-in-out infinite}
+/* 단추: 크기는 똑같이. 행복은 말랑하고, 불행은 가끔 도망간다 */
+.row{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:end;padding:0 8px 11px}
+#s,#h{position:relative;display:block;width:100%;border:0;border-radius:42px;height:clamp(104px,18dvh,146px);font-size:clamp(32px,9.6vw,42px);font-weight:900;letter-spacing:-.02em}
+#s{z-index:2;background:#4c6a80;color:#fff;box-shadow:0 11px 0 #2c4254,inset 0 9px 0 rgba(255,255,255,.14);transition:translate .38s cubic-bezier(.3,1.5,.5,1),transform .08s,box-shadow .08s}
+#s:active{transform:translateY(9px);box-shadow:0 2px 0 #2c4254}
+#s:before,#s:after{content:"";position:absolute;top:calc(100% + 8px);width:9px;height:22px;border-radius:0 0 8px 8px;background:#2c4254;opacity:0}#s:before{left:30%}#s:after{right:30%}
+#s.run{z-index:5;scale:.86}#s.run:before,#s.run:after{opacity:1;animation:step .16s linear infinite alternate}#s.run:after{animation-delay:-.16s}
+.hw{position:relative;z-index:3;transform-origin:92% 100%;transition:scale .3s cubic-bezier(.3,1.8,.5,1)}.hw.hold{scale:1.32;transition:scale 4s linear}.hw.hold #h{animation:none}
+#h{touch-action:none;-webkit-touch-callout:none;background:#ff6a3d;color:#2b0f05;box-shadow:0 11px 0 #b93c17,inset 0 9px 0 rgba(255,255,255,.28);transform-origin:50% 100%;animation:breathe 2.4s ease-in-out infinite}
 .hand{position:absolute;top:34%;width:26px;height:26px;border-radius:50%;background:#ff6a3d;box-shadow:0 4px 0 #b93c17;pointer-events:none}
 .hand.a{left:-11px}.hand.b{right:-11px}
 .nudge .hand{animation:wave .45s ease-in-out 5 alternate}.nudge #h{animation:jig .5s ease-in-out 3}
@@ -40,12 +43,19 @@ h1{font-size:clamp(23px,7vw,32px);line-height:1.28;font-weight:800;margin:4px 0 
 #bub:after{content:"";position:absolute;left:50%;top:99%;margin-left:-7px;border:7px solid transparent;border-top-color:#fff}
 .nudge #bub{transform:translateX(-50%)}[data-m=sad] #bub{bottom:calc(100% + 62px)}
 .foot{font-size:14px;line-height:1.5;margin:0;font-variant-numeric:tabular-nums}
+/* 까닭 묻기와 행복 한 입 */
+#why{position:absolute;left:-8px;right:-8px;bottom:52px;display:grid;grid-template-columns:repeat(auto-fit,minmax(28%,1fr));gap:8px}
+#why button{border:0;border-radius:99px;min-height:46px;padding:0 6px;font-size:16px;font-weight:800;background:#fff;color:#33271b;animation:come .3s backwards cubic-bezier(.3,1.6,.5,1)}#why .q{background:rgba(255,255,255,.5)}
+#face{transition:translate .3s,scale .3s,opacity .3s}.why #face{translate:0 -42%;scale:.56}.why.king #face,.why.bow #bow{opacity:0}
+@media(max-height:600px){.why #face{opacity:0}}
+@keyframes come{from{transform:scale(0)}}
 canvas,#zoo{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}#zoo{z-index:4;overflow:hidden}
 #zoo>*{position:absolute;left:0;top:0;will-change:transform}
 .bug{width:54px}.bug svg,.fly svg{display:block;width:100%;overflow:visible}.bug .in{animation:crawl .7s ease-in-out infinite}
 .fly{width:82px}.wing{transform-origin:50px 50px;animation:flap .22s ease-in-out infinite alternate}
 .pal{width:84px}.pal svg{display:block;width:100%}.shiny{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px #ff9d00)}
 .hop{animation:hop .5s}.shk{animation:shk .6s}
+@keyframes step{to{height:12px}}
 @keyframes breathe{50%{transform:scale(1.025,.965)}}
 @keyframes jig{25%{transform:scale(.95,1.08) rotate(-2deg)}75%{transform:scale(1.05,.93) rotate(2deg)}}
 @keyframes wave{to{transform:translateY(-34px)}}
@@ -54,11 +64,12 @@ canvas,#zoo{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-
 @keyframes hop{30%{transform:translateY(-24px) rotate(-7deg)}65%{transform:translateY(4px) scale(1.07,.93)}}
 @keyframes shk{30%{transform:rotate(-4deg)}70%{transform:rotate(4deg)}}
 @keyframes tear{to{transform:translateY(34px);opacity:0}}
-/* 도감 */
+/* 도감과 꽃밭 */
+.tabs{display:flex;gap:6px;justify-content:center}.tabs button{border:0;border-radius:99px;min-height:44px;padding:0 20px;font-size:18px;font-weight:800;background:none;opacity:.6}.tabs [aria-pressed=true]{background:#ffd34d;opacity:1}#field>svg{display:block;width:100%;border-radius:18px;margin-bottom:12px}#field .wing{animation:none}
 dialog{border:0;border-radius:26px;padding:20px 16px;width:min(94vw,430px);max-height:92dvh;background:#fff6e2;color:#33271b;text-align:center}
 dialog::backdrop{background:rgba(40,25,10,.5)}
-dialog h2{margin:0;font-size:23px}#hint{margin:6px 0 12px;font-size:15px;line-height:1.45}
-#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 4px;margin-bottom:12px}
+#hint{margin:6px 0 12px;font-size:15px;line-height:1.45}
+#grid[hidden]{display:none!important}#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 4px;margin-bottom:12px}
 #grid button{border:0;background:none;padding:2px;font-size:13px;font-weight:700;border-radius:14px}
 #grid svg{display:block;width:100%}#grid .no svg{filter:brightness(0);opacity:.16}
 .do{border:0;border-radius:18px;min-height:50px;padding:0 24px;font-weight:800;font-size:17px;background:#ff6a3d;color:#2b0f05;margin:0 3px}
@@ -66,8 +77,8 @@ dialog h2{margin:0;font-size:23px}#hint{margin:6px 0 12px;font-size:15px;line-he
 @media(orientation:landscape) and (max-height:500px){
  main{max-width:760px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr auto;column-gap:20px}
  .top,h1,#msg,.foot{grid-column:1}.top{grid-row:1}h1{grid-row:2;font-size:23px}#msg{grid-row:3}.foot{grid-row:5}
- #stage{grid-column:2;grid-row:1/5;min-height:0}#face{width:min(40dvh,150px)}.row{grid-column:2;grid-row:5}#h{height:92px}#s{height:60px}}
-@media(prefers-reduced-motion:reduce){#h,.hop,.shk,.hand,.nudge #h,.nudge .hand,#tear,.wing,.bug .in{animation:none!important}}
+ #stage{grid-column:2;grid-row:1/5;min-height:0}#face{width:min(40dvh,150px)}.row{grid-column:2;grid-row:5}#h,#s{height:92px}}
+@media(prefers-reduced-motion:reduce){#h,.hop,.shk,.hand,.nudge #h,.nudge .hand,#why button,#tear,.wing,.bug .in{animation:none!important}}
 </style></head><body>
 <div id="zoo" aria-hidden="true"></div><canvas id="c" aria-hidden="true"></canvas>
 <main>
@@ -77,12 +88,12 @@ dialog h2{margin:0;font-size:23px}#hint{margin:6px 0 12px;font-size:15px;line-he
 <div id="stage">
 <svg id="bow" viewBox="0 0 400 210" aria-hidden="true"></svg>
 <svg id="face" viewBox="0 0 120 120" aria-hidden="true"><circle class="f" cx="60" cy="60" r="56"/><g id="eyes"></g><path id="mouth" class="l"/><path id="tear" d="M38 60q-7 10 0 13q7-3 0-13" fill="#e4f4ff"/><path id="crown" d="M30 14L26-16l18 13L60-24l16 21 18-13-4 30q-30-9-60 0z" fill="#ffb700" stroke="#33271b" stroke-width="3" stroke-linejoin="round"/></svg>
-<div id="new"></div>
+<div id="new"></div><div id="why"></div>
 </div>
 <div class="row"><button id="s">불행</button><div class="hw"><span class="hand a"></span><span class="hand b"></span><button id="h">행복</button><span id="bub" aria-hidden="true"></span></div></div>
 <p class="foot"><span id="cnt"></span><br><span id="off">&nbsp;</span></p>
 </main>
-<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">행복 친구들</h2><p id="hint"></p><div id="grid"></div><button class="do" id="march" hidden>다 같이 행진!</button><button class="do q" id="close">닫기</button><button id="z">행복·불행 횟수만 0으로</button></dialog>
+<dialog id="dlg" aria-label="친구와 꽃밭"><div class="tabs"><button id="t1">친구들</button><button id="t2">꽃밭</button></div><p id="hint"></p><div id="grid"></div><div id="field"></div><button class="do" id="march" hidden>다 같이 행진!</button><button class="do q" id="close">닫기</button><button id="z">행복·불행 횟수만 0으로</button></dialog>
 <script>
 'use strict';
 const $=i=>document.getElementById(i),B=document.body,still=matchMedia('(prefers-reduced-motion:reduce)').matches,R=(a,b)=>a+Math.random()*(b-a),any=a=>a[Math.floor(Math.random()*a.length)];
@@ -90,7 +101,13 @@ const $=i=>document.getElementById(i),B=document.body,still=matchMedia('(prefers
 /* ── 하는 말 ── */
 const HAPPY=['탁월한 선택이야!','좋아, 오늘은 행복으로 결정!','역시. 고를 줄 아네.','방금 기분이 1cm 올라갔어.','행복 한 개 나왔습니다!\n맛있게 드세요.','짜증이 도망가는 소리 들었어?','이 버튼은 공짜야.\n또 눌러도 돼.','지금 웃었지? 다 봤어.','옆 사람도 한 번 누르게 해 줘.','발가락까지 행복해졌어.','힘들 때 누르면 두 배로 잘 들어.','행복 충전 중… 띠링!'];
 const SAD=['그럴 수 있어.\n그것도 네 선택이야.','접수했어.\n시무룩 벌레가 옆에 있어 줄게.','배고픈 건 아니고?\n일단 뭐 좀 먹어 보자.','졸린 건 아니고?\n10분만 눈 감아 보자.','다리 아프지?\n좀 앉았다 가자.','천천히 해도 돼.\n준비되면 옆 버튼도 있어.','불행은 언제든 행복으로 교환 가능.\n영수증 필요 없음.'];
-const CALL=['나 눌러 봐!','여기야, 여기!','말랑말랑해~','힘들면 콕!','오늘은 어느 쪽?'],BEG=['이거 눌러 줘!','우리 날고 싶어!','여기 콕, 응?'];
+const CALL=['나 눌러 봐!','꾹~ 눌러 봐!','같이 눌러 봐!','힘들면 콕!','말랑말랑해~'],BEG=['이거 눌러 줘!','우리 날고 싶어!','여기 콕, 응?'];
+const MORNING=['좋은 아침!\n첫 선택이 아주 좋아.','일어나자마자 행복이라니.\n오늘 잘 풀리겠어.'],NIGHT=['오늘 하루도 애썼어.\n좋은 꿈은 이쪽이야.','자기 전 행복 한 알.\n이는 닦았지?'];
+// 까닭: 단추, 벌레 이름, 지금 할 수 있는 일, 나비가 될 때
+const WHY=[['배고파','배고픔 벌레','“간식 있어요?”\n하고 말해 보자.'],['졸려','졸림 벌레','기대서 눈 감고\n열까지만 세어 보자.'],['다리 아파','다리 벌레','“좀 앉았다 가요.”\n말해도 괜찮아.'],['심심해','심심 벌레','눈에 보이는 것 중에\n제일 웃긴 걸 찾아볼까?'],['속상해','속상 벌레','그랬구나. 안아 달라고 해도 되고,\n말하고 싶을 때 말해도 돼.'],['그냥','그냥 벌레','그냥 그런 날도 있어.\n이유가 없어도 괜찮아.']];
+// 행복 한 입: 어디서나 조용히, 10초 안에, 돈과 준비물 없이
+const BITE=['옆 사람이랑 하이파이브!','물 한 모금 꿀꺽!','하늘에서 제일 예쁜 데 찾기','어깨를 귀까지 올렸다가 툭!','아무한테나 “고마워” 한마디','제일 웃긴 표정 3초','오늘 제일 맛있던 것 말하기','기지개 쭈욱, 손끝까지!','옆 사람 어깨 세 번 주물러 주기','빨간 것 세 개 찾기','지금 들리는 소리 세 가지 세기','옆 사람 칭찬 한 개 해 주기','엄지손가락끼리 인사시키기','오늘 웃겼던 일 하나 말하기'];
+const HOLD=4000,BITE_GAP=180000;
 const NEW=[1,5,15];            // 그날 행복을 이만큼 누르면 새 친구 (하루 셋)
 const WANDER=3000,ASK=20000;   // 벌레가 행복 버튼으로 떠나는 때, 다시 물어보는 때(ms)
 
@@ -126,7 +143,7 @@ const face=k=>{$('eyes').innerHTML=faces[k][0];$('mouth').setAttribute('d',faces
 
 /* ── 저장: choice = 횟수(첫 판부터 쓰던 것), choice.pals = 친구·오늘·소리 ── */
 const load=(k,d)=>{try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||'{}'))}catch(e){return d}},keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let n=load('choice',{h:0,s:0}),my=load('choice.pals',{met:[],shiny:[],day:'',c:0,got:0,mute:false});
+let n=load('choice',{h:0,s:0}),my=load('choice.pals',{met:[],shiny:[],day:'',c:0,got:0,mute:false,days:[]});
 const today=()=>{const d=new Date(),k=[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');if(my.day!==k){my.day=k;my.c=0;my.got=0}};
 const left=()=>{today();return my.met.length>=ALL||my.got>=NEW.length?0:Math.max(1,NEW[my.got]-my.c)};
 function labels(){const l=left();$('cnt').textContent=`행복 ${n.h}번 · 불행 ${n.s}번`;$('book').textContent=my.met.length>=ALL?'친구 모두 모음!':`친구 ${my.met.length}/${ALL}`+(l?` · 새 친구까지 ${l}번`:' · 내일 또 와요');$('mute').textContent=my.mute?'소리 꺼짐':'소리 켜짐';$('mute').setAttribute('aria-pressed',my.mute)}
@@ -148,10 +165,10 @@ const later=(f,ms)=>timers.push(setTimeout(f,ms));
 
 /* ── 벌레와 나비 ── */
 let bugs=[],flies=[];
-function addBug(){if(bugs.length>=9)return;const el=document.createElement('div'),k=bugs.length%3,side=bugs.length%2;el.className='bug';el.innerHTML=`<div class="in">${BUG[k]}</div>`;$('zoo').append(el);
- const top=$('stage').getBoundingClientRect();bugs.push({el,k,x:side?innerWidth+10:-64,y:R(top.top+top.height*.5,top.bottom-34),tx:R(20,innerWidth-74),ty:0,at:performance.now()+WANDER+bugs.length*180,dir:1,home:false});const b=bugs[bugs.length-1];b.ty=b.y;go()}
+function addBug(){if(bugs.length>=6)return;const el=document.createElement('div'),k=bugs.length%3,side=bugs.length%2;el.className='bug';el.innerHTML=`<div class="in">${BUG[k]}</div>`;$('zoo').append(el);
+ const top=$('stage').getBoundingClientRect();bugs.push({el,k,x:side?innerWidth+10:-64,y:top.bottom-R(38,46),tx:R(20,innerWidth-74),ty:0,at:performance.now()+WANDER+bugs.length*180,dir:1,home:false});const b=bugs[bugs.length-1];b.ty=b.y;go()}
 function moveBugs(dt,now){const r=$('h').getBoundingClientRect();let near=0;bugs.forEach((b,i)=>{
- if(now>b.at||still){b.home=true;b.tx=Math.min(innerWidth-58,r.left+r.width*(i+.5)/bugs.length-27);b.ty=r.top-34-(i%2)*15}
+ if((now>b.at||still)&&!asking()){b.home=true;b.tx=Math.min(innerWidth-58,r.left+r.width*(i+.5)/bugs.length-27);b.ty=r.top-34-(i%2)*15}
  const dx=b.tx-b.x,dy=b.ty-b.y,d=Math.hypot(dx,dy),v=still?1e6:(b.home?95:70)*dt;if(d>1){const q=Math.min(1,v/d);b.x+=dx*q;b.y+=dy*q;if(Math.abs(dx)>3)b.dir=dx>0?1:-1}else if(b.home)near++;else b.tx=R(20,innerWidth-74);
  b.el.style.transform=`translate(${b.x}px,${b.y}px) scaleX(${b.dir})`});
  if(near&&near===bugs.length&&!begged){begged=true;call(any(BEG),true)}}
@@ -173,53 +190,86 @@ function pal(i,shiny){if(still||document.querySelectorAll('.pal.jump').length>5)
  el.animate([{transform:`translate(${X}px,${Y}px) scale(.3)`,easing:'cubic-bezier(.2,.8,.5,1)'},{transform:`translate(${(X+to)/2}px,${Y-up}px) scale(1.05) rotate(${R(-20,20)}deg)`,offset:.42,easing:'cubic-bezier(.5,0,.9,.5)'},{transform:`translate(${to}px,${innerHeight+20}px) scale(1) rotate(${R(-50,50)}deg)`}],1350).onfinish=()=>el.remove()}
 function parade(list){if(still||document.querySelector('.pal.walk'))return;const y=$('stage').getBoundingClientRect().bottom-88;list.forEach((i,k)=>{const el=document.createElement('div');el.className='pal walk';el.innerHTML=FR[i].svg;$('zoo').append(el);const f=[],W=innerWidth+100;for(let s=0;s<=16;s++)f.push({transform:`translate(${-90+W*s/16}px,${y-(s%2?26:0)}px) rotate(${s%2?6:-6}deg)`});el.style.transform='translate(-100px,0)';el.animate(f,{duration:3600,delay:k*330}).onfinish=()=>el.remove()})}
 const line=()=>{const a=[...my.met];while(a.length<6)a.push(any(my.met));return a};
-function meet(){today();my.c++;let i,fresh=false,shiny=false;
+function meet(){today();my.c++;let i,fresh=false,shiny=false,bloom=0;if(!my.days.length||my.days[my.days.length-1][0]!==my.day){my.days.push([my.day,0]);bloom=my.days.length}
  if(my.met.length<ALL&&my.got<NEW.length&&my.c>=NEW[my.got]){const pool=FR.map((_,k)=>k).filter(k=>!my.met.includes(k)),com=pool.filter(k=>k<COMMON);i=com.length?any(com):pool[0];my.met.push(i);my.got++;fresh=true}
  else{i=any(my.met);shiny=Math.random()<.04;if(shiny&&!my.shiny.includes(i))my.shiny.push(i)}
- keep('choice.pals',my);return{i,fresh,shiny}}
+ keep('choice.pals',my);return{i,fresh,shiny,bloom}}
 let newT;
 function reveal(i){$('new').innerHTML=FR[i].svg;$('face').style.visibility='hidden';if(!still)$('new').firstChild.animate([{transform:'scale(0) rotate(-40deg)'},{transform:'scale(1.15) rotate(8deg)',offset:.6},{transform:'none'}],{duration:480});clearTimeout(newT);newT=setTimeout(unveil,1700)}
 function unveil(){clearTimeout(newT);$('new').innerHTML='';$('face').style.visibility=''}
 
+/* ── 까닭 묻기, 행복 한 입 ── */
+let why=null,whyT,biteT,bitten=-1e9;const asking=()=>B.classList.contains('why');
+function chips(list,ms){clearTimeout(whyT);$('why').replaceChildren(...list.map(([t,f,q],i)=>{const b=document.createElement('button');b.textContent=t;b.style.animationDelay=i*50+'ms';if(q)b.className='q';b.onclick=f;return b}));B.classList.add('why');whyT=setTimeout(shut,ms)}
+function shut(){clearTimeout(whyT);if(!asking())return;B.classList.remove('why');$('why').replaceChildren();const t=performance.now();bugs.forEach((b,i)=>b.at=t+900+i*180)}
+function askWhy(){say('그럴 수 있어.\n뭐 때문인 것 같아?');chips(WHY.map(w=>[w[0],()=>{why=w;say(w[2],2500);blub();shut();nag()}]),12000)}
+function bite(){if(B.dataset.m!=='happy'||document.hidden||$('dlg').open)return;if(document.querySelector('.pal.walk')){biteT=setTimeout(bite,1000);return}bitten=performance.now();clearTimeout(askT);askT=setTimeout(ask,60000);say('행복 한 입!\n'+pick(BITE,'b'),1);hush();
+ chips([['했어!',()=>{shut();today();const d=my.days[my.days.length-1];if(d)d[1]=1;keep('choice.pals',my);say('진짜 행복이 됐네!\n네 꽃밭에 나비가 앉았어.',2500);tune([2,4,5,7,9]);burst(innerWidth/2,innerHeight*.45,50,1.1);pal(any(my.met));clearTimeout(askT);askT=setTimeout(ask,ASK)}],['다음에',()=>{shut();say('좋아, 아껴 뒀다 먹자.')},1]],58000)}
+
 /* ── 고르기 ── */
-let streak=0,sads=0,begged=false,hold=0,last={},askT,callT,hushT;
+let touched=false,streak=0,sads=0,begged=false,hold=0,last={},askT,callT,hushT;
 const pick=(a,k)=>{let i;do i=Math.floor(Math.random()*a.length);while(i===last[k]);last[k]=i;return a[i]};
 const say=(t,ms=0)=>{const now=performance.now();if(!ms&&now<hold)return;hold=now+ms;$('msg').textContent=t};
 const hush=()=>{clearTimeout(hushT);B.classList.remove('nudge')};
 function call(t,stay){hush();$('bub').textContent=t;void B.offsetWidth;B.classList.add('nudge');if(!stay)hushT=setTimeout(hush,2600)}
-function nag(){clearInterval(callT);callT=setInterval(()=>{if(document.hidden||$('dlg').open)return;if(B.dataset.m!=='sad')call(any(CALL));else if(begged)call(any(BEG),true)},7000)}
+function nag(){clearInterval(callT);callT=setInterval(()=>{if(document.hidden||$('dlg').open||down.size||asking()||hops)return;if(B.dataset.m!=='sad')call(any(CALL));else if(begged)call(any(BEG),true)},7000)}
 function mood(m){if(m)B.dataset.m=m;else delete B.dataset.m;face(m||'idle')}
-function ask(){clearTimeout(askT);streak=0;hold=0;B.classList.remove('bow','king');unveil();mood();say('자, 지금은 어느 쪽이야?\n그건 선택하기 나름이야.')}
+function ask(){clearTimeout(askT);streak=0;hold=0;B.classList.remove('bow','king');shut();unveil();mood();say('자, 지금은 어느 쪽이야?\n그건 선택하기 나름이야.')}
 function react(k){const f=$('face');f.classList.remove('hop','shk');void f.getBoundingClientRect();f.classList.add(k)}
-function happy(){const was=bugs.length;n.h++;streak++;sads=0;begged=false;keep('choice',n);hush();rain=0;P=P.filter(p=>!p.r);mood('happy');$('h').parentNode.style.setProperty('--big',1);
+function happy({deep=false,k=1}={}){const was=bugs.length,w=why;why=null;shut();home();clearTimeout(biteT);n.h++;streak++;sads=0;begged=false;keep('choice',n);hush();rain=0;P=P.filter(p=>!p.r);mood('happy');
  const r=$('h').getBoundingClientRect(),X=r.left+r.width/2,m=meet();
  pop();burst(X,r.top+10,was?10:Math.min(60,22+streak*3));react('hop');
  if(!still)$('h').animate([{transform:'scale(1.12,.7)'},{transform:'scale(.92,1.14)'},{transform:'scale(1.04,.96)'},{transform:'none'}],420);
  B.classList.toggle('bow',streak>=3);B.classList.toggle('king',streak>=10);
+ if(deep||k>1)burst(innerWidth/2,innerHeight*.42,deep?70:30*k,1.3,['heart','flower','star']);
  const full=m.fresh&&my.met.length===ALL;
  if(was)free();
  if(full){reveal(m.i);say(`${FR[m.i].name}까지, 친구 열둘을 다 만났어!\n행복을 고른 네가 모은 거야.`,6000);tune([0,2,4,5,7,9,10],.13);works(9);later(()=>{unveil();parade(line())},1700)}
- else if(m.fresh){reveal(m.i);say((was?'벌레는 나비가 됐고, ':'')+`새 친구가 왔어!\n반가워, ${FR[m.i].name}.`,1700);tune(was?[0,2,3,4,5,7,9]:[2,4,5,7])}
- else if(was){say('교환 완료!\n불행이 나비가 되어 날아갔어.',2200);tune([0,1,2,3,4,5,7,9],.08);burst(innerWidth/2,innerHeight*.4,22,1.2,['flower','heart'])}
+ else if(m.fresh){reveal(m.i);say((was?`${w?w[1]:'벌레'}는 나비가 됐고, `:'')+`새 친구가 왔어!\n반가워, ${FR[m.i].name}.`,1700);tune(was?[0,2,3,4,5,7,9]:[2,4,5,7])}
+ else if(was){say(w?`${w[1]}가 나비가 됐어!\n훨훨 잘 가.`:'교환 완료!\n불행이 나비가 되어 날아갔어.',2200);tune([0,1,2,3,4,5,7,9],.08);burst(innerWidth/2,innerHeight*.4,22,1.2,['flower','heart'])}
+ else if(k>1){say(`${['','','둘이서','셋이서','넷이서'][k]||'다 같이'} 합체 행복!\n혼자보다 ${k}배 세.`,2200);tune([0,2,4,5,7,9].slice(0,k+2));works(k)}
+ else if(deep){say('후— 큰 숨 행복!\n몸이 말랑해졌지?',2600);tune([0,2,4,7],.22)}
+ else if(m.bloom&&m.bloom%7===0){say(`행복을 고른 날이 벌써 ${m.bloom}일!\n꽃밭에서 잔치가 열렸어.`,2800);tune([0,2,4,5,7,9]);parade(line());works(5)}
  else if(streak%20===0){say(`${streak}번 연속 행복!\n하늘까지 축하하는 중.`,2600);tune([0,2,4,5,7,9,10]);works(8)}
  else if(streak%10===0){say(`${streak}번 연속 행복!\n오늘의 행복왕 탄생.`,2200);tune([0,2,4,5,7]);burst(innerWidth/2,innerHeight*.4,90,1.3)}
  else if(streak%5===0){say(`${streak}번 연속!\n친구들이 구경 왔어.`,1600);tune([2,4,5]);parade(line())}
- else{if(streak===3)say('3번 연속!\n무지개가 떴어.',1200);else say(m.shiny?`우와, 반짝이 ${FR[m.i].name}!\n아주 가끔만 나와.`:pick(HAPPY,'h'),m.shiny?1800:0);tune(m.shiny?[5,7,9,10]:[(streak-1)%10,(streak-1)%10+2],.08)}
+ else{if(streak===3)say('3번 연속!\n무지개가 떴어.',1200);else say(m.shiny?`우와, 반짝이 ${FR[m.i].name}!\n아주 가끔만 나와.`:cheer(),m.shiny?1800:0);tune(m.shiny?[5,7,9,10]:[(streak-1)%10,(streak-1)%10+2],.08)}
  if(!m.fresh)pal(m.i,m.shiny);
- if(navigator.vibrate)navigator.vibrate([18,25,18]);labels();clearTimeout(askT);askT=setTimeout(ask,ASK)}
-function sad(){n.s++;streak=0;sads++;begged=false;hold=0;keep('choice',n);hush();unveil();timers.forEach(clearTimeout);timers=[];P=[];document.querySelectorAll('.pal').forEach(e=>e.remove());flies.forEach(f=>f.el.remove());flies=[];
- clearTimeout(askT);B.classList.remove('bow','king');mood('sad');say(pick(SAD,'s'));blub();react('shk');rain=still?0:performance.now()+2200;
- for(let i=sads===1?3:1;i--;)addBug();$('h').parentNode.style.setProperty('--big',Math.min(1.1,1+sads*.03));if(navigator.vibrate)navigator.vibrate(60);labels();go()}
-$('h').onclick=()=>{happy();nag()};$('s').onclick=()=>{sad();nag()};
+ if(navigator.vibrate)navigator.vibrate([18,25,18]);labels();clearTimeout(askT);askT=setTimeout(ask,ASK);if(performance.now()-bitten>BITE_GAP)biteT=setTimeout(bite,4000)}
+const cheer=()=>{const t=new Date().getHours();return Math.random()<.25&&(t>=5&&t<10||t>=20)?pick(t<10?MORNING:NIGHT,'t'):pick(HAPPY,'h')};
+function sad(caught){clearTimeout(biteT);if(!sads)shut();n.s++;streak=0;sads++;begged=false;hold=0;keep('choice',n);hush();unveil();timers.forEach(clearTimeout);timers=[];P=[];document.querySelectorAll('.pal').forEach(e=>e.remove());flies.forEach(f=>f.el.remove());flies=[];
+ clearTimeout(askT);B.classList.remove('bow','king');mood('sad');if(!asking())say(caught?'잡혔다!\n그래, 불행도 네 선택이야.':pick(SAD,'s'));blub();react('shk');rain=still?0:performance.now()+2200;
+ for(let i=sads===1?3:1;i--;)addBug();if(sads===1){why=null;if(caught)later(()=>{if(B.dataset.m==='sad'&&sads===1)askWhy()},1300);else askWhy()}if(navigator.vibrate)navigator.vibrate(60);labels();go()}
+/* 행복: 톡 = 행복, 4초 꾹 = 큰 숨, 여러 손가락 = 합체. 손을 모두 뗄 때 한 번 센다 */
+const H=$('h'),HW=H.parentNode,down=new Set();let most=0,holdT,fullT,long=0,done=-1e9;
+const calm=()=>{clearTimeout(holdT);clearTimeout(fullT);HW.classList.remove('hold')};
+H.onpointerdown=e=>{if(e.button)return;touched=true;down.add(e.pointerId);most=Math.max(most,down.size);calm();if(down.size===1){long=0;holdT=setTimeout(()=>{long=1;hush();shut();clearTimeout(biteT);HW.classList.add('hold');say('그대로 꾹…\n천천히 숨 들이마시기',1);fullT=setTimeout(()=>{long=2;say('이제 떼면서\n후— 내쉬기',1);if(navigator.vibrate)navigator.vibrate(30);if(!my.mute)note(hz(4),0,.5,.1)},HOLD-500)},500)}else long=0};
+const lift=(e,ok)=>{if(!down.delete(e.pointerId))return;if(!ok)most=0;if(down.size)return;calm();const k=most,deep=long===2;most=long=0;done=performance.now();if(k){happy({deep:deep&&k===1,k});nag()}};
+H.onpointerup=e=>lift(e,true);H.onpointercancel=e=>lift(e,false);H.oncontextmenu=e=>e.preventDefault();
+H.onclick=()=>{if(performance.now()-done>600&&!down.size){touched=true;happy();nag()}}; // 자판·읽어 주기 도구
 
-/* ── 도감·소리·저장 ── */
+/* 불행: 가끔 도망간다. 들어와서 처음 누른 것, 이미 시무룩할 때, 자판, 움직임 줄이기에서는 도망가지 않는다. 두 번까지만 달아난다 */
+const S=$('s');let seen=0,fled=0,hops=0,homeT;
+function home(){clearTimeout(homeT);hops=0;S.classList.remove('run');S.style.translate=''}
+function flee(){hops++;fled++;const a=$('stage').getBoundingClientRect(),m=document.querySelector('.row').getBoundingClientRect(),w=S.offsetWidth,t=S.offsetTop-document.querySelector('.row').offsetTop,far=Math.max(8,m.width-w-16);
+ clearTimeout(biteT);shut();hush();S.classList.add('run');S.style.translate=`${hops%2?R(far*.55,far):R(0,far*.3)}px ${a.bottom-m.top-t-S.offsetHeight-R(34,Math.max(36,Math.min(110,a.height-S.offsetHeight)))}px`;
+ say(hops===1?'앗, 불행이 도망간다!\n꼭 불행할 거면 잡아 봐.':'에잇, 또 도망!\n그냥 행복 누를래?',1);if(!my.mute)note(420,0,.18,.1,'square',880);
+ clearTimeout(homeT);homeT=setTimeout(()=>{home();say('휴, 안 잡혔다.\n그럼 행복은 어때?',1);call('나 눌러 봐!')},3200)}
+S.onclick=e=>{touched=true;const can=seen&&e.detail&&!still&&B.dataset.m!=='sad';if(can&&(hops===0?!fled||Math.random()<.35:hops===1&&Math.random()<.5)){flee();return}const got=hops>0;home();seen++;sad(got);nag()};
+
+/* ── 도감·꽃밭·소리·저장 ── */
+function field(){const a=my.days.slice(-42),off=my.days.length-a.length,f=[];a.forEach(([,b],j)=>{const i=j+off,row=Math.floor(j/7),X=26+(j%7)*45+(i*37%15)-7,Y=66+row*25+(i*53%9),h=30,c=['#ff5a5a','#fff','#e8558f','#9b7bff','#ff9d2e','#3f8fe0'][i*5%6];f.push(L(`M${X} ${Y+h}V${Y}`,3,'#2f7d43')+E(X+6,Y+20,6,3,'#2f7d43','transform="rotate(-30 '+(X+6)+' '+(Y+20)+')"')+[0,1,2,3,4].map(p=>O((X+7*Math.cos(p*1.257-1.57)).toFixed(1),(Y+7*Math.sin(p*1.257-1.57)).toFixed(1),5.6,c)).join('')+O(X,Y,4.6,'#ffc21f')+(b?FLY[i%2*2].replace('<svg ',`<svg x="${X-10}" y="${Y-31}" width="34" height="34" `):''))});
+ $('field').innerHTML=svg('<rect width="320" height="240" fill="#bfe6f5"/>'+O(282,30,17,'#ffd34d')+D('M0 74Q80 46 160 68T320 60V240H0z','#9ad17a')+f.join(''),'0 0 320 240')}
+function tab(g){$('t1').setAttribute('aria-pressed',!g);$('t2').setAttribute('aria-pressed',!!g);$('grid').hidden=!!g;$('field').hidden=!g;if(g){field();const k=my.days.length,b=my.days.filter(d=>d[1]).length;$('hint').textContent=k?`행복을 고른 날 ${k}일, 꽃 ${k}송이.`+(b?` 나비 ${b}마리!`:' 행복 한 입을 하면 나비가 앉아.'):'행복을 고른 날마다 꽃이 한 송이씩 피어.'}else book()}
+$('t1').onclick=()=>tab(0);$('t2').onclick=()=>tab(1);
 function book(){const l=left();$('hint').textContent=my.met.length>=ALL?'모두 모였어! 힘들 때마다 여기 다 있어.':l?`오늘 행복을 ${l}번 더 누르면 새 친구가 와.`:'오늘 올 친구는 다 왔어. 내일 새 친구가 기다려!';$('march').hidden=my.met.length<ALL;
  $('grid').replaceChildren(...FR.map((f,i)=>{const b=document.createElement('button'),ok=my.met.includes(i);b.innerHTML=f.svg;b.append(ok?f.name:'?');b.className=ok?(my.shiny.includes(i)?'shiny':''):'no';b.disabled=!ok;if(!ok)b.setAttribute('aria-label','아직 못 만난 친구');b.onclick=()=>{pop();if(!still)b.firstChild.animate([{transform:'none'},{transform:'translateY(-16px) rotate(-10deg)'},{transform:'scale(1.1,.9)'},{transform:'none'}],450)};return b}))}
-$('book').onclick=()=>{book();$('dlg').showModal()};$('close').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+$('book').onclick=()=>{touched=true;tab(0);$('dlg').showModal()};$('close').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 $('march').onclick=()=>{$('dlg').close();parade(line());tune([0,2,4,5,7,9])};
 $('mute').onclick=()=>{my.mute=!my.mute;keep('choice.pals',my);labels();pop()};
 $('z').onclick=()=>{n={h:0,s:0};keep('choice',n);labels();$('z').textContent='0으로 돌렸어요. 친구들은 그대로예요'};
 let gone=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)gone=Date.now();else{labels();if(Date.now()-gone>60000&&B.dataset.m==='happy')ask()}});
+if('serviceWorker'in navigator)navigator.serviceWorker.onmessage=e=>{if(e.data==='new'&&!touched)location.reload()},navigator.serviceWorker.controller?.postMessage('hi');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('off').textContent='저장 끝. 인터넷 없이도 열려요'}).catch(()=>{});
 face('idle');labels();nag();setTimeout(()=>{if(!B.dataset.m)call(CALL[0])},1500);
 </script></body></html>
