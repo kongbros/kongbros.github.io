@@ -7,6 +7,7 @@
 | **보드게임방** (모아 보는 첫 화면) | https://kongbros.github.io/car/ | `car/hub/` |
 | 줄을 서시오 | https://kongbros.github.io/line/ | `car/line/` |
 | 차 안의 도둑 | https://kongbros.github.io/mafia/ | `car/mafia/` |
+| 쉿! 용 깬다 · 통했다! | `/dragon/` · `/same/` | `car/dragon/` · `car/same/` |
 | 네 게 더 커! · 발연기 극장 · 딱 한 획 · 수상한 친절 | `/half/` · `/feet/` · `/stroke/` · `/kind/` | `car/half/` · `car/feet/` · `car/stroke/` · `car/kind/` |
 | 네 게 더 커! · 발연기 극장 · 딱 한 획 · 수상한 친절 | `/half/` `/feet/` `/stroke/` `/kind/` | `car/<이름>/` (`hub/page.html`의 `READY`에 넣어야 상자가 열린다) |
 
@@ -26,6 +27,7 @@
 
 ## 문서
 - `docs/design.md`: 차에서 하는 두 게임. `docs/design2.md`: 조용한 자리의 네 게임, 비행기에서 하는 두 게임, 보드게임방 첫 화면.
+- `docs/design3.md`: 설명 없이 되는 30초 게임 둘(용, 통했다). `docs/review3.md`: 어렵다는 말을 듣고 한 검토. **새 게임과 고침은 그 5절(원칙, 낱말표, 공통 부품)을 따른다**: 손을 대기 전의 글은 한 장 두 문장까지, 규칙은 그 일이 처음 일어나는 화면에서 한 줄로, 이야기는 결과 화면으로.
 - `docs/quiet-api.md`: 새 게임이 쓰는 공통(`quiet.js`, `quiet.css`)과 새 게임 짓는 법.
 - 올라간 게임은 `hub/page.html`과 `test/live.cjs`의 `READY`에 있다.
 
@@ -36,4 +38,5 @@
 - `python3 -I car/build.py [이름 …]`가 각 폴더(`line/ mafia/ half/ feet/ stroke/ kind/`)와 `car/`의 `index.html`·`sw.js`를 만든다. 게임마다 따로 동시에 돌려도 된다. `game.js`·`page.html`이 없는 게임은 건너뛴다. 만들어진 파일은 직접 고치지 않는다.
 - 아이콘과 새 게임의 `manifest.webmanifest`: `node car/icon.cjs [이름 …]`.
 - 시험: `PLAYWRIGHT=<경로> node car/test/line.cjs <그림 폴더>`, `mafia.cjs`, `hub.cjs`, `common.cjs`(공통 뼈대를 시험용 작은 게임으로). 올린 뒤에는 `car/test/live.cjs`.
+- `test/old-saves.json`은 고치기 전 두 게임에서 화면마다 모은 하던 판의 저장이다. `line.cjs`·`mafia.cjs`가 불러와 이어서 끝까지 가는지 본다. 자료의 장면 이름·판 모양을 바꾸면 이것으로 옛 저장이 깨지지 않는지 먼저 본다.
 - 시험은 하나씩 차례로 돌린다. 함께 돌리면 CPU가 붐벼 멀쩡한 것이 실패로 나온다. 전체는 20분 남짓이다.

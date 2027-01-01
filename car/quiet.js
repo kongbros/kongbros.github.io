@@ -104,10 +104,10 @@ const resultScreen = ({ head, big, rows = [], foot = '' }) => `<h2 class="center
 const HAND = '<svg viewBox="0 0 40 52" aria-hidden="true"><path d="M14 30V8a5 5 0 0 1 10 0v15l9 3q5 2 4 8l-2 10q-1 6-7 6H19q-4 0-7-4L4 33q-2-4 1-6 3-1 6 2z" fill="#fff" stroke="#1d2233" stroke-width="2.500" stroke-linejoin="round"/></svg>';
 // 손가락 본보기. box(position:relative인 요소) 안에서 from→to를 되풀이한다. moves = [[[x%,y%],[x%,y%]], …] 한 번에 여럿도 된다. 같은 자리면 꾹 누르는 모양.
 // box에 손을 대면 사라지고 6초 동안 아무것도 안 하면 다시 나온다. 다시 그리면 저절로 없어진다
-function handShow(box, moves) {
+function handShow(box, moves, { again = true } = {}) {      // again:false면 한 번 대고 나면 다시 안 나온다
   const on = () => { if (!box.isConnected || box.querySelector('.hand-show')) return; for (const [a, b] of moves) { const s = a[0] === b[0] && a[1] === b[1], el = document.createElement('i'); el.className = 'hand-show' + (s ? ' press' : ''); el.style.cssText = `--ax:${a[0]}%;--ay:${a[1]}%;--bx:${b[0]}%;--by:${b[1]}%`; el.innerHTML = HAND; box.append(el); } };
   const off = () => box.querySelectorAll('.hand-show').forEach(e => e.remove()); let t;
-  box.addEventListener('pointerdown', () => { off(); clearTimeout(t); }, true); for (const e of ['pointerup', 'pointercancel']) box.addEventListener(e, () => { clearTimeout(t); t = setTimeout(on, 6000); }, true);
+  box.addEventListener('pointerdown', () => { off(); clearTimeout(t); }, true); for (const e of ['pointerup', 'pointercancel']) box.addEventListener(e, () => { clearTimeout(t); if (again) t = setTimeout(on, 6000); }, true);
   on(); return () => { clearTimeout(t); off(); };
 }
 // 놀이 화면 맨 위의 한 줄 목표, 점수 점(●●○○), 처음 한 번만 뜨는 한 줄 말풍선(누르면 닫히고 seen에 적힌다)

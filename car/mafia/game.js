@@ -9,7 +9,7 @@ const ART = `<svg class="art" viewBox="0 0 400 170" aria-hidden="true"><path d="
 <circle cx="203" cy="81" r="8" fill="#ffdfc0"/><path d="M190 78H216M194 77Q196 67 204 67Q212 68 212 77" stroke="#6b4a2b" stroke-width="4" fill="#6b4a2b"/><circle cx="282" cy="113" r="6" fill="#fff3c4"/>
 <g fill="#0d101c" stroke="#8d98bb" stroke-width="5"><circle cx="112" cy="143" r="16"/><circle cx="236" cy="143" r="16"/></g></svg>`;
 const GAME = { title: '차 안의 도둑', art: ART, unit: '판', chUnit: '번 파일', chapters: FILES.map(f => ({ pic: f.pic, name: f.name, go: f.go })), medals: STAMP.end, taken: [DET, PARROT], foot: () => '' };
-const SHUT = '<span style="font-size:56px">✉️</span><span class="big">꾹 누르기</span><span class="small">손을 떼면 가려져요</span>';
+const SHUT = '<span style="font-size:56px">✉️</span><span class="big">꾹 누르고 몰래 봐요</span><span class="small">손을 떼면 가려져요</span>';
 
 // ---- 장소표와 질문 (순수 함수: 시험이 직접 부른다)
 const ans = (p, k) => PLACES[p][2].includes(k) ? 0 : PLACES[p][3].includes(k) ? 1 : null;      // 0 첫째 답, 1 둘째 답, null 갈림
@@ -58,14 +58,17 @@ const T = k => pool('t.' + k, TALK[k]);
 const gneed = () => Math.max(1, Math.min(GANGSUM[G.who.length].need + 1, GANGSUM[G.who.length].need + (G.gd || 0)));
 const gfill = () => ({ 셈: GANGSUM[G.who.length].text, n: gneed() });
 const ruleSay = n => fill(RULE[n].say, gfill());
-const ruleText = () => { const r = G && rounds()[G.l]; return r ? r.needs.map(ruleSay).join(' ') : ''; };
-const canRedo = () => ['brief', 'peek', 'ask', 'judge', 'lieq', 'tell', 'mark', 'fool'].includes(G.at);
+const ruleText = () => { const r = G && rounds()[G.l]; return r ? r.needs.map(ruleSay).join(' ') || (r.mode === 'thief' ? ruleSay('thief') : '') : ''; };
+const canRedo = () => ['brief', 'practice', 'peek', 'ask', 'judge', 'lieq', 'tell', 'mark', 'fool'].includes(G.at);
 const hasSecret = () => ['ask', 'judge', 'reveal', 'tell', 'mark', 'fool'].includes(G.at);
 const bar = t => top_(t);
 // 운전자는 화면을 못 본다. 고를 것, 물을 것, 밝혀진 것은 모두 말(talk)에 넣는다. 그림 글자는 폰이 읽어 버리므로 이름만 쓴다
 const PN = p => PLACES[p][1];
 const two = l => `하나, ${l[0]} 둘, ${l[1]}`;
-const askSay = q => `${['첫 질문!', '둘째 질문!', '마지막 질문!'][q]} ${TWO[G.qs[q]][0]}`;
+const askSay = q => `${['첫 질문!', '둘째 질문!', '마지막 질문!'][q]} ${TWO[G.qs[q]][0]}${aired() ? ' ' + AIR.count : ''}`;
+const FINGER = ['☝️ 하나', '✌️ 둘'];
+// 첫 사건에는 쪽지 위 탐정 잡담을 넣지 않는다
+const idleT = () => G.ch === 0 && G.l === 0 ? '' : T('idle');
 const whereSay = () => rounds()[G.l].mode === 'odd' ? `모두가 있던 곳은 ${PN(G.p)}, ${josa(G.S[G.t], '은', '는')} ${PN(G.p2)}!` : `모두가 있던 곳은 ${PN(G.p)}! ${PN(G.p)}!`;
 const lineup = () => { const c = G.S.map((n, i) => [n, G.odd.filter(x => x === i).length]).filter(x => x[1]); return c.length ? `혼자 달랐던 사람! ${c.map(([n, k]) => `${n} ${['한', '두', '세'][k - 1]} 번`).join(', ')}.` : '혼자 달랐던 사람은 없습니다.'; };
 const gangSay = g => rounds()[G.l].free ? T(G.at === 'gask' ? 'gangMore' : 'gangFree') : `${T('choose')} ${two(g.map(q => GANG[q][1]))}`;
@@ -77,7 +80,7 @@ function secret(i) {
   else if (m === 'fool') c = CARD.fool.map(s => fill(s, { 장소: PL(G.p) }));
   else {
     c = (m === 'thief' && i === G.t ? CARD.thief : m === 'odd' ? CARD.odd : CARD.inn).map(s => fill(s, { 장소: PL(G.pl[i] ?? G.p) }));
-    if (G.hint) hint = `<span class="small">${esc(fill(CARD.hint, { 질문: TWO[G.qs[0]][0], 답: TWO[G.qs[0]][1 + ans(G.p, G.qs[0])] }))}</span>`;
+    if (G.hint) { const a = ans(G.p, G.qs[0]), w = TWO[G.qs[0]][1 + a]; hint = `<span class="small">${esc(fill(CARD.hint, { 답: (aired() ? `${FINGER[a]}(${w})` : `“${w}”`) + (jong(w) ? '이에요' : '예요') }))}</span>`; }
   }
   return `<span class="small">${esc(c[0])}</span><span class="big">${esc(c[1])}</span><span class="small">${esc(c[2])}</span>${hint}`;
 }
@@ -97,6 +100,7 @@ function start(ch, extra, ws, lead) {
   G = { v: SHAPE, nm: [...ws], who: [...ws], ch, l: 0, s: rnd(ws.length), star: {}, win: 0, tot: 0, clean: 0, lean: 0, prev: null, extra, again: prog[ch] != null, talk: '' };
   if (lead) Object.assign(G, { air: 1, all: [...who], lead });
   if (lead && folded(ch)) return go('fold', {}, '');
+  if (ch === 0) return A.go();                                          // 첫 파일은 사무소 이야기 없이 바로 첫 사건으로
   go('intro', {}, FILES[ch].intro.join(' '));
 }
 function redo() {
@@ -153,8 +157,9 @@ function hunt(r) {
   const hl = !odd && G.lean >= 2 ? 1 : 0, wl = G.lean <= -2 ? 1 : 0, hint = !odd && (r.hint || hl) ? 1 : 0;
   const wc = G.who.map((_, i) => i).filter(i => i !== t), wit = wl && wc.length ? wc[rnd(wc.length)] : null;
   const c = r.case || CASES[draw('case', CASES.length)], hs = S.map((_, i) => i).filter(i => i !== par && i !== wit);   // 방금 아니라고 한 사람은 이르지 않는다
-  go('brief', { S, t, p, p2, qs, pl, dec, pans, hint, hl, wl, wit, c, i: 0, q: 0, step: 0, odd: [], pick: null, show: 0, pacc: S.length > n ? hs[rnd(hs.length)] : null },
-    `${T('brief')} ${c[2]}${S.length > n ? ' ' + T('parrotIn') : ''}`);
+  const first = !odd && !seen.includes('thief'), parrot = (first && !aired() ? '저는 조수 앵무새 두말이입니다. ' : '') + (S.length > n ? (first && aired() ? '저는 앵무새 두말이, ' : '') + T('parrotIn') : '');   // 사무소 이야기를 뺐으니 말하는 새는 여기서 한 번 소개한다
+  go('brief', { S, t, p, p2, qs, pl, dec, pans, hint, hl, wl, wit, c, first, i: 0, q: 0, step: 0, odd: [], pick: null, show: 0, pacc: S.length > n && !debut ? hs[rnd(hs.length)] : null },   // 첫 사건에서는 앵무새가 엉뚱한 사람을 짚지 않는다
+    first ? `${fill(aired() ? EXPLAIN_AIR : EXPLAIN, { 사건: c[1] })} ${parrot}`.trim() : `${T('brief')} ${c[2]} ${parrot}`.trim());
 }
 // 판이 끝났을 때(도둑 찾기·잠결)
 function resolve(kind, talk) {
@@ -172,20 +177,26 @@ const names = (a, list, o = {}) => `<div class="pick two">${list.map((n, i) => b
 const starRows = () => { const nm = [DET, ...G.who, ...(G.star[PARROT] ? [PARROT] : [])]; return `<div class="chips">${nm.map(n => `<span>${esc(n === DET && G.lead ? `${DET} ${G.lead}` : n)} ${G.star[n] > 3 ? '⭐×' + G.star[n] : '⭐'.repeat(G.star[n] || 0) || '-'}</span>`).join('')}</div>`; };
 // 조용한 자리의 화면 조각: 건네는 한 줄, 손가락으로 답하는 안내
 const handLead = () => aired() ? `<p class="hand">다 봤으면 탐정 ${esc(G.lead)}에게 건네요. 탐정은 이 화면을 보지 않아요.</p>` : '';
+const undoBtn = () => aired() ? btn('unodd', '잘못 눌렀어요', { c: 'alt' }) : '';     // 비행기는 고르면 바로 넘어가니 한 걸음 되돌린다
 const fingers = (a, b) => aired() ? `<div class="fingers"><span>☝️ 손가락 하나<b>${esc(a)}</b></span><span>✌️ 손가락 둘<b>${esc(b)}</b></span></div>` : '';
 const V = {
-  lead: () => `${bar(`${G.ch + 1}번째 사건 파일`)}<h2>오늘의 탐정은?</h2><p class="soft">탐정은 폰을 들고 눌러요. 비밀이 적힌 쪽지 화면만 보지 않으면 돼요.</p><div class="pick two">${G.all.map((n, i) => btn('leadPick', esc(n), { c: 'alt' + (G.pick === i ? ' on' : ''), i, fast: 1 })).join('')}</div>${btn('leadRnd', '폰이 정해 줘', { c: 'alt', fast: 1 })}${btn('leadGo', `탐정 ${esc(G.all[G.pick])}, 시작!`, { c: 'go push' })}`,
+  lead: () => `${bar(`${G.ch + 1}번째 사건 파일`)}<h2>누가 탐정을 할까요?</h2><p class="soft"><b>탐정 = 도둑을 찾는 사람.</b> 쪽지를 안 받아요. 폰을 들고 눌러요.</p><div class="pick two">${G.all.map((n, i) => btn('leadPick', esc(n), { c: 'alt' + (G.pick === i ? ' on' : ''), i, fast: 1 })).join('')}</div>${btn('leadRnd', '폰이 정해 줘', { c: 'alt', fast: 1 })}${btn('leadGo', `탐정 ${esc(G.all[G.pick])}, 시작!`, { c: 'go push' })}`,
   fold: () => `${bar('땅에서 해요')}<div class="pic">${FILES[G.ch].pic}</div><h2>${FILES[G.ch].name}</h2><p class="rulebig">이 파일은 통로 너머로는 못 해요. 한 낱말을 귀에 대고 말해야 하거든요. 나란히 앉으면 할 수 있어요. 땅에서 해요!</p>${btn('fold', '다음 파일로', { c: 'go push' })}`,
   intro: () => `${bar(`${G.ch + 1}번째 사건 파일`)}<div class="pic">${FILES[G.ch].pic}</div><h2>${FILES[G.ch].name}</h2>${bubble()}${G.lead ? `<p class="soft">오늘의 탐정: <b>${esc(G.lead)}</b></p>` : ''}${btn('go', FILES[G.ch].go, { c: 'go push' })}`,
   rule: () => `${bar('새 규칙')}<h2>${RULE[G.rule].name}</h2><div class="say rule">${bubble()}</div>${btn('ok', '알겠습니다', { c: 'go push' })}`,
-  brief: () => `${bar('사건 발생')}<div class="pic">${G.c[0]}</div><h2>${G.c[1]}</h2>${bubble()}${btn('deal', '쪽지 돌리기', { c: 'go push' })}`,
+  brief: () => G.first
+    ? `${bar('사건 발생')}<div class="pic">${G.c[0]}</div>${bubble()}<div class="notes"><i>🏖️</i><i>🏖️</i><i>❓</i></div>${aired() ? '<p class="soft center">도둑의 쪽지에만 어딘지 안 적혀 있어요.</p>' : ''}${btn('practice', aired() ? '손가락 연습' : '말 연습', { c: 'go push' })}`
+    : `${bar('사건 발생')}<div class="pic">${G.c[0]}</div><h2>${G.c[1]}</h2>${bubble()}${btn('deal', '쪽지 돌리기', { c: 'go push' })}`,
+  practice: () => `${bar('연습')}<div class="paper q">${esc(PRACTICE.q)}</div>${bubble()}${fingers(...PRACTICE.a)}<div style="flex:1"></div>${btn('practiced', aired() ? '다 폈어요' : '다 말했어요', { c: 'go' })}`,
   peek: () => { const fool = rounds()[G.l].mode === 'fool', n = G.who.length, end = fool || G.i + 1 >= n;
-    return `${bar(fool ? '돌려 보기' : `쪽지 ${G.i + 1} / ${n}`)}<h2>${fool ? '탐정만 빼고 돌려 보기' : esc(G.who[G.i]) + ' 차례'}</h2>${bubble()}${peekBox()}${end ? handLead() : ''}${btn('next', end ? '다 봤어요' : `${esc(G.who[G.i + 1])}에게 넘기기`, { id: 'next', off: 1, c: 'go' })}`; },
+    return `${bar(fool ? '돌려 보기' : `쪽지 ${G.i + 1} / ${n}`)}<h2>${fool ? '탐정만 빼고 돌려 보기' : esc(G.who[G.i]) + '만 봐요'}</h2>${bubble()}${peekBox()}${end ? handLead() : ''}${btn('next', end ? '다 봤어요' : `${esc(G.who[G.i + 1])}에게 폰을 줘요`, { id: 'next', off: 1, c: 'go' })}`; },
   ask: () => { const t = TWO[G.qs[G.q]], ch = G.odd[G.q], two = G.S.length > G.who.length;
-    const mid = G.step === 0 ? btn('count', aired() ? '끄덕끄덕, 세 번 했어요' : '하나, 둘, 셋!', { c: 'go push', fast: 1 }) : G.step === 1 ? btn('parrot', `${PARROT}도 대답해!`, { c: 'go push' })
-      : `<h3 class="sub">혼자 다르게 말한 사람은?</h3>${names('odd', G.S, { fast: ch != null, on: i => ch === i })}<div class="row">${btn('odd', '모두 같았다', { c: 'alt' + (ch === -1 ? ' on' : ''), i: -1, fast: ch != null })}${G.who.length === 4 ? btn('odd', '반반', { c: 'alt' + (ch === -2 ? ' on' : ''), i: -2, fast: ch != null }) : ''}</div>${ch != null && two ? btn('pwhy', `${PARROT}에게 왜?`, { c: 'alt' }) : ''}${btn('nextq', G.q < 2 ? '다음 질문' : '심문 끝', { c: 'go push', off: ch == null })}`;
-    return `${bar(`심문 ${G.q + 1} / 3`)}${G.step === 0 ? `<div class="say">${bubble()}</div>` : `<div class="paper q">${esc(t[0])}</div>${bubble()}`}${fingers(t[1], t[2])}${mid}`; },
-  judge: () => `${bar('판결')}<h2>수상한 사람은?</h2><div class="chips">${G.S.map((n, i) => `<span>${esc(n)} 혼자 달랐던 ${G.odd.filter(x => x === i).length}번</span>`).join('')}</div>${bubble()}${names('name', G.S, { off: i => i === G.wit })}`,
+    // 비행기: 다 폈으면 바로 혼자 다른 사람을 고르고, 고르면 다음 질문으로 간다(두말이의 답은 그때 화면에 뜬다). 차: 운전자가 귀로 따라가도록 한 걸음씩
+    const air = aired() && ch == null, par = aired() && two ? `<p class="note">${PARROT}는 ${FINGER[G.pans[G.q]]}(${esc(t[1 + G.pans[G.q]])})!</p>` : '';
+    const mid = G.step === 0 ? btn('count', aired() ? '다 폈어요' : '하나, 둘, 셋!', { c: 'go push', fast: 1 }) : G.step === 1 ? btn('parrot', `${PARROT}도 대답해!`, { c: 'go push' })
+      : `${par}<h3 class="sub">혼자 다르게 ${aired() ? '편' : '말한'} 사람은?</h3>${names('odd', G.S, { fast: ch != null, on: i => ch === i })}<div class="row">${btn('odd', '모두 같았다', { c: 'alt' + (ch === -1 ? ' on' : ''), i: -1, fast: ch != null })}${G.who.length === 4 ? btn('odd', '반반', { c: 'alt' + (ch === -2 ? ' on' : ''), i: -2, fast: ch != null }) : ''}</div>${air ? '' : `${ch != null && two && !aired() ? btn('pwhy', `${PARROT}에게 왜?`, { c: 'alt' }) : ''}${btn('nextq', G.q < 2 ? '다음 질문' : '질문 끝', { c: 'go push', off: ch == null })}`}`;
+    return `${bar(`질문 ${G.q + 1} / 3`)}${G.step === 0 ? `${aired() && G.why ? `<p class="note">${esc(G.why)}</p>` : ''}<div class="say">${bubble()}</div>` : `<div class="paper q">${esc(t[0])}</div>${bubble()}`}${fingers(t[1], t[2])}${G.step === 0 && G.q ? undoBtn() : ''}${mid}`; },
+  judge: () => `${bar('판결')}<h2>수상한 사람은?</h2><div class="chips">${G.S.map((n, i) => `<span>${esc(n)} 혼자 달랐던 ${G.odd.filter(x => x === i).length}번</span>`).join('')}</div>${bubble()}${names('name', G.S, { off: i => i === G.wit })}${undoBtn()}`,
   reveal: () => `${bar('정체 공개')}<h2>${esc(G.S[G.pick])}</h2>${bubble()}${btn('rev', '정체 공개!', { c: 'go push' })}${btn('repick', '다시 고르기', { c: 'alt' })}`,
   last: () => `${bar('마지막 기회')}<h2>${esc(G.S[G.t])}, 모두가 있던 곳은?</h2>${bubble()}${G.show ? `<div class="paper q"><span class="big">${PL(G.p)}</span></div><div class="choice">${btn('lres', '맞혔다', { c: 'alt', i: 1 })}${btn('lres', '틀렸다', { c: 'alt', i: 0 })}</div>` : btn('show', '답 보기', { c: 'go push' })}`,
   res: () => { const th = G.S[G.t], odd = rounds()[G.l].mode === 'odd';
@@ -220,21 +231,30 @@ const A = {
   fold() { start(G.ch + 1, false, G.who, G.lead); },                    // 같은 탐정으로 다음 파일
   go() { G.l = 0; setup(); },
   ok() { learn([G.rule]); setup(); },
-  deal() { go('peek', { i: 0 }, T('idle')); },
+  deal() { go('peek', { i: 0 }, idleT()); },
+  practice() { go('practice', {}, aired() ? `연습입니다! ${AIR.count}` : `연습입니다! ${PRACTICE.q} 하나, 둘, 셋! 다 같이 말해 보십시오.`); },
+  practiced() { learn(['thief']); A.deal(); },
   next() {
     const m = rounds()[G.l].mode;
-    if (m !== 'fool' && G.i + 1 < G.who.length) return go('peek', { i: G.i + 1 }, T('idle'));
+    if (m !== 'fool' && G.i + 1 < G.who.length) return go('peek', { i: G.i + 1 }, idleT());
     if (m === 'lie') return go('tell', { k: 0 }, LIES[G.q] + ' ' + fill(T('tell'), { 이름: G.who[G.s % G.who.length] }));
     if (m === 'fool') return go('fool', {}, fill(T('foolAsk'), { 이름: G.who[G.s % G.who.length] }));
     go('ask', { q: 0, step: 0, odd: [] }, askSay(0));
   },
-  count() { go('ask', { step: G.S.length > G.who.length ? 1 : 2 }, T('count')); },
+  count() { go('ask', { step: G.S.length > G.who.length && !aired() ? 1 : 2, why: '' }, aired() ? '' : T('count')); },
   parrot() { const k = G.qs[G.q]; go('ask', { step: 2 }, `${TWO[k][1 + G.pans[G.q]]}! ${TWO[k][1 + G.pans[G.q]]}!`); },
-  odd(i) { G.odd[G.q] = i; go('ask', {}, (i === -1 ? T('same') : i === -2 ? T('half') : fill(T('odd'), { 이름: G.S[i] })) + ' ' + T('why')); },
+  odd(i) {
+    const fresh = G.odd[G.q] == null; G.odd[G.q] = i; const said = (i === -1 ? T('same') : i === -2 ? T('half') : fill(T('odd'), { 이름: G.S[i] })) + ' ' + T('why');
+    if (aired() && fresh) return A.nextq(said);         // 비행기: 고르면 바로 다음 질문(마지막이면 판결). 옛 저장에서 고쳐 누르는 것만 그 자리에 머문다
+    go('ask', {}, said);
+  },
+  unodd() { const q = G.at === 'judge' ? 2 : G.q - 1; go('ask', { q, step: 2, odd: G.odd.slice(0, q), why: '' }); },
   pwhy() { go('ask', {}, T('parrotWhy')); },
-  nextq() {
-    if (G.q < 2) return go('ask', { q: G.q + 1, step: 0 }, askSay(G.q + 1));
-    let tk = lineup() + ' ' + T('accuse'); if (G.wit != null) tk += ' ' + fill(T('witness'), { 이름: G.who[G.wit] }); if (G.pacc != null) tk += ' ' + fill(T('parrotAccuse'), { 이름: G.S[G.pacc] });
+  nextq(said) {
+    said = typeof said === 'string' ? said : '';
+    if (G.q < 2) return aired() ? go('ask', { q: G.q + 1, step: 0, why: said }, askSay(G.q + 1)) : go('ask', { q: G.q + 1, step: 0 }, `${said} ${askSay(G.q + 1)}`.trim());   // 비행기: 까닭 묻기는 질문 위 노란 칸에
+    // 비행기에서는 누가 몇 번 달랐는지 화면의 칩이 보여 준다
+    let tk = `${said} ${aired() ? '' : lineup()} ${T('accuse')}`.replace(/\s+/g, ' ').trim(); if (G.wit != null) tk += ' ' + fill(T('witness'), { 이름: G.who[G.wit] }); if (G.pacc != null) tk += ' ' + fill(T('parrotAccuse'), { 이름: G.S[G.pacc] });
     go('judge', {}, tk);
   },
   name(i) { go('reveal', { pick: i }, fill(T(rounds()[G.l].mode === 'odd' ? 'drumOdd' : 'drum'), { 이름: G.S[i] })); },
@@ -315,7 +335,8 @@ const AIR = {
   who: '셋부터 넷까지예요. 한 명은 탐정을 맡아요.',
   few: '셋부터 할 수 있어요. 둘이면 이런 게임이 있어요',
   how: '앵무새가 물으면 손가락 하나나 둘로 다 같이 대답해요.',
-  count: '탐정님, 고개를 세 번 끄덕이십시오. 그러면 모두 손가락을 하나 아니면 둘, 동시에 펴십시오!',
+  count: '탐정님이 고개를 세 번 끄덕이면, 다 같이 손가락을 펴십시오!',
+  accuse: '질문이 끝났습니다. 한 명씩 수상한 사람을 손가락으로 가리키십시오. 탐정님이 정하십시오.',
   whisper: '한 명씩 탐정님 귀에 대고 작게, 한 낱말만! 다른 사람은 듣지 말고 고개를 돌리십시오. 다 듣고 나면 탐정님이 판정하십시오.',
   say: {
     thief: '모두 같은 곳에 있었습니다. 도둑만 그곳이 어딘지 모릅니다. 제가 물으면 손가락 하나 아니면 둘로, 다 같이 동시에 답하십시오. 장소 이름은 비밀입니다. 탐정님은, 왜? 하고 캐물으십시오.',
@@ -326,12 +347,12 @@ const AIR = {
 };
 function applyAir() {
   FILES[0].intro[0] = '여기는 조용한 탐정 사무소! 사무소는 이 자리, 탐정님은 우리 가운데 한 명!';
-  FILES[4].intro = ['찾았습니다! 없어진 물건이 모두 한곳에서 나왔습니다. 바로 이 자리 밑 가방입니다!', '그 가방의 주인은… 탐정님입니다. 탐정님입니다.', '용의자 여러분, 오늘은 여러분이 탐정입니다!'];
+  FILES[4].intro = ['찾았습니다! 없어진 물건이 모두 한곳에서 나왔습니다. 바로 이 자리 밑 가방입니다!', '그 가방의 주인은… 탐정님입니다. 용의자 여러분, 오늘은 여러분이 탐정입니다!'];
   PARTY[6] = '오늘은 탐정 역을 맡아 주신 분께 고마운 날입니다. 고마운 날입니다.';
   PARTY[8] = '이제 사라졌던 노래 끝 소절을 돌려 드립니다. 아는 노래의 끝 소절을 입 모양으로만, 소리 없이 다 같이! 하나, 둘, 셋!';
   DAD[DAD.indexOf('처음 운전한 날 있었던 일')] = '처음 자전거 탄 날 있었던 일';
   for (const k in AIR.say) RULE[k].say = AIR.say[k];
-  TALK.count = [AIR.count]; TALK.same[1] = '손가락이 하나입니다! 하나입니다!';
+  TALK.count = [AIR.count]; TALK.accuse = [AIR.accuse]; TALK.same[1] = '손가락이 하나입니다! 하나입니다!';
   TALK.drum = ['{이름}, 정체를 밝히십시오! 두근두근두근!']; TALK.drumOdd = ['{이름}, 그날 있던 곳을 밝히십시오! 두근두근두근!'];
   TALK.dadGuess = ['용의자 여러분, 참말인지 거짓말인지 손가락으로 답하십시오. 하나는 참말, 둘은 거짓말. 탐정님이 고개를 세 번 끄덕이면 동시에 펴십시오. 그다음 탐정님이 정답을 밝히십시오.'];
   TALK.gangFree = ['탐정님, 아무거나 물으십시오! 한 명씩 귀에 대고 작게 한 낱말로 답합니다.']; HOW[1] = AIR.how;
@@ -339,10 +360,14 @@ function applyAir() {
 const fewAir = () => aired() && who.length < 3;
 const fewNote = () => { note = AIR.few + ' ›'; render(); scrollTo(0, 0); };
 const homeCar = homeView, helpCar = helpView;
+// 첫 화면: 한 문장 목표를 제목 밑에, 하는 법 석 줄은 접고, 처음 누르는 단추는 “시작”
+const easyHome = h => h.replace('</h1>', `</h1><p class="goal">${GOAL}</p>`)
+  .replace(/<h2>하는 법<\/h2>(<ol>.*?<\/ol>)(<button class="alt" data-a="rules">.*?<\/button>)?/s, '<details class="how"><summary>하는 법 보기</summary>$1$2</details>')
+  .replace(/(<button class="(?:go|alt)" data-a="begin" data-i="(\d+)">)[^<]*</, (_, open, i) => `${open}${Object.keys(prog).length ? `${+i + 1}${GAME.chUnit} · ${FILES[i].name}` : G ? '새로 시작' : '시작'}<`);
 homeView = () => {
-  if (!aired()) return homeCar();
+  if (!aired()) return easyHome(homeCar());
   const near = seatNow() === 'near', seat = who.length < 3 ? '' : `<h2>자리</h2><div class="row">${btn('seat', '나란히', { i: 0, c: 'alt' + (near ? ' on' : '') })}${btn('seat', '통로 사이', { i: 1, c: 'alt' + (near ? '' : ' on') })}</div><p class="soft small">한패 파일은 나란히 앉았을 때만 해요.</p>`;
-  const h = homeCar().replace(SAFE, AIR.safe).replace('같이 탄 사람', '같이 하는 사람').replace('운전자는 빼고 두 명부터 네 명까지예요.', AIR.who).replace(/<button class="alt" data-a="rules">.*?<\/button>/, '').replace('<h2>하는 법</h2>', seat + '<h2>하는 법</h2>');
+  const h = easyHome(homeCar().replace('<h2>하는 법</h2>', seat + '<h2>하는 법</h2>')).replace(SAFE, AIR.safe).replace('같이 탄 사람', '같이 하는 사람').replace('운전자는 빼고 두 명부터 네 명까지예요.', AIR.who).replace(/<button class="alt" data-a="rules">.*?<\/button>/, '');
   const quiet = hushed() ? h.replace(/<button class="alt" data-a="sound">.*?<\/button>/, '') : h;      // 소리가 없는 곳에는 읽어 주기 단추도 없다
   return !fewAir() ? quiet : quiet.replace(/(<button class="go" data-a="resume">.*?<\/button>)?<button class="(?:go|alt)" data-a="begin" data-i="\d+">.*?<\/button>/, note ? '' : `<a class="note" href="../car/">${AIR.few} ›</a>`);   // 눌러서 안내가 이미 떴으면 한 번만
 };

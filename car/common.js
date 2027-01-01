@@ -37,7 +37,7 @@ const fill = (s, o) => s.replace(/\{([^{}]+)\}/g, (all, k) => k in o ? o[k] : JO
 let who = load('who', ['엄마', '첫째', '둘째']), sound = load('sound', true), seen = load('seen', []), prog = load('prog', {}), G = load('game', null);
 let home = true, offline = '', note = '', over = null;    // over: 도움 창. null | 'help' | 'who' | 0부터의 사람 번호
 
-const korean = () => window.speechSynthesis ? (speechSynthesis.getVoices() || []).filter(v => /^ko/i.test(v.lang)) : [];
+const korean = () => { try { return (speechSynthesis.getVoices() || []).filter(v => /^ko/i.test(v.lang)); } catch { return []; } };
 const place = () => { const v = load('place', Q ? 'air' : 'car'); return ['car', 'air', 'room'].includes(v) ? v : Q ? 'air' : 'car'; };   // 어디서 하나
 const hushed = () => Q || place() === 'air';                // 소리 없이 눈으로만
 const mute = () => !sound || !korean().length;             // 폰이 못 읽어 주니 사람이 읽어야 한다
@@ -194,6 +194,7 @@ const BASE = {
   help() { hush(); over = 'help'; render(); scrollTo(0, 0); }, who() { over = 'who'; render(); }, again(i) { over = i; render(); },
   rule() { over = 'rule'; render(); say(ruleText()); }, back() { hush(); over = null; render(); if (G.talk) say(G.talk); }, redo() { over = null; redo(); },
 };
+addEventListener('pageshow', e => e.persisted && location.reload());      // 보드게임방에서 곳을 바꾸고 ‘뒤로’ 오면 옛 화면이 살아나지 않게
 addEventListener('popstate', () => { if (!home) toHome(); });
 // 연달아 눌려 두 단계가 한꺼번에 넘어가지 않게 0.35초 안의 두 번째 누름은 버린다(data-fast는 빼고)
 let last = -1e9;

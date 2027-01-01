@@ -29,25 +29,76 @@ async function hold(p) {
 async function inspect(p, st, tag) {
   // 운전자가 귀로만 따라올 수 있나: 고를 것, 물을 것, 밝혀진 것이 말에 들어 있고 그림 글자는 없다
   const deaf = await p.evaluate(() => { const r = rounds()[G.l], need = { ask: () => G.step === 0 ? [TWO[G.qs[G.q]][0]] : [], lieq: () => G.lq.map(q => LIES[q]), tell: () => G.k === 0 ? [LIES[G.q]] : [], gang: () => r.free ? [] : G.gq.map(q => GANG[q][1]), gask: () => G.step === 0 ? [G.cur] : [], dad: () => G.dsel == null ? G.dd.map(d => DAD[d]) : [], fool4: () => G.f4.map(q => PLACES[q][1]), last: () => G.show ? [PLACES[G.p][1]] : [], res: () => G.kind === 'miss' ? [PLACES[G.p][1], G.S[G.t]] : [], rs: () => r.mode === 'fool' ? [PLACES[G.p][1]] : [] }[G.at];
-    return [...(G.talk ? [] : ['말이 없음']), ...(need ? need().filter(x => !G.talk.includes(x)) : []), ...(/\p{Extended_Pictographic}/u.test(G.talk) ? ['그림 글자'] : [])]; });
+    return [...(G.talk || (G.at === 'peek' && G.ch === 0 && G.l === 0) ? [] : ['말이 없음']), ...(need ? need().filter(x => !G.talk.includes(x)) : []), ...(/\p{Extended_Pictographic}/u.test(G.talk) ? ['그림 글자'] : [])]; });
   ok(!deaf.length, `${tag}: 운전자에게 안 들림 ${await at(p)} ${deaf}`);
   const dim = await p.evaluate(() => [...document.querySelectorAll('button.go:not([disabled])')].filter(b => { const c = getComputedStyle(b); return c.color !== 'rgb(43, 33, 24)' || c.backgroundColor !== 'rgb(255, 215, 102)'; }).map(b => b.innerText)); ok(!dim.length, `${tag}: 주 단추 글자가 묻힘 ${dim}`);
   const s = await p.evaluate(() => {
-    const a = G.at, txt = document.body.innerText, bub = document.querySelector('.bubble')?.innerText || '';
+    const a = G.at, txt = document.body.innerText, bub = document.querySelector('.bubble')?.innerText || '', words = /귀띔|심문/.test(txt + G.talk);
     const par = G.S && G.S.length > G.who.length && a === 'ask' && G.step === 1 ? TWO[G.qs[G.q]][1 + G.pans[G.q]] : null;
     const place = G.p != null && ['peek', 'ask', 'judge', 'reveal', 'fool', 'foolg'].includes(a) ? PLACES[G.p][1] : null;
     const bt = [...document.querySelectorAll('button.go')].map(b => b.getBoundingClientRect().bottom);
-    return { a, braces: /[{}]/.test(txt), help: !!document.querySelector('[data-a=help]'), read: !!document.querySelector('[data-a=read]'), talk: !!G.talk, leakP: par && bub.includes(par), leakPlace: place && txt.includes(place), sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight, goBottom: bt.length ? Math.max(...bt) : 0, scrollY };
+    return { a, dbg: JSON.stringify([G.step, G.q, G.odd, G.who.length, G.S?.length, G.talk.length]), words, braces: /[{}]/.test(txt), help: !!document.querySelector('[data-a=help]'), read: !!document.querySelector('[data-a=read]'), talk: !!G.talk, leakP: par && bub.includes(par), leakPlace: place && txt.includes(place), sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight, goBottom: bt.length ? Math.max(...bt) : 0, scrollY };
   });
-  ok(!s.braces, `${tag} ${s.a}: 빈자리 글자`); ok(s.help, `${tag} ${s.a}: 도움 없음`); ok(!s.talk || s.read, `${tag} ${s.a}: 다시 읽기 없음`);
+  ok(!s.words, `${tag} ${s.a}: ‘귀띔·심문’ 같은 이야기 낱말이 글에 있음`); ok(!s.braces, `${tag} ${s.a}: 빈자리 글자`); ok(s.help, `${tag} ${s.a}: 도움 없음`); ok(!s.talk || s.read, `${tag} ${s.a}: 다시 읽기 없음`);
   ok(!s.leakP, `${tag} ${s.a}: 앵무새 답이 미리 보임`); ok(!s.leakPlace, `${tag} ${s.a}: 장소가 DOM에 있음`);
   ok(s.sw <= 360, `${tag} ${s.a}: 가로 넘침 ${s.sw}`);
   if (s.goBottom > 640) st.tall.add(`${tag} ${s.a}(주 단추 ${Math.round(s.goBottom)})`);
-  else if (s.sh > 641 && !['res', 'rs', 'end', 'open', 'dadg', 'judge'].includes(s.a)) st.tall.add(`${tag} ${s.a}(길이 ${s.sh})`);
+  else if (s.sh > 641 && !['res', 'rs', 'end', 'open', 'dadg', 'judge'].includes(s.a)) st.tall.add(`${tag} ${s.a}(길이 ${s.sh} ${s.dbg})`);
   const k = `${s.a}`; if (!st.shot.has(k) || (tag.startsWith('2p') && ['ask', 'judge', 'gang'].includes(s.a) && !st.shot.has(k + '2'))) {
     st.shot.add(st.shot.has(k) ? k + '2' : k); await p.screenshot({ path: path.join(OUT, `${tag.slice(0, 2)}-${s.a}.png`) });
   }
   return s.a;
+}
+
+// 화면 하나에서 누를 것을 누른다. 판이 끝나 집으로 가면 'home'
+async function step(p, a, N, opts = {}) {
+  switch (a) {
+    case 'intro': await clk(p, 'go'); break;
+    case 'rule': await clk(p, 'ok'); break;
+    case 'brief': await clk(p, await p.evaluate(() => G.first) ? 'practice' : 'deal'); break;
+    case 'practice': await clk(p, 'practiced'); break;
+    case 'peek': { const h = await hold(p), tag = opts.tag || ''; ok(h.shut, `${tag}: 손을 떼도 안 가려짐`); ok(h.inner.length > 20, `${tag}: 쪽지가 안 보임`); await clk(p, 'next'); break; }
+    case 'ask': { const g = await p.evaluate(() => ({ step: G.step, par: G.S.length > G.who.length }));
+      if (g.step === 0) await clk(p, 'count'); else if (g.step === 1) await clk(p, 'parrot');
+      else { const done = await p.evaluate(() => G.odd[G.q] != null); if (!done) await pickRand(p, 'odd'); else await clk(p, 'nextq'); } break; }
+    case 'judge': { const t = await p.evaluate(() => G.t); if (opts.catch === false) await pickRand(p, 'name'); else await clk(p, 'name', t); break; }
+    case 'reveal': await clk(p, 'rev'); break;
+    case 'last': { const sh = await p.evaluate(() => G.show); if (!sh) await clk(p, 'show'); else await clk(p, 'lres', opts.fled ? 1 : 0); break; }
+    case 'res': case 'rs': await clk(p, 'nround'); break;
+    case 'lieq': await clk(p, 'lq', Math.floor(Math.random() * 2)); break;
+    case 'tell': await clk(p, 'told'); break;
+    case 'mark': { for (let i = 0; i < N; i++) await clk(p, 'mk', i * 2 + Math.floor(Math.random() * 2)); await clk(p, 'reveal2'); break; }
+    case 'open': await clk(p, 'onext'); break;
+    case 'dad': { const s = await p.evaluate(() => G.dsel); if (s == null) await clk(p, 'dd', 0); else await clk(p, 'dend'); break; }
+    case 'dadg': { if (Math.random() < .6) await clk(p, 'dg', Math.floor(Math.random() * N)); await clk(p, 'dgo'); break; }
+    case 'gang': await (Math.random() < .5 ? clk(p, 'gq', 0) : clk(p, 'gq', 1)); break;
+    case 'gask': { const s = await p.evaluate(() => G.step);
+      if (s === 0) await clk(p, 'gcount'); else if (s === 1) await clk(p, 'gs', Math.floor(Math.random() * (N > 2 ? 3 : 2)) * (N > 2 ? 1 : 2));
+      else if (s === 2) { if (Math.random() < .6 && await p.locator('[data-a=gex]').count()) await clk(p, 'gex'); else await clk(p, 'gskip'); }
+      else await clk(p, 'gok', Math.floor(Math.random() * 2)); break; }
+    case 'fool': { const m = await p.evaluate(() => G.n); if (Math.random() < .2) await clk(p, 'fgo'); else await clk(p, 'fans', Math.floor(Math.random() * 2)); break; }
+    case 'foolg': await clk(p, 'fres', Math.random() < .5 ? 1 : 0); break;
+    case 'fool4': await clk(p, 'f4', await p.evaluate(() => G.f4[Math.floor(Math.random() * 4)])); break;
+    case 'end': await clk(p, 'toparty'); break;
+    case 'party': await clk(p, 'pnext'); break;
+    case 'award': await clk(p, 'prize', 0); break;
+    case 'prized': await clk(p, 'stop'); await p.waitForFunction(() => home); return 'home';
+    case 'lead': await clk(p, 'leadGo'); break;
+    case 'fold': await clk(p, 'fold'); break;
+    default: throw Error('모르는 화면 ' + a);
+  }
+}
+
+// 옛 판(고치기 전 빌드)의 저장: 화면 종류마다 하나씩(car/test/old-saves.json). 이어서 하기가 보이고, 이어서 페이지 오류 없이 그 파일 끝까지 간다
+async function oldSaves(browser, st) {
+  const all = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'old-saves.json'), 'utf8')).mafia, list = process.env.QUICK ? all.filter((_, i) => i % 5 === 0) : all;
+  for (const sv of list) {
+    const p = await open(browser), tag = `옛 저장 ${sv.at}`; await p.evaluate(([sv, names]) => { localStorage.clear(); localStorage.setItem('car.who', JSON.stringify(names)); if (sv.air) localStorage.setItem('car.place', '"air"'); localStorage.setItem('carmafia2.game', JSON.stringify(sv.game)); localStorage.setItem('carmafia2.seen', JSON.stringify(sv.seen)); }, [sv, ['엄마', '첫째', '둘째', '셋째'].slice(0, sv.w)]); await p.reload();
+    ok(await p.locator('[data-a=resume]').count() === 1, `${tag}: 이어서 하기가 없음`); await clk(p, 'resume'); let guard = 0;
+    while (guard++ < 600 && !(await p.evaluate(() => home))) { const a = await (sv.air || guard === 1 ? at(p) : inspect(p, st, tag));   // 저장된 첫 화면의 글은 옛 글이라 검사에서 뺀다
+      if (await step(p, a, await p.evaluate(() => G.who.length), { tag }) === 'home') break; if (p.errors.length) break; }
+    ok(!p.errors.length, `${tag}: 페이지 오류 ${p.errors[0]}`); ok(guard < 600, `${tag}: 끝나지 않음`); await p.context().close();
+  }
 }
 
 // 한 파일을 끝까지(누름만으로). opts.fled: 도둑을 맞혀도 장소를 맞혀 달아나게
@@ -63,38 +114,7 @@ async function playFile(p, ch, n, st, opts = {}) {
       const after = await p.evaluate(() => JSON.stringify([G.at, G.i, G.q, G.k, G.r])); ok(before === after, `${tag}: 새로 고침 뒤 자리가 다름 ${before} → ${after}`);
       const closed = await p.evaluate(() => { const b = document.getElementById('peek'); return !b || b.innerHTML === SHUT; }); ok(closed, `${tag}: 새로 고친 뒤 꾹 누르기가 열려 있음`);
     }
-    switch (a) {
-      case 'intro': await clk(p, 'go'); break;
-      case 'rule': await clk(p, 'ok'); break;
-      case 'brief': await clk(p, 'deal'); break;
-      case 'peek': { const h = await hold(p); ok(h.shut, `${tag}: 손을 떼도 안 가려짐`); ok(h.inner.length > 20, `${tag}: 쪽지가 안 보임`); await clk(p, 'next'); break; }
-      case 'ask': { const g = await p.evaluate(() => ({ step: G.step, par: G.S.length > G.who.length }));
-        if (g.step === 0) await clk(p, 'count'); else if (g.step === 1) await clk(p, 'parrot');
-        else { const done = await p.evaluate(() => G.odd[G.q] != null); if (!done) await pickRand(p, 'odd'); else await clk(p, 'nextq'); } break; }
-      case 'judge': { const t = await p.evaluate(() => G.t); if (opts.catch === false) await pickRand(p, 'name'); else await clk(p, 'name', t); break; }
-      case 'reveal': await clk(p, 'rev'); break;
-      case 'last': { const sh = await p.evaluate(() => G.show); if (!sh) await clk(p, 'show'); else await clk(p, 'lres', opts.fled ? 1 : 0); break; }
-      case 'res': case 'rs': await clk(p, 'nround'); break;
-      case 'lieq': await clk(p, 'lq', Math.floor(Math.random() * 2)); break;
-      case 'tell': await clk(p, 'told'); break;
-      case 'mark': { for (let i = 0; i < N; i++) await clk(p, 'mk', i * 2 + Math.floor(Math.random() * 2)); await clk(p, 'reveal2'); break; }
-      case 'open': await clk(p, 'onext'); break;
-      case 'dad': { const s = await p.evaluate(() => G.dsel); if (s == null) await clk(p, 'dd', 0); else await clk(p, 'dend'); break; }
-      case 'dadg': { if (Math.random() < .6) await clk(p, 'dg', Math.floor(Math.random() * N)); await clk(p, 'dgo'); break; }
-      case 'gang': await (Math.random() < .5 ? clk(p, 'gq', 0) : clk(p, 'gq', 1)); break;
-      case 'gask': { const s = await p.evaluate(() => G.step);
-        if (s === 0) await clk(p, 'gcount'); else if (s === 1) await clk(p, 'gs', Math.floor(Math.random() * (N > 2 ? 3 : 2)) * (N > 2 ? 1 : 2));
-        else if (s === 2) { if (Math.random() < .6 && await p.locator('[data-a=gex]').count()) await clk(p, 'gex'); else await clk(p, 'gskip'); }
-        else await clk(p, 'gok', Math.floor(Math.random() * 2)); break; }
-      case 'fool': { const m = await p.evaluate(() => G.n); if (Math.random() < .2) await clk(p, 'fgo'); else await clk(p, 'fans', Math.floor(Math.random() * 2)); break; }
-      case 'foolg': await clk(p, 'fres', Math.random() < .5 ? 1 : 0); break;
-      case 'fool4': await clk(p, 'f4', await p.evaluate(() => G.f4[Math.floor(Math.random() * 4)])); break;
-      case 'end': await clk(p, 'toparty'); break;
-      case 'party': await clk(p, 'pnext'); break;
-      case 'award': await clk(p, 'prize', 0); break;
-      case 'prized': await clk(p, 'stop'); await p.waitForFunction(() => home); return seq;
-      default: throw Error('모르는 화면 ' + a);
-    }
+    if (await step(p, a, N, opts) === 'home') return seq;
     if (p.errors.length) { ok(false, `${tag}: 페이지 오류 ${p.errors[0]}`); p.errors = []; return seq; }
   }
   ok(false, `${tag}: 끝나지 않음 (${seq.slice(-6)})`); return seq;
@@ -105,9 +125,25 @@ async function playFile(p, ch, n, st, opts = {}) {
   const st = { tall: new Set(), shot: new Set() };
 
   // 1. 빈 저장에서 첫 비밀 화면까지 누름 4번 이하
-  { const p = await open(browser); let c = 0; await p.click('[data-a=begin]'); c++; await clk(p, 'go'); c++;
-    while ((await at(p)) !== 'peek') { const a = await at(p); await clk(p, a === 'rule' ? 'ok' : 'deal'); c++; if (c > 8) break; }
-    ok(c <= 4, `1: 첫 비밀 화면까지 누름 ${c}번`); await p.context().close(); }
+  // 누름은 셋 이하(시작, 연습, 다 했어요), 글 화면은 설명 한 장과 연습 한 장
+  { const p = await open(browser); let c = 0, screens = []; await p.click('[data-a=begin]'); c++;
+    while ((await at(p)) !== 'peek') { const a = await at(p); screens.push(a); await clk(p, a === 'brief' ? 'practice' : a === 'practice' ? 'practiced' : 'go'); c++; if (c > 8) break; }
+    ok(c <= 3 && screens.join() === 'brief,practice', `1: 첫 비밀 화면까지 누름 ${c}번 ${screens}`);
+    await p.context().close(); }
+
+  // 6-6: 처음 켠 폰의 첫 사건. 설명 한 장(쪽지 셋, 장소는 예시)과 연습(비밀 없음), 쪽지 위 잡담·앵무새 지목 없음, 쪽지가 할 일을 말함
+  { const q = await open(browser), R = await q.evaluate(() => {
+      const R = {}; home = false; who = ['엄마', '첫째']; seen = []; begin(0);
+      R.at1 = G.at; R.first = G.first; R.notes = document.querySelectorAll('.notes i').length === 3 && /❓/.test(app.innerText); R.says = /도둑의 쪽지에만 어딘지 안 적혀/.test(G.talk) && /앵무새 두말이/.test(G.talk);
+      R.text1 = app.innerText.replace(/\s/g, '').length; R.noPlace1 = !app.innerHTML.includes(PLACES[G.p][1]) && !app.innerHTML.includes(PL(G.p));
+      A.practice(); R.at2 = G.at; R.noPlace2 = !app.innerHTML.includes(PLACES[G.p][1]) && /신발을 신었나, 벗었나/.test(app.innerText); R.text2 = app.innerText.replace(/\s/g, '').length; R.learned0 = seen.includes('thief');
+      A.practiced(); R.at3 = G.at; R.idle = G.talk; R.learned = seen.includes('thief'); R.pacc = G.pacc;
+      const th = secret(G.t), inn = secret(G.t === 0 ? 1 : 0); R.th = /네가 도둑!/.test(th) && /눈치껏/.test(th) && !th.includes(PLACES[G.p][1]) && /첫 질문의 답은/.test(th); R.inn = inn.includes(PLACES[G.p][1]) && /첫 질문의 답은/.test(inn); R.same = (th.match(/<span/g) || []).length === (inn.match(/<span/g) || []).length;
+      A.next(); R.idle2 = G.talk; go('brief', {}, ''); seen = []; G.first = false; // 둘째 사건부터는 잡담이 있다
+      G.l = 1; START.thief(rounds()[1]); A.deal(); R.idleLater = G.talk; return R; });
+    ok(R.at1 === 'brief' && R.first && R.notes && R.says, `6-6: 설명 한 장(쪽지 셋·앵무새) ${JSON.stringify([R.at1, R.first, R.notes, R.says])}`); ok(R.noPlace1 && R.noPlace2, '6-6: 설명·연습 화면에 실제 장소가 있음');
+    ok(R.at2 === 'practice' && !R.learned0 && R.at3 === 'peek' && R.learned, `6-6: 연습 뒤 쪽지 ${R.at2} ${R.at3}`); ok(R.idle === '' && R.idle2 === '' && R.idleLater !== '', `6-6: 첫 사건은 쪽지 위 잡담 없음, 다음 사건엔 있음 (${R.idle}|${R.idle2}|${R.idleLater})`);
+    ok(R.pacc == null, '6-6: 첫 사건에서 앵무새가 누굴 짚음'); ok(R.th && R.inn && R.same, `6-6: 쪽지 글 ${R.th} ${R.inn} ${R.same}`); ok(R.text1 + R.text2 <= 240, `6-6: 글 두 장이 ${R.text1 + R.text2}자`); await q.context().close(); }
 
   // 2·3·4명 × 다섯 파일. 3명은 읽어 주기 없는 폰으로, 2명은 새로 고침을 섞어서
   for (const n of process.env.QUICK ? [] : [2, 3, 4]) {
@@ -121,14 +157,15 @@ async function playFile(p, ch, n, st, opts = {}) {
     await p.context().close();
   }
 
+  await oldSaves(browser, st);
   const p = await open(browser);
   // 5. 60초를 두어도 저절로 바뀌지 않는다
-  await p.click('[data-a=begin]'); await clk(p, 'go'); await clk(p, 'ok'); await clk(p, 'deal'); await hold(p); await clk(p, 'next');
+  await p.click('[data-a=begin]'); await clk(p, 'practice'); await clk(p, 'practiced'); await hold(p); await clk(p, 'next');
   { const h1 = await p.evaluate(() => app.innerHTML); await p.waitForTimeout(process.env.QUICK ? 1000 : 60000); ok(h1 === await p.evaluate(() => app.innerHTML), '5: 60초 뒤 화면이 바뀜'); }
 
   // 6·7. 도움: 새로 하기는 별을 바꾸지 않고, 공개 화면에는 없다 / 이름을 빼고 더하고 잇기
   await p.reload(); await clk(p, 'resume');
-  const toAsk = async () => { for (let k = 0; k < 12 && (await at(p)) !== 'ask'; k++) { const a = await at(p); if (a === 'peek') { await hold(p); await clk(p, 'next'); } else if (a === 'brief') await clk(p, 'deal'); else break; } };
+  const toAsk = async () => { for (let k = 0; k < 12 && (await at(p)) !== 'ask'; k++) { const a = await at(p); if (a === 'peek') { await hold(p); await clk(p, 'next'); } else if (a === 'brief') await clk(p, await p.evaluate(() => G.first) ? 'practice' : 'deal'); else if (a === 'practice') await clk(p, 'practiced'); else break; } };
   await toAsk(); ok((await at(p)) === 'ask', '6: ask까지 못 감 ' + await at(p));
   await p.evaluate(() => { G.star = { 탐정: 1 }; save('game', G); });
   { const before = await p.evaluate(() => JSON.stringify([G.star, G.win, G.tot, G.lean, G.l]));
@@ -170,7 +207,7 @@ async function playFile(p, ch, n, st, opts = {}) {
         if (n === 2) for (let q = 0; q < 3; q++) { const k = G.qs[q], want = mode === 'odd' || G.t !== par ? ans(G.pl[par] ?? G.p, k) : (ans(G.dec, k) ?? G.pans[q]); if (G.pans[q] !== want || (G.t === par && mode === 'thief' && G.dec === G.p)) R.par.push(mode + n); }
         const len = new Set(G.S.map((_, j) => j).filter(j => j < G.who.length).map(j => (secret(j).match(/<span/g) || []).length));
         if (len.size !== 1) R.cards.push('줄 수 ' + mode + n);
-        if (G.hint) for (let j = 0; j < G.who.length; j++) if (!secret(j).includes(TWO[G.qs[0]][0].slice(0, 4))) R.cards.push('귀띔 없음');
+        if (G.hint) for (let j = 0; j < G.who.length; j++) if (!secret(j).includes('첫 질문의 답은') || /귀띔/.test(secret(j))) R.cards.push('첫 질문의 답 없음');
         if (mode === 'odd') for (let j = 0; j < G.who.length; j++) if (/도둑/.test(secret(j))) R.cards.push('쪽지에 도둑');
         G.prev = G.t;
       } }
@@ -235,6 +272,8 @@ async function playFile(p, ch, n, st, opts = {}) {
     const R = await q.evaluate(() => { const R = {}, at = (n, ch, l) => { home = false; who = ['엄마', '첫째', '둘째', '셋째'].slice(0, n); seen = Object.keys(RULE); begin(ch); G.l = l; };
       // 앵무새가 “아닙니다”라고 한 사람을 도둑이라고 이르지 않는다
       R.wit = 0; for (let i = 0; i < 300; i++) { at(2, 0, 1); G.lean = -2; hunt(rounds()[1]); if (G.wit == null || G.pacc === G.wit || G.pacc == null) R.wit++; }
+      // 질문이 끝나면 판결 글에 목격담(있으면)과 앵무새의 지목(있으면)이 붙는다
+      R.accuse = 0; for (let i = 0; i < 200; i++) { at(2, 0, 1); G.lean = -2; hunt(rounds()[1]); G.odd = [0, 0, 0]; G.q = 2; A.nextq(); if ((G.wit != null && !G.talk.includes('제가 봤습니다')) || (G.pacc != null && !G.talk.includes(G.S[G.pacc])) || !G.talk.includes('질문이 끝났습니다')) R.accuse++; }
       // 공개하던 중에 이름을 바꾸고 이으면 그 판을 다시 세지 않는다. 이름을 고쳐도 별은 따라간다
       at(3, 1, 0); START.lie(); G.q = 0; G.guess = [0, 0, 0]; A.reveal2(); G.star = { 엄마: 2 }; G.who = ['어머니', '첫째', '둘째']; redo(); R.open = G.l === 1 && G.tot === 1; R.star = G.star['어머니'] === 2 && !G.star['엄마'];
       G.star = { 첫째: 1, 둘째: 2 }; G.who = ['어머니', '둘째', '셋째']; redo(); R.keep = G.star['둘째'] === 2 && !G.star['셋째'];
@@ -245,12 +284,18 @@ async function playFile(p, ch, n, st, opts = {}) {
       at(2, 0, 1); hunt(rounds()[1]); G.t = 2; G.pick = 0; A.rev(); R.bye = !/두말이, 달아나기/.test(G.talk) && /저였습니다/.test(G.talk);
       R.end = !/못 찾/.test(FILES[3].end.join()) && !/^하나는 맞/.test(FILES[4].end[1]) && !/끝까지 모르/.test(FILES[4].end[2]);
       return R; });
-    ok(R.wit === 0, `목격담과 이르기가 어긋남 ${R.wit}`); ok(R.open, '공개 중에 이름을 바꾸면 판을 다시 셈'); ok(R.star && R.keep, `이름을 고치면 별이 사라짐 ${R.star} ${R.keep}`); ok(!R.dad && !R.fq, `저장이 막히면 같은 것이 나옴 ${R.dad} ${R.fq}`); ok(R.bye, '앵무새에게 떠나는 말을 시킴'); ok(R.end, '끝 글이 결과와 어긋남');
+    ok(R.accuse === 0, `판결 글에 목격담·지목이 빠짐 ${R.accuse}`); ok(R.wit === 0, `목격담과 이르기가 어긋남 ${R.wit}`); ok(R.open, '공개 중에 이름을 바꾸면 판을 다시 셈'); ok(R.star && R.keep, `이름을 고치면 별이 사라짐 ${R.star} ${R.keep}`); ok(!R.dad && !R.fq, `저장이 막히면 같은 것이 나옴 ${R.dad} ${R.fq}`); ok(R.bye, '앵무새에게 떠나는 말을 시킴'); ok(R.end, '끝 글이 결과와 어긋남');
     // 옛 판의 저장: 모자란 것, 모르는 화면, 깨진 것. 이어서 하기가 없고 새로 시작된다
-    for (const g of ['{"at":"ask","who":["엄마","첫째"],"ch":0,"l":0,"star":{}}', '{"at":"없는화면"}', '{"at":"judge"}', '7', '{깨짐']) { await q.evaluate(g => localStorage.setItem(KEY + 'game', g), g); await q.reload(); ok(await q.locator('[data-a=resume]').count() === 0, `옛 저장이 남음 ${g}`); await clk(q, 'begin'); ok((await at(q)) === 'intro', '옛 저장 뒤 시작 안 됨'); }
-    await q.evaluate(() => { finish(); }); await q.reload(); ok(/^[1-5]번 파일 /.test(await q.locator('[data-a=begin]').first().innerText()), '첫 단추가 “1번 파일”이 아님');
+    for (const g of ['{"at":"ask","who":["엄마","첫째"],"ch":0,"l":0,"star":{}}', '{"at":"없는화면"}', '{"at":"judge"}', '7', '{깨짐']) { await q.evaluate(g => localStorage.setItem(KEY + 'game', g), g); await q.reload(); ok(await q.locator('[data-a=resume]').count() === 0, `옛 저장이 남음 ${g}`); await clk(q, 'begin'); ok((await at(q)) === 'brief', '옛 저장 뒤 시작 안 됨'); }
+    await q.evaluate(() => { finish(); }); await q.reload(); ok((await q.locator('[data-a=begin]').first().innerText()) === '시작', '처음 켠 폰의 첫 단추가 “시작”이 아님');
     ok(!q.errors.length, `검수 중 오류 ${q.errors[0]}`); await q.context().close();
   }
+  // 쉽게 고친 뒤의 마지막 검수: 운전자가 첫 글에서 할 일을 듣는다, 첫 답의 조사, 도장이 찍힐 때 옆으로 밀리지 않음
+  { const q = await open(browser), r = await q.evaluate(() => { const o = { bad: [] }; home = false; seen = []; who = ['엄마', '첫째', '둘째']; begin(0); o.talk = G.talk;
+      for (let i = 0; i < 80; i++) { begin(0); const t = secret(0); if (/(다|공짜|또)”이에요|(줄|늘|붕|손|방|물|음)”예요/.test(t)) o.bad.push(t.match(/첫 질문.*?</)[0]); } return o; });
+    ok(/탐정님, 도둑을 찾/.test(r.talk) && r.talk.length <= 110, `첫 글에 탐정의 일이 없거나 김(${r.talk.length}) ${r.talk}`); ok(!r.bad.length, `첫 답의 조사 ${r.bad[0]}`);
+    await q.emulateMedia({ reducedMotion: 'no-preference' }); await q.setViewportSize({ width: 320, height: 568 });
+    const w = await q.evaluate(() => { fin('한패 들통!', '가'); return document.documentElement.scrollWidth; }); ok(w <= 320, `도장이 찍힐 때 가로 넘침 ${w}`); await q.context().close(); }
   // 작은 폰, 누인 폰, 글자를 키운 폰(이름은 가장 넓은 여덟 글자)
   for (const [w, h, k, wide] of [[320, 568, 1, 0], [740, 360, 1, 0], [360, 640, 1.3, 1], [320, 568, 1.3, 1]]) {
     const q = await open(browser); await q.setViewportSize({ width: w, height: h });

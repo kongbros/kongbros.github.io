@@ -1,6 +1,6 @@
 // 발연기 극장: 화면과 흐름. 글·그림·셈은 data.js, 규칙과 상태표는 docs/design2.md 3절, 뼈대 쓰는 법은 docs/quiet-api.md.
 const q = s => document.querySelector(s), sh = ch => ch < 5 ? SHOWS[ch] : MIX, KINDS = ['base', 'prop', 'dark', 'one'];
-const r1 = v => Math.round(v * 10) / 10, SHUT = '<span>꾹 눌러서 대본 보기</span>';
+const r1 = v => Math.round(v * 10) / 10, SHUT = '<span>꾹 누르고 다시 봐요</span>';
 const FEET = [0, 1], CURTAIN_UP = 'translateY(-270px)';
 
 // =============================================================== 무대 그림 (SVG는 한 번 짓고, 걸음마다 transform과 다리 d만 고친다)
@@ -111,6 +111,7 @@ let toyHop = false;
 function toyOn(el) {
   const svg = el.querySelector('svg'), say = el.querySelector('.say'), kit = makeStage(svg, { kind: 'base', ch: 0, pad: 90, up: 1, pups: [{ a: ACTORS[load('toyActor', 0) % ACTORS.length], x: 150 }] }), u = kit.pups[0], p = u.p;
   let at = load('learnAt', 0), n = 0, stop = null, j0 = 0, x0 = null, tap = null, tip = null;
+  if (!at) shoeHands(svg);
   if (!at) { tip = svg.querySelector('.ov'); tip.innerHTML = '<circle class="tip" cx="136" cy="262" r="18"/><circle class="tip" cx="164" cy="262" r="18" style="animation-delay:.5s"/>'; }
   const tell = () => { say.textContent = at < LEARN.length ? LEARN[at].say : '다 했어요! ' + ACTOR_TIP; say.classList.toggle('done', at >= LEARN.length); say.classList.toggle('squat', LEARN[at]?.do === 'squat'); };
   const did = { drag: () => p.f.some((f, i) => Math.abs(f.x - x0[i]) > 60), kick: () => p.f.some(f => f.y < FLOOR - 60), squat: () => p.under >= 25, jump: () => p.jumps > j0, split: () => Math.abs(p.f[0].x - p.f[1].x) >= 150 };
@@ -122,6 +123,11 @@ function toyOn(el) {
   });
   j0 = p.jumps; x0 = p.f.map(f => f.x); tell(); window.toy = { kit, hd, get at() { return at; } };
   if (!toyHop) { toyHop = true; p.f.forEach(f => { f.vy = -7; f.y -= 1; }); run(); }     // 처음 한 번 폴짝 인사
+}
+// 손가락 본보기: 두 손가락이 신발 두 짝을 끈다. 무대·인형 위에 덮는 판은 손을 안 받고, 처음 손을 대면 걷힌다(타이머 없음)
+function shoeHands(svg, xs = [136, 164]) {      // xs: 신발 자리(무대 너비 360)
+  const r = svg.getBoundingClientRect(), pr = svg.parentElement.getBoundingClientRect(), ov = document.createElement('div'); ov.style.cssText = `position:absolute;pointer-events:none;left:${r.left - pr.left}px;top:${r.top - pr.top}px;width:${r.width}px;height:${r.height}px`; svg.parentElement.append(ov);
+  handShow(ov, xs.map((x, i) => [[x / 3.6, 62], [x / 3.6 + (xs.length < 2 || i ? 12 : -12), 48]])); svg.addEventListener('pointerdown', () => ov.remove(), { once: true });
 }
 const toyHtml = () => '<svg id="toySvg" class="stg toysvg"></svg><div class="say" id="say"></div>';
 
@@ -137,27 +143,27 @@ const second = () => {      // 두 짝의 둘째 배우. 3명이 나란히면 �
 };
 const names = l => l.length > 1 ? josa(l[0], '과', '와') + ' ' + l[1] : l[0];
 function pickSet(kind) {      // 맞힐 사람의 lv로 묶음(h)을 고른다. 한 공연에 같은 묶음은 두 번 안 나온다
-  const list = SETS[kind], low = Math.min(...G.S[1 - G.A].map(i => G.lv[who[i]] ?? 1)), want = G.ch === 0 && G.r < 2 ? 1 : low === 0 ? 1 : low === 2 ? 2 : 1 + rnd(2);
-  const fresh = i => !G.used.includes(kind + i);
-  for (const ok of [i => list[i].h === want && fresh(i), fresh, () => true]) { try { return draw('set.' + kind, list.length, ok); } catch {} }
+  const list = SETS[kind], low = Math.min(...G.S[1 - G.A].map(i => G.lv[who[i]] ?? 1)), want = G.ch === 0 ? 1 : low === 0 ? 1 : low === 2 ? 2 : 1 + rnd(2);
+  const fresh = i => !G.used.includes(kind + i), kid = i => G.ch !== 0 || list[i].kid;      // 1공연은 kid 묶음만
+  for (const ok of [i => list[i].h === want && kid(i) && fresh(i), i => kid(i) && fresh(i), fresh, () => true]) { try { return draw('set.' + kind, list.length, ok); } catch {} }
 }
 function startAct() {
   const kind = G.ch === 4 ? 'duet' : G.ch === 5 ? KINDS[draw('mixkind', 4)] : sh(G.ch).kind, aisle = G.seat === 'aisle', S = sides(G.r), A = who.length === 3 && !aisle ? 0 : (G.r + G.f) % 2;
   Object.assign(G, { kind, S, A }); const k = pickSet(kind); G.used.push(kind + k);
-  let order; do order = mixUp([0, 1, 2, 3, 4, 5]); while (order.every((v, i) => v === i));      // 고르기 차례는 대본과 다르다
+  const a = rnd(6), shown = G.ch === 0 ? [a, ...mixUp([0, 1, 2, 3, 4, 5].filter(i => i !== a)).slice(0, 3)] : [0, 1, 2, 3, 4, 5];      // 1공연은 보기 넷
+  let order; do order = mixUp(shown); while (order.every((v, i) => v === shown.slice().sort()[i]));      // 고르기 차례는 대본과 다르다
   const actor = draw('actor', ACTORS.length);
-  Object.assign(G, { k, a: rnd(6), order, actor, actor2: (actor + 3) % ACTORS.length, prop: SETS[kind][k].prop || null, rec: null, rec2: null, view: aisle ? 0 : 1, pick: null, tries: 0, autoplay: 0, say: '', peeked: 0 });
-  const rk = ruleNext(keysOf(kind)); rk ? go('rule', { rk }) : afterRule();
+  Object.assign(G, { k, a, order, actor, actor2: (actor + 3) % ACTORS.length, prop: SETS[kind][k].prop || null, rec: null, rec2: null, view: aisle ? 0 : 1, pick: null, tries: 0, autoplay: 0, say: '', peeked: 0 });
+  go('script');
 }
-const afterRule = () => G.r === 0 && !G.warmed && load('learnAt', 0) < LEARN.length ? go('warm', { warmed: 1 }) : go('script');
 function redo() {      // 이 막을 새 대본으로. 사람이나 자리가 바뀌어 이을 때도 온다
   G.who = [...who]; G.n = actsOf(G.ch);
   if (G.at === 'award') return toAward(); if (G.at === 'last') return G.ls === 'd' ? go('last', { dn: 0, dr: [] }) : go('last');      // 상과 춤은 지금 사람들로 다시
-  if (['intro', 'call', 'end', 'open'].includes(G.at)) return go(G.at);
-  if (G.at === 'warm') G.warmed = 0; if (G.r >= G.n) return toEnd(); startAct();
+  if (['call', 'end', 'open'].includes(G.at)) return go(G.at);
+  if (G.r >= G.n) return toEnd(); startAct();
 }
 function begin(ch) {
-  G = { ...crewNow(), who: [...who], ch, f: first(), r: 0, come: 0, lv: load('lv', {}), acts: [], used: [], passes: 0, n: actsOf(ch) }; go('intro');
+  G = { ...crewNow(), who: [...who], ch, f: first(), r: 0, come: 0, lv: load('lv', {}), acts: [], used: [], passes: 0, n: actsOf(ch) }; startAct();
 }
 
 // =============================================================== 점수와 상
@@ -192,11 +198,12 @@ function toEnd() {
 const footHint = () => {      // 한 편이 둘이면 왼발·오른발을 한 짝씩 맡고 막마다 바꾼다. 한 발 공연은 번갈아 한 사람이
   const [x, y] = G.kind === 'duet' && G.rec ? second() : cast(); if (!y) return G.kind === 'one' && G.S[G.A].length > 1 ? `이번 발은 ${josa(x, '이에요', '예요')}. ` : ''; return `${josa(x, '은', '는')} 왼발, ${josa(y, '은', '는')} 오른발을 맡아요. `;
 };
-const hdr = () => top_(`${G.r + 1}/${G.n}막`, `<span>손님 ${G.come} · 목표 ${goal()[0]}</span>`);
+const hdr = () => top_(`${G.r + 1}/${G.n}`, `<span>${dotRow(Math.min(G.come, goal()[0]), goal()[0], '👥')}</span>`);
 const sceneHtml = () => {
-  const duet = G.kind === 'duet', s = SETS[G.kind][G.k].s, others = s.map((_, i) => i).filter(i => i !== G.a).map(i => sceneText(i));
-  return `<small class="soft">${esc(team(G.S[G.A]))}만 봐요</small><b class="sec">${esc(sceneText(G.a))}</b>${duet ? `<span class="role">${esc(s[G.a][1])}</span>` : ''}<small class="soft">상대는 이 가운데서 골라요</small><span class="oth">${others.map(esc).join(' · ')}</span>`;
+  const duet = G.kind === 'duet', s = SETS[G.kind][G.k].s, others = G.order.filter(i => i !== G.a).map(i => sceneText(i));      // 헷갈리는 것 = 상대가 고를 보기
+  return `<b class="sec">${esc(sceneText(G.a))}</b>${duet ? `<span class="role">${esc(s[G.a][1])}</span>` : ''}<small class="soft oth">헷갈리는 것: ${others.map(esc).join(' · ')}</small>`;
 };
+const ruleTip = () => G.kind !== 'base' && RULES[G.kind]?.tip ? tipOnce(G.kind, RULES[G.kind].tip) : '';      // 새 규칙은 카드 대신 그 자리에서 한 줄, 처음 한 번만
 const hasSecret = () => G.at === 'script' || G.at === 'stage' && !G.rec;
 const secret = i => G.S[G.A].includes(i) ? (G.peeked = 1, sceneHtml()) : '<span>연기하는 사람만 봐요</span>';
 const canRedo = () => ['script', 'stage', 'check', 'pick', 'role'].includes(G.at);
@@ -210,36 +217,34 @@ const boxSvg = ch => {      // 신발 상자 극장. 공연마다 조금씩 커�
   const k = .74 + (ch % 5) * .065; return `<svg viewBox="0 0 316 170"><g transform="translate(158 166) scale(${k}) translate(-158 -166)"><path d="M28 34H288V166H28Z" fill="#8c6a44"/><path d="M42 46H274V156H42Z" fill="#33101a"/><clipPath id="bx"><path d="M42 20H274V156H42Z"/></clipPath><g clip-path="url(#bx)">${[ch, ch + 2, ch + 4].map((a, i) => `<g transform="translate(${95 + i * 63} 158) scale(.72)">${ACTORS[a % 6].svg}</g>`).join('')}</g><path d="M42 46H274V60Q255 74 235 60Q216 74 197 60Q177 74 158 60Q139 74 119 60Q100 74 81 60Q61 74 42 60Z" fill="#7a1f2b"/><path d="M20 10H296V36H20Z" fill="#a67f54"/><path d="M20 36H296" stroke="#6b4a36" stroke-width="3"/></g></svg>`;
 };
 const V = {
-  intro: () => { const s = sh(G.ch), [a, b] = goal(); return `${top_(s.name)}<div class="boxpic">${boxSvg(G.ch)}</div><h2>${s.pic} ${s.name} <small>· ${s.box}</small></h2>${s.intro.split('\n').map(t => `<p>${esc(t)}</p>`).join('')}<p class="note">${G.n}막. 손님 ${a}명이 오면 성공이에요. ${b}명이면 객석이 꽉 찼다고 해요.</p>${btn('intro', s.go, { c: 'go push' })}`; },
-  rule: () => ruleScreen(G.rk),
-  warm: () => `${top_('몸풀기')}<div id="toy" class="toy">${toyHtml()}</div><p class="soft small center">신발을 끌어 보며 손에 익혀요. 연기에 쓰는 몸짓이에요.</p>${btn('warmed', '됐어요', { c: 'go push' })}`,
-  script: () => { const near = G.seat !== 'aisle'; return `${hdr()}<h2 class="center">이번 배우는 ${esc(names(cast()))}</h2><p class="center">${esc(near ? josa(team(G.S[1 - G.A]), '은', '는') + ' 잠깐 눈을 감아요.' : '건너편에는 안 보이게 해요.')}</p><button class="peek" id="box" aria-label="꾹 누르면 대본이 보여요">${SHUT}</button><p class="soft small center">꾹 누르는 동안만 보여요</p>${btn('toStage', '무대로', { c: 'go push', id: 'toStage', off: !G.peeked })}`; },
+  script: () => { const a = names(cast()), other = G.seat !== 'aisle' ? josa(team(G.S[1 - G.A]), '은', '는') : '건너편은'; return `${hdr()}<p class="center ask"><b>${esc(josa(a, '이', '가'))}</b> 연기해요. ${esc(other)} 보지 않아요.</p>${ruleTip()}${peekPad(a)}${btn('toStage', '무대로', { c: 'go push', id: 'toStage', off: !G.peeked })}`; },
   stage: () => {
     const aisle = G.seat === 'aisle', duet2 = G.kind === 'duet' && G.rec, mate = team(G.S[1 - G.A]);
-    return `${hdr()}<svg id="stage" class="stg"></svg><div class="bar"><i id="bar"></i></div><p id="hint" class="center">${esc(footHint() + (aisle ? '신발을 만지며 연습해요. 다 됐으면 [녹화]를 눌러요.' : duet2 ? '신발을 짚으면 둘 다 처음부터 시작해요.' : `${josa(mate, '을', '를')} 톡톡 쳐서 눈을 뜨게 해요. 신발을 짚으면 막이 올라가요.`))}</p>
+    return `${hdr()}<div class="stbox" id="stbox"><svg id="stage" class="stg"></svg></div><div class="bar"><i id="bar"></i></div><p id="hint" class="center">${esc(footHint() + (aisle ? '신발을 만지며 연습해요. 다 됐으면 [녹화]를 눌러요.' : duet2 ? '신발을 짚으면 둘 다 처음부터 시작해요.' : `${josa(mate, '을', '를')} 불러요. 신발에 손가락을 대면 시작! 10초.`))}</p>
       ${aisle && !duet2 ? `<div class="row"><button class="peek mini" id="box">${SHUT}</button>${btn('rec', '녹화', { c: 'go', id: 'recBtn' })}</div>` : aisle ? btn('rec', '녹화', { c: 'go', id: 'recBtn' }) : ''}${btn('stop', '끝', { now: 1, c: 'alt', id: 'endBtn', off: 1 })}`;
   },
   check: () => `${hdr()}<div class="stw"><svg id="stage" class="stg"></svg>${btn('replay', '다시 보기', { c: 'again', fast: 1 })}</div><p class="center">마음에 들면 건너편에 보내요.</p>${btn('send', '이걸로 보낸다', { c: 'go push' })}${G.tries < 1 ? btn('retry', '한 번만 다시', { c: 'alt' }) : ''}`,
   pick: () => {
     const aisle = G.seat === 'aisle', fresh = aisle && G.view < 1, left = 1 + AGAIN - G.view, pf = G.S[G.A];
-    return `${hdr()}${fresh ? handTo(G.S[1 - G.A]) : ''}${aisle && G.lastLine && G.r ? `<p class="soft small center">${esc(G.lastLine)}</p>` : ''}${aisle ? '' : `<p class="soft small center">이제 ${esc(josa(team(pf), '은', '는'))} 달걀처럼 얼굴을 굳혀요.</p>`}
+    return `${hdr()}${fresh ? handTo(G.S[1 - G.A]) : ''}${aisle && G.lastLine && G.r ? `<p class="soft small center">${esc(G.lastLine)}</p>` : ''}<p class="center ask"><b>${esc(josa(team(G.S[1 - G.A]), '이', '가'))}</b> 골라요. 무슨 장면이었을까요?</p><p class="soft small center">${esc(josa(team(pf), '은', '는'))} 모른 척!</p>
       <div class="stw"><svg id="stage" class="stg"></svg>${fresh ? btn('look', '막을 올린다', { c: 'go mid' }) : left > 0 ? btn('again', `다시 보기 ${left}`, { c: 'again', fast: 1 }) : ''}</div>
       <div class="opts">${G.order.map(i => btn('opt', esc(sceneText(i)), { c: 'opt' + (G.pick === i ? ' on' : ''), i, off: fresh, fast: 1 })).join('')}</div>${btn('sure', '이 장면이다!', { id: 'sure', off: G.pick == null })}`;
   },
   role: () => `${hdr()}<div class="boxpic lit">${actorSvg(G.actor2)}</div><p class="center">이번에는 ${esc(names(second()))} 차례. 맡은 역할은</p><h2 class="center big2">${esc(SETS.duet[G.k].s[G.pick][2])}</h2><p class="soft center">앞사람 옆에서 함께 연기해요. 맞았는지는 아직 비밀이에요.</p>${btn('toStage2', '무대로', { c: 'go push' })}`,
   open: () => {
     const e = G.acts.at(-1), s = SETS[e.kind][e.k].s, duet = e.kind === 'duet', ok = e.pick === e.a;
-    return `${hdr()}<p class="verdict${ok ? '' : ' no'}">${ok ? (e.first ? '첫눈에 통했다!' : '다시 보고 통했다!') : duet ? '연극이 둘이 됐다!' : '엉뚱한 연극이 됐다!'} <b>손님 +${e.come}</b></p><h2 class="ttl">〈${esc(duet ? s[e.a][0] : s[e.a])}〉</h2>
+    return `${hdr()}<p class="verdict${ok ? '' : ' no'}">${ok ? (e.first ? '맞혔다!' : '다시 보고 맞혔다!') : duet ? '연극이 둘이 됐다!' : '엉뚱한 연극이 됐다!'} <b>손님 +${e.come}</b></p><h2 class="ttl">〈${esc(duet ? s[e.a][0] : s[e.a])}〉</h2>
       ${ok ? (duet ? `<p class="soft small center">${esc(s[e.a][1])} + ${esc(s[e.a][2])}</p>` : '') : `<p class="soft small center">${duet ? `대본: ${esc(s[e.a][0])} / ${esc(names(e.Q))}의 생각: ${esc(s[e.pick][0])}` : `${esc(names(e.Q))} 눈에는: ${esc(s[e.pick])}`}</p>`}
       <svg id="stage" class="stg low"></svg><div class="crit"><svg viewBox="-56 -52 120 90">${CRITIC(false)}</svg><p>${esc(G.say)}</p></div>
       <div class="guests">${guestSvg(G.come, G.come - e.come, 20)}</div>${btn('next', G.r + 1 < G.n ? '다음 막' : '커튼콜', { c: 'go push' })}`;
   },
   call: () => `${top_('커튼콜')}<h2 class="ttl" id="ctitle"></h2><svg id="stage" class="stg"></svg><p id="cwho" class="center soft"></p><p class="center small soft">무대를 톡 누르면 다음 막으로 넘어가요.</p>${btn('skip', '건너뛰기', { c: 'alt push', id: 'skipBtn' })}`,
   end: () => {
-    const s = sh(G.ch), [a, b] = goal(), aisle = G.seat === 'aisle';
-    return `${top_(s.name)}${G.sh_end ? handTo(sides(0)[1]) : ''}${stamp(['꽉 찼다!', '성공!', '썰렁했다'][G.k], G.k === 2)}<div class="guests">${guestSvg(Math.min(G.come, 39), 99)}</div>
-      <dl class="tally"><div><dt>손님</dt><dd>${G.come}명</dd></div><div><dt>성공 목표</dt><dd>${a}명</dd></div><div><dt>꽉 찬 객석</dt><dd>${b}명</dd></div></dl>
-      <p>${esc(s.end[G.k])}</p>${s.clue ? `<p class="note">${esc(s.clue)}</p>` : ''}${btn(G.ch === 4 ? 'toLast' : 'toAward', G.ch === 4 ? '마지막 이야기' : '상 받기', { c: 'go push' })}${aisle && !G.sh_end ? btn('share', '건너편에도 보여 주기', { c: 'alt' }) : ''}`;
+    const s = sh(G.ch), [a, b] = goal(), aisle = G.seat === 'aisle', won = G.k < 2, toL = G.ch === 4, tale = `<p class="note">${s.intro.split('\n').map(esc).join('<br>')}</p>`, clue = s.clue ? `<p class="note">${esc(s.clue)}</p>` : '';
+    return `${top_(`${s.pic} ${s.name}`)}${G.sh_end ? handTo(sides(0)[1]) : ''}${winHead(won, `손님 ${a - G.come}명 모자라요`)}${G.k === 1 ? '' : stamp(G.k ? '썰렁했다' : '꽉 찼다!', G.k === 2)}<div class="guests">${guestSvg(Math.min(G.come, 39), 99)}</div>
+      <dl class="tally"><div><dt>손님</dt><dd>${G.come}명</dd></div><div><dt>성공 목표</dt><dd>${a}명</dd></div>${won ? `<div><dt>꽉 찬 객석</dt><dd>${b}명</dd></div>` : ''}</dl>
+      ${endBtns(won, toL ? 'toLast' : 'toAward', 'again1', toL ? '마지막 이야기' : '상 받기')}${aisle && !G.sh_end ? btn('share', '건너편에도 보여 주기', { c: 'alt' }) : ''}
+      ${won ? tale + `<p>${esc(s.end[G.k])}</p>` + clue : `<p>${esc(s.end[G.k])}</p><details class="chs"><summary>이야기 읽기</summary>${tale}${clue}</details>`}`;      // 지면 얼른 다시 하게 이야기는 접어 둔다
   },
   last: () => {
     const [i, j] = dancePairs()[G.dn || 0] || [0, 0], art = right => `<svg class="pair" viewBox="0 0 260 96"><g transform="translate(70 58)">${CRITIC(false)}</g>${right ? `<g transform="translate(190 58)">${CRITIC(true)}</g>` : '<path d="M164 86V70H216V86M170 70H210" stroke="#6b4a36" stroke-width="8" fill="none"/><path d="M168 66H212M176 66V44H204V66" stroke="#d4bfa2" stroke-width="4" fill="#3a2a30"/>'}</svg>`, line = (t, b) => `<div class="story">${esc(t)}</div>${btn('lnext', b, { c: 'go push' })}`;
@@ -254,9 +259,6 @@ const dancePairs = () => who.length === 2 ? (G.seat === 'aisle' ? [[0, 0]] : [[0
 // =============================================================== 단추
 const next = () => { if (G.r + 1 < G.n) { G.r++; startAct(); } else go('call'); };
 const A = {
-  intro: () => startAct(),
-  ruled() { learn([G.rk]); const rk = ruleNext(keysOf(G.kind)); rk ? go('rule', { rk }) : afterRule(); },
-  warmed: () => go('script'),
   toStage: () => go('stage'),
   toStage2: () => go('stage'),
   rec: () => perf?.rec(), stop: () => perf?.end(),
@@ -283,7 +285,7 @@ const A = {
 
 // =============================================================== 무대에 올라 녹화한다
 let perf = null;
-const peekOn = box => box && hold(box, { open: () => { box.classList.add('on'); box.innerHTML = sceneHtml(); if (G.at === 'script' && !G.peeked) { G.peeked = 1; save('game', G); const b = q('#toStage'); if (b) b.disabled = false; } }, shut: () => { box.classList.remove('on'); box.innerHTML = SHUT; } });
+const peekMini = box => box && hold(box, { open: () => { box.classList.add('on'); box.innerHTML = sceneHtml(); if (G.at === 'script' && !G.peeked) { G.peeked = 1; save('game', G); const b = q('#toStage'); if (b) b.disabled = false; } }, shut: () => { box.classList.remove('on'); box.innerHTML = SHUT; } });
 function mountStage() {
   const svg = q('#stage'), aisle = G.seat === 'aisle', duet2 = G.kind === 'duet' && G.rec, bar = q('#bar'), endB = q('#endBtn'), hint = q('#hint');
   const kit = makeStage(svg, { kind: G.kind === 'duet' ? 'duet' : G.kind, ch: G.ch, prop: G.prop, pad: 90, pups: duet2 ? [{ a: ACTORS[G.actor], x: 110, rec: G.rec }, { a: ACTORS[G.actor2], x: 250 }] : [{ a: ACTORS[G.actor], x: G.kind === 'duet' ? 110 : 150 }] });
@@ -302,7 +304,7 @@ function mountStage() {
     if (n === 180) endB.disabled = false;
     if (n >= endAt) { fin(); return false; }
   };
-  const begin_ = () => { ph = 'rec'; kit.tips(false); kit.curtain(true); hint.textContent = '발로만! 10초 남았어요'; play(tick); };
+  const begin_ = () => { learn(['hand']); ph = 'rec'; kit.tips(false); kit.curtain(true); hint.textContent = '발로만! 10초 남았어요'; play(tick); };
   let drill = false, m = 0; const practice = () => {      // 통로: 건너편이 못 보니 녹화 전에 마음껏 만져 본다
     if (drill || ph !== 'ready') return; drill = true; kit.tips(false); kit.curtain(true); if (duet2) { m = 0; kit.reset(); }
     play(() => { if (ph !== 'ready') return drill = false; kit.tick(m++, hd.h); kit.draw(); if (!hd.ptr.count() && rest(kit) && (!duet2 || m > span(kit))) return drill = false; });
@@ -312,7 +314,7 @@ function mountStage() {
     move: e => { if (last) travel += Math.hypot(e.x - last.x, e.y - last.y); last = e; },
     up: () => { if (ph === 'rec' && !aisle && !hd.ptr.count() && n < 60 && travel < 24) { halt(); reset(); hint.textContent = '신발을 짚으면 막이 올라가요.'; } },     // 대자마자 뗐으면 막을 도로 내린다
   });
-  endB.disabled = true; kit.tips(true);
+  endB.disabled = true; kit.tips(true); if (!aisle && !duet2 && !seen.includes('hand')) shoeHands(svg, kit.pups[0].p.f.map(f => f.x).slice(G.kind === 'one' ? 1 : 0));
   perf = {
     rec() {      // 통로: 셋, 둘, 하나 뒤에 시작
       if (ph !== 'ready') return; halt(); drill = false; reset(); ph = 'count'; kit.tips(false); q('#recBtn').disabled = true; hint.textContent = '곧 막이 올라가요.'; let cd = 180; kit.big(3);
@@ -321,7 +323,10 @@ function mountStage() {
     end() { if (ph === 'rec' && n >= 180 && endAt === REC_STEPS) endAt = Math.min(REC_STEPS, n + 30); },     // 마지막 자세로 0.5초 더
     get n() { return n; }, get ph() { return ph; }, kit,
   };
-  peekOn(q('#box'));
+  peekMini(q('#box'));
+}
+function mountScript() {      // 몰래 보기: 아래를 누르면 위에 대본이 뜬다
+  peekOn(() => { G.peeked = 1; save('game', G); const b = q('#toStage'); if (b) b.disabled = false; return sceneHtml(); });
 }
 function mountCheck() { const kit = actKit(q('#stage'), G); perf = { replay: () => { halt(); replay(kit, 1); } }; replay(kit, 1); }
 function mountPick() {
@@ -373,6 +378,7 @@ function mountLast() {
 const GAME = {
   quiet: 1, title: TITLE, art: '', unit: '막', chUnit: '공연', again: SHOWS.length, chapters: [...SHOWS, MIX].map(s => ({ pic: s.pic, name: s.name, go: s.go })), medals: ['꽉 찼다', '성공', '썰렁'], taken: [],
   toy: toyHtml, toyOn,
-  mount(at) { ({ script: () => peekOn(q('#box')), stage: mountStage, check: mountCheck, pick: mountPick, open: mountOpen, call: mountCall, last: mountLast, warm: () => toyOn(q('#toy')) })[at]?.(); },
+  mount(at) { ({ script: mountScript, stage: mountStage, check: mountCheck, pick: mountPick, open: mountOpen, call: mountCall, last: mountLast, })[at]?.(); },
 };
+if (G?.S && ['rule', 'warm'].includes(G.at)) G.at = 'script';      // 옛 판의 규칙 카드·몸풀기에서 멈춘 저장은 그 막의 대본부터
 boot();

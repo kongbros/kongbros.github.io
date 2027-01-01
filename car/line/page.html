@@ -69,6 +69,11 @@ svg.art { display:block; width:100%; height:auto; }
 /* 조용한 자리: 폰을 사또에게 건네는 한 줄 */
 .hand { background:var(--gold); color:var(--ink); border-radius:10px; padding:8px 12px; font-size:16px; font-weight:700; text-align:center; }
 a.note { display:block; color:#1d2233; text-decoration:none; }
+/* 첫 화면의 한 문장 목표, 접은 하는 법, 눈금 화면, 줄의 양 끝과 돌쇠 */
+.goal { font:400 22px/1.35 'Yeon Sung',sans-serif; text-align:center; color:var(--gold); } .how summary { min-height:44px; padding:8px 0; font-size:17px; color:var(--soft); } .how ol { margin-bottom:8px; }
+.scale { display:grid; gap:8px; } .scale div { display:flex; align-items:center; gap:12px; background:var(--deep); border-radius:12px; padding:8px 14px; } .scale b { font:400 34px 'Yeon Sung',sans-serif; color:var(--gold); min-width:58px; text-align:center; } .scale span { font-size:22px; line-height:1.25; } .scale .mid { background:#f7f1e1; color:var(--ink); } .scale .mid b { color:var(--red); }
+.topic.big .emo { font-size:44px; } .topic.big h2 { font-size:34px; }
+.laneend { font-size:13px; color:var(--soft); text-align:center; line-height:1.2; padding:2px 0; } .lane .tag.dol { width:100%; min-height:42px; display:flex; align-items:center; font-size:20px; background:#d9d9d9; color:var(--ink); border-left:9px solid #8a8a8a; border-radius:6px 14px 14px 6px; padding:6px 8px; }
 @media (prefers-reduced-motion:reduce) { .stamp,.hopae.now { animation:none; } }
 #app { gap:8px; } .topic h2 { font-size:22px; } .topic .emo { font-size:26px; } h2 { font-size:28px; }
 .q small { font:700 14px sans-serif; } .q { font-size:18px; margin-bottom:4px; } .q b { font-size:36px; } .card { padding:2px 10px 6px; } .peek .ends { font-size:12px; }
@@ -80,6 +85,8 @@ a.note { display:block; color:#1d2233; text-decoration:none; }
 button { overflow-wrap:anywhere; min-width:0; }
 /* 가로로 누인 폰: 넓게 쓰고, 꾹 누르기를 맨 위에 둔다(누르는 동안은 화면을 밀 수 없다) */
 @media (orientation:landscape) and (max-height:430px) { #app { max-width:700px; } .pic { font-size:48px; } body[data-at=peek] #app > :is(.top,h2) { order:-2; } body[data-at=peek] .peek { order:-1; flex:none; } .hopae.bad { transform:translateX(12px) rotate(.5deg); } }
+/* 작은 폰: 숫자판까지 한 화면에 */
+@media (max-height:600px) and (orientation:portrait) { #app { gap:7px; padding-top:calc(env(safe-area-inset-top) + 10px); padding-bottom:calc(env(safe-area-inset-bottom) + 8px); } .pad { gap:3px; } .pad .alt, .pad .go { min-height:40px; } .shown { line-height:1.1; } .shown { min-height:0; } }
 </style>
 </head>
 <body>

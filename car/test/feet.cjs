@@ -24,6 +24,7 @@ const press = async (p, sel) => { await p.evaluate(() => { last = -1e9; }); awai
 const touch = (p, type, pts) => p.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y, id]) => ({ x, y, id })) });
 const shot = async (p, name) => { if (SHOTS) await p.screenshot({ path: path.join(SHOTS, name + '.png') }); };
 const S = p => p.evaluate(() => ({ at: G && G.at, r: G && G.r, n: G && G.n }));
+const start2 = async (b_, n, seat, ch, o = {}) => { const q1 = await open(b_, crew(n, seat, { 'feet1.learnAt': 5 }), o); await q1.evaluate(ch => { home = false; BASE.begin(ch); }, ch); return q1; };
 const waitAt = (p, f, ms = 20000) => p.waitForFunction(f, null, { timeout: ms });
 
 // ---- 한 판을 끝까지 모는 사람. choose(i, G) → 'right' | 'wrong' | 'again'(다시 보고 맞힘)
@@ -46,9 +47,6 @@ async function drive(p, o = {}) {
     if (o.on) await o.on(s);
     if (!seenAt.has(s.at) || (s.at === 'pick' && !seenAt.has('pick2') && s.view > 0)) { await shot(p, `${tag}-${s.at}`); seenAt.add(s.at); }
     switch (s.at) {
-      case 'intro': await press(p, '[data-a=intro]'); break;
-      case 'rule': await press(p, '[data-a=ruled]'); break;
-      case 'warm': await press(p, '[data-a=warmed]'); break;
       case 'script': await toStage(p); break;
       case 'stage': await perform(p); break;
       case 'check': await press(p, '[data-a=send]'); break;
@@ -73,7 +71,7 @@ async function drive(p, o = {}) {
   }
   throw Error('끝나지 않는다 ' + JSON.stringify(await p.evaluate(() => ({ at: G.at, r: G.r, kind: G.kind, ch: G.ch, seat: G.seat, ph: perf?.ph, n: perf?.n, err: app.innerText.slice(0, 200) }))) + p.err.join());
 }
-async function peek(p) { const x = await p.locator('#box').boundingBox(); await p.mouse.move(x.x + 20, x.y + 20); await p.mouse.down(); await p.mouse.up(); }
+async function peek(p) { const x = await p.locator('.peek-hold, #box').first().boundingBox(); await p.mouse.move(x.x + 20, x.y + 20); await p.mouse.down(); await p.mouse.up(); }
 async function toStage(p) { if (await p.evaluate(() => !!document.querySelector('[data-a=toStage]:disabled'))) await peek(p); await press(p, '[data-a=toStage]'); }
 async function dance(p) {
   const { P } = await stageBox(p); let t = 0; const pts = () => [[...P(110 + 40 * Math.sin(t / 5), 280 - 40 * Math.max(0, Math.sin(t / 4))), 1], [...P(250 - 40 * Math.sin(t / 5), 280), 2]];
@@ -152,6 +150,45 @@ async function dance(p) {
     ok('몸을 톡 치면 배우가 바뀐다', await p.evaluate(a => ACTORS.indexOf(toy.kit.pups[0].a) === (a + 1) % ACTORS.length, a2));
     ok('화면 오류 없음', !p.err.length, p.err[0]); await p.ctx.close();
 
+    // ================= 2-2. 검토 3의 6-2절 합격 기준: 처음 켠 화면부터 첫 막 끝까지
+    const FS = { 'car.all': ['첫째', '둘째'].map(n => ({ n, on: true })), 'car.who': ['첫째', '둘째'], 'car.seat': { 2: 'near' } };
+    p = await open(b, FS, { fast: false });
+    const hm = await p.evaluate(() => ({ big: document.querySelector('.go[data-a=begin]').textContent.trim(), tag: document.querySelector('.tagline').textContent, say: document.getElementById('say').textContent, hands: document.querySelectorAll('.hand-show').length, text: app.innerText }));
+    ok('첫 화면: 인형 위 “신발을 끌어 보세요”, 손가락 본보기 둘, 제목 밑 한 문장, 큰 단추 “시작”', hm.big === '시작' && hm.say === '신발을 끌어 보세요.' && hm.hands === 2 && hm.tag === '신발로만 연기하고, 무슨 장면인지 맞혀요.', hm);
+    await press(p, '[data-a=begin]'); await p.waitForTimeout(150);
+    const sc1 = await p.evaluate(() => ({ at: G.at, text: app.innerText.replace(/\s+/g, ' ').trim(), top: [...document.querySelectorAll('.top span')].map(x => x.textContent).filter(t => /\d\/\d/.test(t)), dots: document.querySelectorAll('.top .dot-row i').length, goal: GOAL[G.n][0], pad: !!document.querySelector('.peek-pad .peek-hold'), disabled: document.querySelector('[data-a=toStage]').disabled }));
+    ok('[시작] 한 번이면 곧장 대본이고, 두 번째 터치가 몰래 보는 칸이다', sc1.at === 'script' && sc1.pad, sc1);
+    ok('대본 화면 글: “첫째가 연기해요. 둘째는 보지 않아요.”와 몰래 보기 칸뿐(90자 안쪽)', /첫째가 연기해요\. 둘째는 보지 않아요\./.test(sc1.text) && sc1.text.length <= 90 && !/눈을 감아요|이번 배우/.test(sc1.text), sc1.text);
+    ok('머리줄은 “1/8”과 손님 점(목표 수만큼)', sc1.top.join() === '1/8' && sc1.dots === sc1.goal, sc1);
+    const pd = await p.locator('.peek-hold').boundingBox(); await p.mouse.move(pd.x + 40, pd.y + 30); await p.mouse.down();
+    const pk1 = await p.evaluate(() => { const see = document.querySelector('.peek-see').getBoundingClientRect(), hold = document.querySelector('.peek-hold').getBoundingClientRect(), t = document.querySelector('.peek-see .sec'); return { see: t?.textContent, oth: document.querySelector('.peek-see .oth')?.textContent, above: see.bottom <= hold.top, n: (document.querySelector('.peek-see .oth')?.textContent.split('·').length) }; });
+    ok('누르는 동안 대본이 누르는 칸 위에 크게 뜬다(손가락이 안 가린다), 헷갈리는 것은 셋', !!pk1.see && pk1.above && pk1.n === 3 && /^헷갈리는 것: /.test(pk1.oth), pk1); await shot(p, 'first-script-peek'); await p.mouse.up(); await p.waitForTimeout(100);
+    ok('떼면 대본이 사라지고 [무대로]가 열린다', await p.evaluate(() => !document.querySelector('.peek-see .sec') && !document.querySelector('[data-a=toStage]').disabled));
+    await press(p, '[data-a=toStage]'); await p.waitForTimeout(150);
+    const stg = await p.evaluate(() => ({ hint: document.getElementById('hint').textContent, hands: document.querySelectorAll('.hand-show').length, text: app.innerText.replace(/\s+/g, ' ').trim() }));
+    ok('무대: “둘째를 불러요. 신발에 손가락을 대면 시작! 10초.”와 손가락 본보기', stg.hint === '둘째를 불러요. 신발에 손가락을 대면 시작! 10초.' && stg.hands === 2, stg); await shot(p, 'first-stage');
+    { const { P } = await stageBox(p); await touch(p, 'touchStart', [[...P(136, 250), 1]]); ok('신발에 손을 대면 본보기가 걷히고 막이 오른다', await p.evaluate(() => !document.querySelector('.hand-show') && perf.ph === 'rec')); await touch(p, 'touchEnd', []); }
+    await p.ctx.close();
+    // 고르기·결과·끝: 첫 공연은 보기 넷, 누가 고르는지 이름으로
+    p = await open(b, { ...FS, 'feet1.learnAt': 5 }); await p.evaluate(() => { home = false; BASE.begin(0); const rec = Array.from({ length: 300 }, (_, i) => [130 + i % 40, 276 - i % 50, 170 + i % 60, 250]); G.rec = rec; go('pick'); }); await p.waitForTimeout(150);
+    const pk2 = await p.evaluate(() => ({ opts: document.querySelectorAll('.opt').length, text: app.innerText.replace(/\s+/g, ' ').trim(), sureOff: document.getElementById('sure').disabled }));
+    ok('첫 공연 고르기: 보기 넷, 첫 줄에 누가 고르는지(“둘째가 골라요”)와 “첫째는 모른 척!”, [이 장면이다!]는 고르기 전에 잠김', pk2.opts === 4 && /둘째가 골라요\. 무슨 장면이었을까요\?/.test(pk2.text) && /첫째는 모른 척!/.test(pk2.text) && !/달걀/.test(pk2.text) && pk2.sureOff, pk2);
+    await shot(p, 'first-pick');
+    await press(p, `[data-a=opt][data-i="${await p.evaluate(() => G.a)}"]`); await press(p, '#sure'); await p.waitForTimeout(300);
+    const op = await p.evaluate(() => ({ text: app.innerText.replace(/\s+/g, ' ').trim(), note: document.querySelector('.note')?.textContent, come: G.come, dots: document.querySelectorAll('.top .dot-row i.on').length }));
+    ok('결과: “맞혔다! 손님 +3”이고 점 셋이 켜진다', /^1\/8.*맞혔다! 손님 \+3/.test(op.text) && op.come === 3 && op.dots === 3, op); await shot(p, 'first-open');
+    const en = await p.evaluate(() => { G.come = 6; toEnd(); return { head: document.querySelector('h1.win-head').textContent, big: document.querySelector('.go.push').dataset.a, small: document.querySelector('.alt[data-a=toAward]')?.textContent, less: app.innerText.match(/\d+명 모자라요/)?.[0] }; });
+    ok('끝 화면(못 채움): 맨 위 “아쉬워요!”, 모자란 수, 큰 단추 [한 번 더], [상 받기]는 작게', en.head === '아쉬워요!' && en.big === 'again1' && en.small === '상 받기' && en.less === '4명 모자라요', en);
+    const en2 = await p.evaluate(() => { G.come = 12; toEnd(); return { head: document.querySelector('h1.win-head').textContent, big: document.querySelector('.go.push').dataset.a, story: /신발 상자 안에 극장/.test(app.innerText) && /분리수거/.test(app.innerText) }; });
+    ok('끝 화면(채움): “성공!”, 큰 단추 [상 받기], 옛 이야기는 끝 화면에 있다', en2.head === '성공!' && en2.big === 'toAward' && en2.story, en2); await p.ctx.close();
+    // 자료: 1공연은 초3이 설명 없이 아는 묶음만(kid·쉬움), 아홉 막이 모두 다르다. 2공연부터는 보기 여섯과 규칙 한 줄
+    p = await open(b, crew(3, 'near')); 
+    const kd = await p.evaluate(() => { localStorage.clear(); const out = []; for (let rep = 0; rep < 5; rep++) { G = { ch: 0, r: 0, S: [[0], [1, 2]], A: 0, lv: { 나: 2, 다: 2 }, used: [] }; const seen = []; for (let i = 0; i < 9; i++) { const k = pickSet('base'); G.used.push('base' + k); seen.push(k); } out.push([seen.every(k => SETS.base[k].kid && SETS.base[k].h === 1), new Set(seen).size]); } return out; });
+    ok('1공연: 아홉 막이 모두 kid·h1 묶음이고 서로 다르다(5번 되풀이, lv가 높아도)', kd.every(([a, n]) => a && n === 9), kd);
+    await p.evaluate(() => { BASE.begin(1); }); const tp = await p.evaluate(() => ({ tip: document.querySelector('.tip-once span')?.textContent, at: G.at })); await p.evaluate(() => { G.rec = Array.from({ length: 200 }, () => [150, 250, 160, 250]); go('pick'); });
+    ok('2공연: 규칙은 카드 대신 대본 화면의 한 줄 말풍선, 보기는 여섯', tp.at === 'script' && /신발로 건드리면/.test(tp.tip) && await p.evaluate(() => document.querySelectorAll('.opt').length === 6), tp);
+    ok('오류 없음(2-2)', !p.err.length, p.err.join()); await p.ctx.close();
+
     // ================= 3. 한 공연을 끝까지: 2·3·4명 × 나란히·통로
     const idle = [];      // 60초 가만히 두는 화면들(다른 시험이 도는 동안 흘려보낸다)
     for (const [label, mk] of [['첫 화면', async () => { const q1 = await open(b, crew(3, 'near'), { fast: false }); await q1.waitForFunction(() => window.toy && running() === 0, null, { timeout: 15000 }); return q1; }],
@@ -159,6 +196,14 @@ async function dance(p) {
       const q1 = await mk(); await q1.waitForFunction(() => running() === 0, null, { timeout: 10000 }); idle.push({ label, p: q1, at: await q1.evaluate(() => [G && G.at, home]), raf: await q1.evaluate(() => window.__raf), t: Date.now() });
     }
     // 여섯 가지(2·3·4명 × 나란히·통로)가 저마다 다른 공연을 끝까지 간다: 첫 공연·물건·정전·한 발·두 짝·섞어. 두 짝은 3명 나란히(3막)와 통로 2명도 한다
+    {   // 내기 전 검수: 처음 보는 눈으로 찾은 흠
+      const p = await open(b, { 'car.who': ['가', '나'], 'car.all': [{ n: '가', on: true }, { n: '나', on: true }], 'car.place': 'air' }), say = () => p.evaluate(() => app.innerText);
+      for (const come of [12, 2]) { const e = await p.evaluate(c => { enter(); begin(0); G.come = c; toEnd(); return [(app.innerText.match(/성공!/g) || []).length, !!document.querySelector('details:not([open])'), document.documentElement.scrollHeight - innerHeight]; }, come); ok(`검수: 끝 화면에 “성공!”이 두 번 나오지 않고, 지면 이야기는 접혀 한 화면에 든다 (손님 ${come})`, e[0] === (come > 9 ? 1 : 0) && (come > 9 || e[1] && e[2] <= 0), e); }
+      await p.evaluate(() => begin(4)); ok('검수: 둘이 함께 나오는 공연의 말풍선이 차례를 알려 준다', /맞힌|맞히/.test(await p.innerText('.tip-once')) && /함께/.test(await p.innerText('.tip-once')));
+      for (const [ch, n] of [[3, 1], [4, 2], [0, 2]]) { const h = await p.evaluate(ch => { begin(ch); G.peeked = 1; go('stage'); const f = [...document.querySelectorAll('.ov .tip')].map(t => { const r = t.getBoundingClientRect(); return r.left + r.width / 2; }); return { f, h: [...document.querySelectorAll('.hand-show')].map(e => { const q = e.parentElement.getBoundingClientRect(); return q.left + q.width * parseFloat(e.style.getPropertyValue('--ax')) / 100; }) }; }, ch); ok(`검수: ${ch + 1}공연 무대의 본보기 손가락은 신발 수만큼, 신발 자리에`, h.h.length === n && h.h.every((x, i) => Math.abs(x - h.f[i]) < 8), h); }
+      await p.evaluate(() => { begin(5); G.r = 3; G.come = 7; G.at = 'rule'; save('game', G); }); await p.reload(); ok('검수: 어제 판의 새 규칙 카드에서 멈춘 저장도 막과 손님을 잃지 않고 잇는다', await p.evaluate(() => { if (!G) return false; A.resume?.() ?? BASE.resume(); return G.at === 'script' && G.r === 3 && G.come === 7; }));
+      await p.evaluate(() => { G.seat = 'aisle'; go('stage'); }); ok('검수: 비밀 보기 말은 어디서나 “꾹 누르고”', !/꾹 눌러서/.test(await say())); ok('검수: 오류 없음', !p.err.length, p.err); await p.ctx.close();
+    }
     const combos = QUICK ? [[2, 'near', 0], [4, 'aisle', 4]] : [[2, 'near', 0], [3, 'near', 1], [4, 'near', 2], [2, 'aisle', 3], [3, 'aisle', 4], [4, 'aisle', 5], [3, 'near', 4], [2, 'aisle', 4]];
     const unique = a => new Set(a).size === a.length, inv = async (p, id) => {      // 모든 화면에서: 빈자리, 넘침, 주 단추, 누르는 칸·글 크기, 도움
       const r = await p.evaluate(() => { const txt = app.innerText, bt = [...document.querySelectorAll('#app button, #app summary')].filter(x => x.offsetParent && !x.disabled);
@@ -170,7 +215,7 @@ async function dance(p) {
     for (const [n, seat, ch] of combos) {
       p = await open(b, crew(n, seat, { 'feet1.learnAt': 5 })); const duet = ch === 4, tag = `${n}${seat}${'첫물정한두섞'[ch]}`, log = [], seenAt = new Set(), seq = [], inved = new Set(), kinds = new Set(); let roles = 0, pairs = 0, t1 = Date.now();
       await p.evaluate(() => { const g0 = window.go; window.go = (at, o, t, qq) => { if (G.at === 'stage' && (at === 'pick' || at === 'check') && perf?.kit) { window.__live = JSON.stringify(perf.kit.pups.map(u => u.p)); window.__liveN = perf.n; } return g0(at, o, t, qq); }; });
-      await p.evaluate(ch => { BASE.begin(ch); }, ch); await p.waitForFunction(() => G.at === 'intro');
+      await p.evaluate(ch => { BASE.begin(ch); }, ch); await p.waitForFunction(() => G.at === 'script');      // 이야기·규칙 카드 없이 곧장 대본
       ok(`${tag}: 막 수`, await p.evaluate(a => G.n === a, duet ? (seat === 'near' && n === 3 ? 3 : 4) : seat === 'aisle' ? 6 : n === 3 ? 9 : 8));
       const choose = i => ['right', 'again', 'wrong', 'right', 'again', 'right', 'right', 'wrong', 'right'][i], seqs = [];
       await drive(p, { tag, seenAt, choose, on: async s => {
@@ -201,10 +246,9 @@ async function dance(p) {
     console.log(`(${((Date.now() - T0) / 1000).toFixed(0)}초) 공연 끝`);
 
     // ================= 5. 비밀, 도움, 이어 하기, 손을 대자마자 뗌
-    p = await open(b, crew(2, 'near')); await press(p, '[data-a=begin]'); await drive(p, { stopAt: 'warm' });
-    ok('몸풀기를 안 했으면 첫 대본 전에 몸풀기 화면(만지는 인형)이 나온다', await p.evaluate(() => !!document.querySelector('#toy svg') && !!window.toy && /끌어 봐요/.test(document.getElementById('say').textContent))); await press(p, '[data-a=warmed]'); ok('[됐어요]로 대본으로', await p.evaluate(() => G.at === 'script')); await p.ctx.close();
+    p = await open(b, crew(2, 'near')); await press(p, '[data-a=begin]'); ok('몸풀기를 안 했어도 [시작] 한 번이면 곧장 대본(몸풀기 화면은 없다)', await p.evaluate(() => G.at === 'script')); await p.ctx.close();
     p = await open(b, crew(3, 'near', { 'feet1.learnAt': 5 })); await press(p, '[data-a=begin]'); await drive(p, { stopAt: 'script' });
-    const sc0 = await p.evaluate(() => sceneText(G.a)), has = () => p.evaluate(t => app.innerHTML.includes(t), sc0), bx = await p.locator('#box').boundingBox();
+    const sc0 = await p.evaluate(() => sceneText(G.a)), has = () => p.evaluate(t => app.innerHTML.includes(t), sc0), bx = await p.locator('.peek-hold, #box').first().boundingBox();
     ok('대본은 꾹 누르기 전에는 DOM에 없다', !(await has())); await p.mouse.move(bx.x + 20, bx.y + 20); await p.mouse.down(); ok('꾹 누르는 동안만 DOM에 있다', await has()); await p.mouse.up(); ok('떼면 지워진다', !(await has()));
     await press(p, '[data-a=help]'); ok('도움: 내 비밀 다시 보기·새로 하기·폰이 정해 줘·어둡게·그만하기', await p.evaluate(() => ['who', 'redo', 'pick', 'dim', 'home', 'back'].every(a => document.querySelector(`[data-a=${a}]`)))); await press(p, '[data-a=who]');
     ok('다시 보기: 이름을 고르기 전에는 비밀이 없다', !(await has())); await press(p, '[data-a=again][data-i="0"]'); const pb = await p.locator('#peek').boundingBox(); await p.mouse.move(pb.x + 20, pb.y + 20); await p.mouse.down();
@@ -219,7 +263,7 @@ async function dance(p) {
     await perform(p); const g1 = await p.evaluate(() => ({ at: G.at, a: G.a, rec: G.rec.length, come: G.come })); await p.reload(); await press(p, '[data-a=resume]');
     ok('고르기에서 새로 고쳐도 같은 자리(녹화도 그대로)', await p.evaluate(g => G.at === g.at && G.a === g.a && G.rec.length === g.rec, g1), g1);
     await p.evaluate(() => { toHome(); }); await press(p, '.nmtag >> nth=2'); await press(p, '[data-a=resume]'); const cc = await p.evaluate(() => ({ at: G.at, who: G.who.length, all: G.all.length, come: G.come, rec: G.rec }));
-    ok('사람이 바뀌면 그 막부터 새 편으로, 점수는 남는다', ['script', 'rule'].includes(cc.at) && cc.who === 2 && cc.all === 2 && cc.come === 5 && !cc.rec, cc);
+    ok('사람이 바뀌면 그 막부터 새 편으로, 점수는 남는다', cc.at === 'script' && cc.who === 2 && cc.all === 2 && cc.come === 5 && !cc.rec, cc);
     // 손을 대자마자 뗀다, 끝은 3초부터
     await toStage(p); const { P } = await stageBox(p); await touch(p, 'touchStart', [[...P(150, 276), 1]]); await p.waitForTimeout(60); await touch(p, 'touchEnd', []); await p.waitForTimeout(150);
     ok('손을 대자마자 떼면 막이 도로 내려오고 녹화를 버린다', await p.evaluate(() => perf.ph === 'ready' && perf.n === 0 && document.querySelector('.cur').style.transform === 'none'));
@@ -229,7 +273,7 @@ async function dance(p) {
     ok('[끝] 뒤 0.5초 더 머문 다음 고르기로', await p.evaluate(() => G.at === 'pick') && rl >= 180 && rl <= 280, rl);
     // 보기 여섯, 다시 보기 두 번까지
     const pk = await p.evaluate(() => ({ opts: [...document.querySelectorAll('.opt')].map(b => +b.dataset.i).sort().join(), a: G.a, order: G.order.join(), script: SETS.base[G.k] ? 1 : 1, view: G.view }));
-    ok('보기는 여섯이고 정답이 그 안에 있다', pk.opts === '0,1,2,3,4,5' && pk.order.split(',').includes(String(pk.a)), pk); ok('고르기 차례가 대본의 차례와 다르다', pk.order !== '0,1,2,3,4,5', pk.order);
+    ok('첫 공연의 보기는 넷이고 정답이 그 안에 있다', pk.opts.split(',').length === 4 && pk.order.split(',').includes(String(pk.a)) && pk.opts === pk.order.split(',').sort().join(), pk); ok('고르기 차례가 대본의 차례와 다르다', pk.order !== pk.order.split(',').sort().join(), pk.order);
     await press(p, '[data-a=again]'); await press(p, '[data-a=again]'); ok('다시 보기는 두 번까지', await p.evaluate(() => G.view === 3 && !document.querySelector('[data-a=again]')), await p.evaluate(() => G.view));
     ok('화면 오류 없음', !p.err.length, p.err[0]); await p.ctx.close();
 
@@ -262,11 +306,11 @@ async function dance(p) {
     // 3명이 나란히 두 짝: 둘째는 한 사람이고 무대 글도 그 사람만 가리킨다
     p = await start(3, 'near', 4); await p.evaluate(() => { startAct(); G.rec = [[1, 1, 1, 1]]; G.pick = G.a; go('stage'); }); ok('3명 나란히 두 짝의 둘째 무대: 두 사람에게 왼발·오른발을 나눠 주지 않는다', !(await p.evaluate(() => /왼발/.test(app.innerText)))); await p.ctx.close();
     // 사람이 바뀐 채 이어 하기: 어느 화면에서도 빈 이름이 없다
-    for (const at of ['rule', 'warm', 'open', 'call', 'end', 'last', 'award']) for (const [from, to] of [[4, 2], [2, 4]]) {
-      p = await start(from, 'near', at === 'last' ? 4 : 0); await p.evaluate(() => startAct()); if (at !== 'rule' && at !== 'warm') await act1(p, false);
+    for (const at of ['open', 'call', 'end', 'last', 'award']) for (const [from, to] of [[4, 2], [2, 4]]) {
+      p = await start(from, 'near', at === 'last' ? 4 : 0); await p.evaluate(() => startAct()); await act1(p, false);
       await p.evaluate(at => { if (at === 'award') toAward(); else go(at, { rk: 'base', k: at === 'end' ? 1 : G.k, ls: 'd', li: 0, dn: 1, dr: [[[1, 1, 1, 1]]] }); toHome(); }, at);
-      await p.evaluate(to => { roster = ['가', '나', '다', '라'].slice(0, to).map(n => ({ n, on: true })); syncWho(); render(); }, to); await press(p, '[data-a=resume]'); if (at === 'rule') await p.evaluate(() => { if (G.at === 'rule') A.ruled(); });
-      const t = await p.evaluate(() => ({ t: app.innerText, at: G.at, dn: G.dn, bad: G.S?.flat().some(i => i >= who.length), prize: document.querySelectorAll('.prize').length })); ok(`${at}에서 ${from}명 → ${to}명`, !p.err.length && !/undefined/.test(t.t) && !(['script', 'rule', 'warm'].includes(t.at) && t.bad) && (at !== 'award' || t.prize === to) && (at !== 'last' || t.dn === 0), [t, p.err]); await p.ctx.close();
+      await p.evaluate(to => { roster = ['가', '나', '다', '라'].slice(0, to).map(n => ({ n, on: true })); syncWho(); render(); }, to); await press(p, '[data-a=resume]');
+      const t = await p.evaluate(() => ({ t: app.innerText, at: G.at, dn: G.dn, bad: G.S?.flat().some(i => i >= who.length), prize: document.querySelectorAll('.prize').length })); ok(`${at}에서 ${from}명 → ${to}명`, !p.err.length && !/undefined/.test(t.t) && !(t.at === 'script' && t.bad) && (at !== 'award' || t.prize === to) && (at !== 'last' || t.dn === 0), [t, p.err]); await p.ctx.close();
     }
     p = await start(2, 'aisle', 4); await p.evaluate(() => { who = ['세모', '네모']; go('last', { ls: 'd', dn: 0, dr: [] }); }); ok('마지막 춤 글의 조사(세모가)', await p.evaluate(() => /세모가 두 짝을/.test(app.innerText)), await p.evaluate(() => app.innerText)); await p.ctx.close();
     // 가장 긴 공개 화면과 저장 크기: 막이 다 차고, 틀리고, 두 줄 제목이어도 단추가 보인다

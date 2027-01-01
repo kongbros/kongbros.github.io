@@ -34,6 +34,7 @@ const DRIVE = `(kind, dump) => {
     const L = chap().lines[G.l]; let p;
     switch (G.at) {
       case 'intro': return A.start();
+      case 'scale': return A.deal();
       case 'rule': return A.ok();
       case 'pick': return L.mode === 'torn' ? A.look() : A.topic(G.two[R(2)]);
       case 'peek': { const sc = secret(G.i); rec('secret' + G.i + ':' + sc); if (/운전/.test(sc)) bad.push('비밀 글에 운전'); } return A.next();
@@ -64,7 +65,8 @@ const DRIVE = `(kind, dump) => {
     switch (G.at) {
       case 'intro': return A.go();
       case 'rule': return A.ok();
-      case 'brief': return A.deal();
+      case 'brief': return G.first ? A.practice() : A.deal();
+      case 'practice': return A.practiced();
       case 'peek': { const sc = secret(G.i); rec('secret' + G.i + ':' + sc); if (/운전/.test(sc)) bad.push('비밀 글에 운전'); } return A.next();
       case 'ask': if (G.step === 0) return A.count(); if (G.step === 1) return A.parrot(); if (G.odd[G.q] == null) return A.odd([-1, ...(N === 4 ? [-2] : []), ...G.S.map((_, i) => i)][R(N === 4 ? G.S.length + 2 : G.S.length + 1)]); return A.nextq();
       case 'judge': { const ok = G.S.map((_, i) => i).filter(i => i !== G.wit); return A.name(R(3) ? G.t : ok[R(ok.length)]); }
@@ -154,7 +156,7 @@ async function airRuns(browser) {
     ok(r.who.length === n - 1 && !r.who.includes(r.lead), `${tag}: 사또를 뺀 나머지가 아님 ${r.who}/${r.lead}`);
     if (game === 'mafia') { ok(seat === 'aisle' ? r.ats.includes('fold') && !r.ats.includes('gang') : !r.ats.includes('fold') && r.ats.includes('gang') && r.talks.some(t => /귀에 대고 작게/.test(t)), `${tag}: 한패 파일 ${seat}`);
       ok(r.talks.some(t => /손가락/.test(t)) && !r.talks.some(t => /하나, 둘, 셋에 다 같이|엔진/.test(t)), `${tag}: 두 갈래 대답이 손가락이 아님`); ok(r.talks.some(t => /입 모양으로만/.test(t)), `${tag}: 노래가 입 모양으로만이 아님`); }
-    else { ok(r.talks.some(t => /얼굴과 손으로만/.test(t)), `${tag}: 소리 규칙이 몸짓으로 안 바뀜`); ok(r.talks.some(t => /볼을 감싸/.test(t)), `${tag}: 억울하면 볼을 감싸요가 없음`); }
+    else { ok(r.talks.some(t => /얼굴과 손으로만/.test(t)), `${tag}: 소리 규칙이 몸짓으로 안 바뀜`); }
     await page.ctx.close(); console.log(`${tag}: ${r.out.length}화면`);
   }
 }
@@ -178,11 +180,11 @@ async function rules(browser) {
     await p.evaluate(() => localStorage.setItem('car.place', '"car"')); await p.reload(); ok(await p.evaluate(() => !G), `${game}: 비행기 판이 차에서 이어짐`); await p.ctx.close();
     // 사또 고르기: 눌러 고르기, 폰이 정해 줘, 다음 장엔 다음 사람, 이어서 하기에서 사람이 바뀌면
     p = await openAir(browser, game, 4); await p.evaluate(() => { BASE.begin(0); }); const E = game === 'line' ? '.pick2' : '.pick';
-    ok(await p.evaluate(e => document.querySelectorAll(e + ' [data-a=leadPick]').length === 4 && !!document.querySelector('[data-a=leadRnd]') && /오늘의 (사또는|탐정은)\?/.test(app.innerText), E), `${game}: 사또 고르기 화면`);
+    ok(await p.evaluate(e => document.querySelectorAll(e + ' [data-a=leadPick]').length === 4 && !!document.querySelector('[data-a=leadRnd]') && /누가 (사또를|탐정을) 할까요\?/.test(app.innerText) && /(사또|탐정) = (줄 세우는|도둑을 찾는) 사람/.test(app.innerText), E), `${game}: 사또 고르기 화면`);
     await p.screenshot({ path: path.join(SHOTS, `${game}-air-사또고르기.png`) });
     await press(p, '[data-a=leadPick][data-i="2"]'); ok(await p.evaluate(() => G.pick === 2 && document.querySelector('[data-a=leadPick][data-i="2"]').classList.contains('on')), `${game}: 이름을 누르면 눌림`);
     const picks = new Set(); for (let i = 0; i < 25; i++) { await p.evaluate(() => A.leadRnd()); picks.add(await p.evaluate(() => G.pick)); } ok(picks.size >= 3 && [...picks].every(i => i >= 0 && i < 4), `${game}: 폰이 정해 줘 ${[...picks]}`);
-    await p.evaluate(() => A.leadPick(1)); await press(p, '[data-a=leadGo]'); ok(await p.evaluate(() => G.lead === '첫째' && G.who.join() === '엄마,둘째,셋째' && G.all.length === 4 && G.at === 'intro' && /첫째/.test(app.innerText)), `${game}: 사또가 나머지에서 빠짐`);
+    await p.evaluate(() => A.leadPick(1)); await press(p, '[data-a=leadGo]'); ok(await p.evaluate(() => G.lead === '첫째' && G.who.join() === '엄마,둘째,셋째' && G.all.length === 4 && ['scale', 'brief'].includes(G.at)), `${game}: 사또가 나머지에서 빠짐`);
     // 이어서 하기: 사람을 바꾸고 이으면 사또는 그대로, 나머지만 새 인원
     await p.evaluate(g => { g === 'line' ? A.start() : A.go(); toHome(); who = who.filter(n => n !== '셋째'); save('who', who); BASE.resume(); }, game); ok(await p.evaluate(() => G.lead === '첫째' && G.who.join() === '엄마,둘째' && G.all.length === 3 && !home), `${game}: 이어서 하기에서 인원이 바뀜 ${p.errors[0] || ''}`);
     await p.evaluate(() => { toHome(); who = who.filter(n => n !== '첫째'); }); await p.evaluate(() => { BASE.resume(); }); ok(await p.evaluate(() => (home && /셋부터/.test(note)) || G.at === 'lead'), `${game}: 사또가 빠지면 다시 고르거나 셋부터 안내`);
@@ -191,7 +193,7 @@ async function rules(browser) {
     p = await openAir(browser, game, 3); await p.evaluate(() => { BASE.begin(0); A.leadGo(); }); ok(await p.evaluate(() => { over = 'who'; render(); const t = app.innerText; return !t.includes(G.lead) && G.who.every(n => t.includes(n)); }), `${game}: 비밀 다시 보기 목록에 사또가 있음`); await p.ctx.close();
   }
   // 줄을 서시오: 주제를 고르는 화면에 돌리는 동안 사또가 할 일이 적혀 있다(차에서는 이방이 읽어 주던 것)
-  { const q = await openAir(browser, 'line', 3); ok(await q.evaluate(() => { BASE.begin(0); A.leadGo(); learn(Object.keys(RULE)); G.l = 1; newLine(); return G.at === 'pick' && /도는 동안 사또는/.test(app.innerText) && !/MID|{/.test(app.innerText); }), 'line: 주제 고르는 화면에 사또의 일'); await q.ctx.close(); }
+  { const q = await openAir(browser, 'line', 3); ok(await q.evaluate(() => { BASE.begin(0); A.leadGo(); learn(Object.keys(RULE)); G.ch = 1; G.l = 0; newLine(); A.topic(G.two[0]); return G.at === 'scale' && /딱 가운데인 50/.test(app.innerText) && /그다음 숫자를 받아요/.test(app.innerText) && !/MID|{/.test(app.innerText); }), 'line: 숫자를 나누기 전 눈금 화면에 사또의 일'); await q.ctx.close(); }
   // 줄을 서시오: 소리 주제는 loud를 빼고 여섯 넘게, ‘차’ 말도 바꿈
   const p = await openAir(browser, 'line', 3), x = await p.evaluate(() => ({ n: SOUNDS.length, loud: SOUNDS.filter(t => t.loud).length, big: SOUNDS.filter(t => /내는 소리$/.test(t.what)).length, eg: TOPICS.some(t => (t.seeds || []).includes('운전')) }));
   ok(x.n >= 6 && x.n === 13 && !x.loud && !x.big && !x.eg, `line: 소리 주제 ${JSON.stringify(x)}`); await p.ctx.close();
@@ -203,9 +205,9 @@ async function clicks(browser) {
     const p = await openAir(browser, game, 3, { seat: 'near' }); await p.screenshot({ path: path.join(SHOTS, `${game}-air-집.png`), fullPage: true });
     ok(await p.evaluate(() => /같이 하는 사람/.test(app.innerText) && !document.querySelector('[data-a=sound],[data-a=rules]') && !/운전/.test(app.innerText) && !!document.querySelector('[data-a=seat]') === (typeof BASE.seat === 'function')), `${game}: 비행기 첫 화면`);
     await press(p, '[data-a=begin] >> nth=0'); ok(await p.evaluate(() => G.at === 'lead'), `${game}: 시작하면 사또 고르기`);
-    await press(p, '[data-a=leadPick][data-i="1"]'); await press(p, '[data-a=leadGo]'); ok(await p.evaluate(() => G.at === 'intro' && G.lead === '첫째'), `${game}: 사또 정함`); await p.screenshot({ path: path.join(SHOTS, `${game}-air-소개.png`) });
-    await press(p, game === 'line' ? '[data-a=start]' : '[data-a=go]'); await press(p, '[data-a=ok]'); if (game === 'mafia') await press(p, '[data-a=deal]');
-    if (game === 'line') ok(await p.evaluate(() => G.at === 'peek' && /도는 동안 사또는/.test(app.innerText)), 'line: 처음 도는 화면에 사또의 일');
+    await press(p, '[data-a=leadPick][data-i="1"]'); await press(p, '[data-a=leadGo]'); ok(await p.evaluate(() => ['scale', 'brief'].includes(G.at) && G.lead === '첫째'), `${game}: 사또 정함(첫 화면은 글 한 장)`); await p.waitForTimeout(900); await p.screenshot({ path: path.join(SHOTS, `${game}-air-첫글.png`) });
+    if (game === 'line') await press(p, '[data-a=deal]'); else { await press(p, '[data-a=practice]'); await p.screenshot({ path: path.join(SHOTS, 'mafia-air-연습.png') }); await press(p, '[data-a=practiced]'); }
+    ok(await p.evaluate(() => G.at === 'peek'), `${game}: 첫 글 뒤 바로 쪽지·숫자 패`);
     let seenHand = 0;
     for (let k = 0; k < 6; k++) {
       if (await p.evaluate(() => G.at) !== 'peek') break;
@@ -230,19 +232,65 @@ async function clicks(browser) {
   const p = await openAir(browser, 'line', 3); await p.evaluate(() => { BASE.begin(0); A.leadGo(); }); await press(p, '[data-a=help]'); ok(await p.evaluate(() => !document.querySelector('[data-a=sound]') && !/운전/.test(app.innerText)), 'line: 비행기 도움 화면'); await p.screenshot({ path: path.join(SHOTS, 'line-air-도움.png') }); await p.ctx.close();
 }
 
+// 처음 켠 폰: [시작]부터 첫 비밀(숫자 패·쪽지)까지 누름과 읽을 글자(review3 6-5·6-6의 합격 기준). 이야기·새 규칙 카드 없이 글 화면은 눈금 한 장 / 설명과 연습 두 장
+async function firstMinute(browser) {
+  const LIMIT = { line: { car: [2, 170], air: [3, 130] }, mafia: { car: [3, 170], air: [4, 240] } }, WANT = { line: { car: 'scale', air: 'lead,scale' }, mafia: { car: 'brief,practice', air: 'lead,brief,practice' } };
+  for (const game of ['line', 'mafia']) for (const place of ['car', 'air']) for (const n of process.env.QUICK ? [3] : [3, 4]) {
+    const tag = `${game} ${place} ${n}명 첫 비밀`, p = await openAir(browser, game, n, { place }); let presses = 1, chars = 0; const screens = [];
+    await press(p, '[data-a=begin] >> nth=0');
+    for (let k = 0; k < 8 && (await p.evaluate(() => G.at)) !== 'peek'; k++) {
+      const a = await p.evaluate(() => G.at); screens.push(a); chars += await p.evaluate(() => app.innerText.replace(/도움|\s/g, '').length);
+      const b = { lead: 'leadGo', scale: 'deal', brief: (await p.evaluate(() => G.first)) ? 'practice' : 'deal', practice: 'practiced' }[a]; ok(!!b, `${tag}: 첫 글 화면이 ${a}`); if (!b) break; await press(p, `[data-a=${b}]`); presses++;
+    }
+    const [maxP, maxC] = LIMIT[game][place]; ok((await p.evaluate(() => G.at)) === 'peek', `${tag}: 비밀 화면에 못 감 ${screens}`); ok(presses <= maxP, `${tag}: 누름 ${presses}번(${maxP} 이하)`); ok(chars <= maxC, `${tag}: 읽을 글 ${chars}자(${maxC} 이하)`);
+    ok(screens.join() === WANT[game][place], `${tag}: 글 화면이 ${screens} (기대 ${WANT[game][place]}, 이야기·새 규칙 카드 없음)`);
+    console.log(`${tag}: 누름 ${presses}번, 읽을 글자 ${chars} [${screens}]`); await p.ctx.close();
+  }
+}
+
+// 차 안의 도둑 질문 하나의 누름: 비행기에서는 [다 폈어요]와 혼자 다른 사람 고르기 둘(두말이의 답은 고른 화면에 뜬다). 설명을 읽기 전에 눌러야 하는 단추가 없다
+async function askPresses(browser) {
+  for (const n of process.env.QUICK ? [3] : [3, 4]) {
+    const p = await openAir(browser, 'mafia', n); await press(p, '[data-a=begin] >> nth=0'); await press(p, '[data-a=leadGo]'); await press(p, '[data-a=practice]'); await press(p, '[data-a=practiced]');
+    for (let i = 0; i < n - 1; i++) { const b = await p.locator('#peek').boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await p.mouse.up(); await press(p, '#next'); }
+    for (let q = 0; q < 3; q++) {
+      const at0 = await p.evaluate(() => [G.at, G.q, G.step]); ok(at0.join() === `ask,${q},0`, `mafia air ${n}명: 질문 ${q + 1}이 안 나옴 ${at0}`);
+      const s0 = await p.evaluate(() => ({ btn: [...document.querySelectorAll('button.go')].map(b => b.innerText), talk: G.talk, txt: app.innerText, pets: /두말이는/.test(app.innerText) }));
+      ok(s0.btn.join() === '다 폈어요' && /손가락/.test(s0.talk) && !s0.pets && !/끄덕끄덕/.test(s0.txt), `mafia air ${n}명 질문 ${q + 1}: 단추 ${s0.btn}, 설명이 같은 화면에 있어야 함, 두말이 답 미리 안 보임`);
+      await press(p, '[data-a=count]'); let c = 1; ok(await p.evaluate(() => G.step === 2), `mafia air ${n}명: 다 폈어요 뒤 혼자 다른 사람 고르기`);
+      if (q === 0 && n === 3) ok(await p.evaluate(() => /두말이는 [☝✌]/u.test(app.innerText)), 'mafia air 3명: 두말이의 답이 이 화면에 뜸');
+      if (q === 0) await p.screenshot({ path: path.join(SHOTS, `mafia-air-${n}명-혼자다른사람.png`) });
+      await press(p, '[data-a=odd] >> nth=0'); c++; ok(c === 2, `mafia air ${n}명: 질문 ${q + 1}에 누름 ${c}번`);
+      const at1 = await p.evaluate(() => [G.at, G.q, G.step, G.at === 'ask' ? G.why : G.talk]); ok(q < 2 ? at1.slice(0, 3).join() === `ask,${q + 1},0` && /왜/.test(at1[3]) && !!(await p.evaluate(() => document.querySelector('.note'))) : at1[0] === 'judge' && /왜/.test(at1[3]) && /손가락으로 가리키/.test(at1[3]), `mafia air ${n}명: 고른 뒤 ${at1}`);
+    }
+    await p.ctx.close();
+  }
+}
+
+// 비행기에서는 고르면 바로 넘어가므로, 혼자 다른 사람을 잘못 눌렀으면 다음 화면에서 되돌릴 수 있다
+async function undo(browser) {
+  const p = await openAir(browser, 'mafia', 4, { vp: [320, 568] }); await p.evaluate(() => { BASE.begin(0); A.leadGo(); A.practice(); A.practiced(); while (G.at === 'peek') A.next(); });
+  ok(await p.evaluate(() => !document.querySelector('[data-a=unodd]')), 'mafia air: 첫 질문에는 되돌리기가 없어야 함');
+  for (let q = 0; q < 3; q++) {
+    await press(p, '[data-a=count]'); await press(p, '[data-a=odd][data-i="0"]'); const has = await p.locator('[data-a=unodd]').count(); ok(has === 1, `mafia air: 질문 ${q + 1}을 잘못 누르면 되돌릴 수 없음`); if (!has) continue;
+    await p.reload(); await press(p, '[data-a=resume]'); await press(p, '[data-a=unodd]'); ok(await p.evaluate(q => G.at === 'ask' && G.q === q && G.step === 2 && G.odd.length === q && !document.querySelector('.on[data-a=odd]'), q), `mafia air: 되돌린 자리 ${q + 1}`); await press(p, '[data-a=odd][data-i="1"]');
+  }
+  ok(await p.evaluate(() => G.at === 'judge' && G.odd.join() === '1,1,1' && document.documentElement.scrollHeight <= 569), 'mafia air: 되돌린 뒤 판결'); ok(!p.errors.length, `mafia 되돌리기: ${p.errors[0]}`); await p.ctx.close();
+}
+
 // 비행기에서 360×640·320×568·가로 740×360이 넘치지 않고 주 단추가 보인다
 async function fit(browser) {
   for (const game of ['line', 'mafia']) for (const vp of [[360, 640], [320, 568], [740, 360]]) {
     const p = await openAir(browser, game, 4, { vp }), at = {}; await p.evaluate(() => { BASE.begin(0); });
-    for (const step of ['lead', 'intro', 'rule', 'peek', 'x']) { const s = await p.evaluate(() => ({ at: G.at, w: document.documentElement.scrollWidth, go: Math.max(0, ...[...document.querySelectorAll('.go:not([disabled])')].map(b => b.getBoundingClientRect().bottom)) }));
+    for (const step of ['lead', 'scale', 'brief', 'practice', 'intro', 'rule', 'peek', 'x']) { const s = await p.evaluate(() => ({ at: G.at, w: document.documentElement.scrollWidth, go: Math.max(0, ...[...document.querySelectorAll('.go:not([disabled])')].map(b => b.getBoundingClientRect().bottom)) }));
       ok(s.w <= vp[0] + 1, `${game} ${vp}: ${s.at} 가로로 넘침 ${s.w}`); if (vp[1] > 400) ok(s.go <= vp[1] + 1 || ['peek'].includes(s.at), `${game} ${vp}: ${s.at} 주 단추가 화면 밖 ${s.go}`);
-      await p.evaluate(g => { const f = { lead: () => A.leadGo(), intro: () => g === 'line' ? A.start() : A.go(), rule: () => A.ok(), peek: () => 0 }[G.at]; f && f(); }, game); }
+      await p.evaluate(g => { const f = { lead: () => A.leadGo(), scale: () => A.deal(), brief: () => A.practice(), practice: () => A.practiced(), intro: () => g === 'line' ? A.start() : A.go(), rule: () => A.ok(), peek: () => 0 }[G.at]; f && f(); }, game); }
     ok(!p.errors.length, `${game} ${vp}: 페이지 오류 ${p.errors[0]}`); await p.ctx.close();
   }
 }
 
 (async () => {
   const browser = await chromium.launch({ channel: 'chrome', args: ['--disable-frame-rate-limit', '--disable-gpu-vsync'] });
-  try { await carSame(browser); await airRuns(browser); await rules(browser); await clicks(browser); await fit(browser); } finally { await browser.close(); }
+  try { await carSame(browser); await firstMinute(browser); await askPresses(browser); await undo(browser); await airRuns(browser); await rules(browser); await clicks(browser); await fit(browser); } finally { await browser.close(); }
   console.log(`통과 ${passes}, 실패 ${fails}, 그림 ${SHOTS}`); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

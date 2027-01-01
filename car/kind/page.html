@@ -56,6 +56,15 @@
 @keyframes flip { from { transform:rotateX(80deg); opacity:0; } }
 .endp { display:grid; gap:12px; text-align:center; } .endp svg { width:140px; margin:0 auto; } .endp p { font:21px/1.6 'Gowun Batang',serif; }
 .up { color:var(--q-gold); }
+/* 쉬운 첫 판: 할 일 하나는 크게, 몰래 보기 칸, 도장 점 */
+.ord.big { font-size:24px; line-height:1.4; padding:12px 14px; } .ord.big b { font-size:32px; }
+.peek-see { overflow-y:auto; justify-content:flex-start; } .peek-see > b { margin:auto; font:400 24px var(--q-font),serif; } .peek-see h3 { align-self:flex-start; }
+.peek-pad { min-height:250px; }
+.peek-pad.multi.on .peek-see { position:fixed; inset:0; z-index:50; border-radius:0; border:0; background:#14120f; padding:calc(env(safe-area-inset-top) + 12px) 18px 12px; justify-content:flex-start; align-items:stretch; text-align:left; pointer-events:none; overflow:hidden; } .peek-pad.multi.on .peek-see > b { margin:0; }
+.meter { display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .meter b { font-size:20px; } .meter .dot-row { gap:3px; } .meter .dot-row i { width:15px; height:15px; } .peek-pad.multi { min-height:110px; grid-template-rows:1fr auto; gap:6px; } .peek-pad.multi .peek-hold { min-height:60px; } .peek-pad.multi .peek-see { padding:4px; } @media (max-height:600px) { #app > .go.push { position:sticky; bottom:8px; } } .env { min-height:98px; } .env svg { width:60px; } .boss svg { width:76px; } .center { text-align:center; }
+.rulebig ol { padding-left:22px; display:grid; gap:8px; font-size:20px; line-height:1.4; } .win-head { font-size:40px; }
+.bigseal { font-size:56px; } .tip-once { margin:2px 0; }
+.goal-line { margin:0; } .tip-once b { font-size:16px; }
 @media (prefers-reduced-motion:reduce) { .card { animation:none; } }
 </style>
 </head>

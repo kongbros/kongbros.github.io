@@ -128,9 +128,7 @@ async function playNight(p, ch, o = {}) {
   if (!o.cont) await p.evaluate(ch => { last = -1e9; BASE.begin(ch); }, ch);
   for (let guard = 0; guard < 120; guard++) {
     const a = await at(p);
-    if (a === 'intro') { if (o.shots) await shot(p, `${o.shots}-intro`); await press(p, '[data-a=go]'); }
-    else if (a === 'rule') { if (o.shots) await shot(p, `${o.shots}-rule`); await press(p, '[data-a=ruled]'); }
-    else if (a === 'dish' || a === 'finale:dish') await dishStep(p, R, o);
+    if (a === 'dish' || a === 'finale:dish') await dishStep(p, R, o);
     else if (a === 'cut' || a === 'finale:after') {
       if (a === 'cut') await cutStep(p, R, o);
       else { if (o.shots) { await sleep(1700); await shot(p, `${o.shots}-finale`); } for (let i = 0; i < 6 && (await at(p)) === 'finale:after'; i++) { await p.waitForFunction(() => !document.getElementById('nx').disabled, null, { polling: 100 }); await tap(p, '#nx', 46); await sleep(60); } }
@@ -146,14 +144,15 @@ async function playNight(p, ch, o = {}) {
 
 // ---- 검수에서 찾은 결함들(고치기 전에는 모두 실패했다)
 const OK = i => `.okrow:not(.small) button[data-i="${i}"]`;
-const start = async (p, ch) => { await p.evaluate(ch => { last = -1e9; BASE.begin(ch); }, ch); await press(p, '[data-a=go]'); if (await at(p) === 'rule') await press(p, '[data-a=ruled]'); await sleep(60); };
+const start = async (p, ch) => { await p.evaluate(ch => { last = -1e9; BASE.begin(ch); }, ch); await sleep(60); };      // 처음 누름 하나로 곧장 접시다(이야기·규칙 카드 없음)
 const nudge = async (p, k, dx, dy = 0, id = 60) => { const c = await sc(p, await p.evaluate(k => G.dish.ends[k], k)); await down(p, id, c); for (let s = 1; s <= 4; s++) await move(p, id, [c[0] + dx * s / 4, c[1] + dy * s / 4]); await up(p, id); };
 async function review(b) {
   let p = await open(b, 2, 'near'); await start(p, 0);
-  ok('맞추기 화면의 말이 지금 규칙([됐어] 둘)과 맞는다', await p.evaluate(() => !/멈추면/.test($('hint').textContent) && /됐어/.test($('hint').textContent)), await p.evaluate(() => $('hint').textContent));
+  ok('맞추기 화면의 말이 지금 할 일(고리 끌기)과 맞는다', await p.evaluate(() => $('hint').textContent === '내 고리를 끌어요.'), await p.evaluate(() => $('hint').textContent));
   ok('고리마다 임자 이름이 붙어 있다', await p.evaluate(() => $('r0').textContent.includes('가') && $('r1').textContent.includes('나')));
   await sleep(800); ok('맞추는 동안 큰 접시가 사라지지 않는다', await p.evaluate(() => getComputedStyle(document.querySelector('.bigplate')).opacity === '1'));
-  for (let i = 0; i < 6 && await at(p) === 'dish'; i++) await tap(p, OK(i % 2), 41);
+  await p.evaluate(() => startDish());      // 새 접시가 뜬 바로 뒤의 연타
+  for (let i = 0; i < 3 && await at(p) === 'dish'; i++) await tap(p, OK(i % 2), 41);      // 새 접시가 뜬 0.8초 안의 연타
   ok('[다음 접시]를 연달아 누르던 손이 손도 안 댄 접시를 자르지 않는다', await at(p) === 'dish'); if (await at(p) !== 'dish') await p.evaluate(() => startDish());
   // 고리 밖을 짚은 두 손가락(손바닥)이 고리를 막지 않는다
   const e0 = await p.evaluate(() => G.dish.ends.map(e => [...e])); await down(p, 1, await sc(p, [180, 60])); await down(p, 2, await sc(p, [180, 366])); await nudge(p, 0, 0, 20, 3); await nudge(p, 1, 0, 20, 4); await up(p, 1); await up(p, 2);
@@ -175,8 +174,8 @@ async function review(b) {
 
   p = await open(b, 2, 'near'); await start(p, 2); await tap(p, '#lid'); await sleep(2800);
   ok('김이 다 덮이면 속이 비치지 않는다', await p.evaluate(() => $('fog').style.opacity === '1')); await tap(p, '#bl0'); await sleep(1700);
-  for (const how of ['flip', 'help']) { if (how === 'help') { await press(p, '[data-a=help]'); await press(p, '[data-a=back]'); } else await press(p, '[data-a=flip]'); await sleep(80); ok(`김: ${how === 'help' ? '도움을 열었다 닫아도' : '자리를 바꿔도'} 다시 엿볼 수 없고 [후~]도 되살아나지 않는다`, await p.evaluate(() => steam.ph === 'fog' && $('lid').style.display === 'none' && $('bl0').disabled !== $('bl1').disabled)); }
-  await p.evaluate(() => { last = -1e9; G = null; BASE.begin(4); }); await press(p, '[data-a=go]'); await press(p, '[data-a=ruled]'); await down(p, 1, await sc(p, [180, 60])); const [a, z] = (await p.evaluate(TRIMLINE, .5)), A = await sc(p, a), B = await sc(p, z); await down(p, 2, A); for (let s = 1; s <= 4; s++) await move(p, 2, [A[0] + (B[0] - A[0]) * s / 4, A[1] + (B[1] - A[1]) * s / 4]); await up(p, 2); await up(p, 1);
+  for (const how of ['flip', 'help']) { if (how === 'help') { await press(p, '[data-a=help]'); await press(p, '[data-a=back]'); } else { await press(p, '[data-a=help]'); await press(p, '[data-a=flip]'); } await sleep(80); ok(`김: ${how === 'help' ? '도움을 열었다 닫아도' : '자리를 바꿔도'} 다시 엿볼 수 없고 [후~]도 되살아나지 않는다`, await p.evaluate(() => steam.ph === 'fog' && $('lid').style.display === 'none' && $('bl0').disabled !== $('bl1').disabled)); }
+  await p.evaluate(() => { last = -1e9; G = null; BASE.begin(4); }); await down(p, 1, await sc(p, [180, 60])); const [a, z] = (await p.evaluate(TRIMLINE, .5)), A = await sc(p, a), B = await sc(p, z); await down(p, 2, A); for (let s = 1; s <= 4; s++) await move(p, 2, [A[0] + (B[0] - A[0]) * s / 4, A[1] + (B[1] - A[1]) * s / 4]); await up(p, 2); await up(p, 1);
   ok('한입: 위쪽에 얹힌 손가락이 줄 긋기를 막지 않는다', await p.evaluate(() => !$('bt').disabled));
   await p.evaluate(() => { last = -1e9; begin(3); startDish(); }); ok('셋으로 나눌 때도 고리 이름이 판 안에 보인다', await p.evaluate(() => { const s = $('stg').getBoundingClientRect(); return [0, 1].every(i => $('rn' + i).getBoundingClientRect().bottom <= s.bottom); }));
   // 덤의 셈과 말
@@ -212,12 +211,71 @@ async function review(b) {
     ok(`${w}×${h}, 긴 이름: 모든 밤이 스크롤 없이`, !over.length, over.join(' / ')); if (SHOTS && w === 320) { await p.evaluate(() => { begin(5); startDish(); }); await sleep(300); await shot(p, 'small-dish'); } await p.close();
   }
 }
+
+// ---- 검토 3의 6절 합격 기준(6-1): 처음 켠 화면부터 첫 판 끝까지
+const SIGMA = { 1: 1.7, 2: 2.6, 3: 3.5, 4: 4.2 }, BOTH = { 보통: .87, 서툼: 1.33 };      // 눈대중 오차(%p). 보통·서툼은 옛 기획표(96%·65%)에 맞춰 잰 곱
+function simNight(N, m, T = 30000) {
+  const g = () => { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); };
+  let pass = 0, zero = 0;
+  for (let t = 0; t < T; t++) { let c = 0; N.hs.forEach((h, i) => { const d = Math.abs(g() * SIGMA[h] * m), k = d <= N.cuts[0] ? 2 : d <= N.cuts[1] ? 1 : 0; c += k; if (!i && !k) zero++; }); if (c >= N.goal) pass++; }
+  return [100 * pass / T, 100 * zero / T];
+}
+// 내기 전 검수: 처음 보는 눈으로 찾은 흠
+async function qa(b) {
+  let p = await open(b, 2, 'near'); await start(p, 0);
+  ok('검수: 손가락 본보기가 떠 있는 동안 고리의 이름은 손에 안 가리게 고리 위에 있다', await p.evaluate(() => document.querySelectorAll('.hand-show').length === 2 && [0, 1].every(i => +$('rn' + i).getAttribute('y') < 0)));
+  await nudge(p, 0, 12); ok('검수: 손을 대면 이름은 제자리(고리 아래)로', await p.evaluate(() => +$('rn0').getAttribute('y') > 0 || G.dish.ends[0][1] > 326));
+  await start(p, 2); ok('검수: 김 이야기를 처음 만나면 뚜껑 위에 손가락·저울이 안 뜬다', await p.evaluate(() => !document.querySelector('.hand-show') && !$('scl')));
+  await start(p, 5); ok('검수: 더 크게 잘라야 하는 이야기에는 반을 가리키는 저울이 없다', await p.evaluate(() => !$('scl')));
+  for (const ch of [0, 3, 5]) { const e = await p.evaluate(ch => { begin(ch); G.coin = 0; G.d = 5; endNight(); return [document.documentElement.scrollHeight - innerHeight, app.innerText.includes(NIGHTS[ch].lose), !!document.querySelector('.story details:not([open])')]; }, ch); ok(`검수: ${ch + 1}밤 지는 화면은 한 화면에 들고 긴 이야기는 접혀 있다`, e[0] <= 0 && e[1] && e[2], e.join()); }
+  await p.close(); p = await open(b, 3, 'near'); await start(p, 0); await sleep(900); await tap(p, OK(0), 41); await tap(p, OK(1), 42); await sleep(150);
+  ok('검수: 셋일 때 “어느 쪽이 클까요?”를 누가 고르는지 이름이 있다', await p.evaluate(() => document.querySelector('.ask').textContent.includes(who[plan().judge])));
+  ok('검수: 오류 없음', !p.err.length, p.err.join()); await p.close();
+}
+async function criteria(b) {
+  let p = await open(b, 2, 'near'); await p.evaluate(() => { toHome(); }); await sleep(100);
+  const home = await p.evaluate(() => ({ text: document.getElementById('app').innerText, big: document.querySelector('.go[data-a=begin]').textContent.trim(), tag: document.querySelector('.tagline').textContent }));
+  ok('첫 화면: 큰 단추는 “시작”, 제목 밑은 한 문장 목표, “칼줄”이 없다', home.big === '시작' && /반으로/.test(home.tag) && !/칼줄/.test(home.text), home.big + '/' + home.tag);
+  await press(p, '[data-a=begin]'); await sleep(200);
+  const f = await p.evaluate(() => ({ at: G.at, text: document.getElementById('app').innerText.replace(/\s+/g, ' ').trim(), hands: document.querySelectorAll('.hand-show').length, goal: document.querySelector('.goal-line')?.textContent, dots: document.querySelectorAll('.top .dot-row i').length, cnt: [...document.querySelectorAll('.top span')].map(x => x.textContent).filter(t => /\d\/\d/.test(t)), scale: !!$('scl'), offs: [...document.querySelectorAll('.okrow:not(.small) button')].filter(x => x.disabled).length, hint: $('hint').textContent }));
+  ok('[시작] 한 번이면 곧장 접시(두 번째 터치가 고리)', f.at === 'dish', f.at);
+  ok('첫 접시: 읽을 글이 110자 안쪽이고 이야기 낱말(칼줄·엽전 목표)이 없다', f.text.length <= 110 && !/칼줄|목표 9/.test(f.text), f.text.length + ' ' + f.text);
+  ok('첫 접시: 손가락 본보기 둘, 위 띠 한 줄, 작은 저울', f.hands === 2 && f.goal === '똑같이 반으로!' && f.scale, JSON.stringify(f));
+  ok('머리줄: 점수 점 아홉과 “1/6”뿐(글자 6자 안쪽)', f.dots === 9 && f.cnt.join() === '1/6', JSON.stringify(f.cnt) + f.dots);
+  ok('[됐어] 둘이 처음부터 켜져 있다', f.offs === 0, f.offs);
+  await down(p, 3, await sc(p, await p.evaluate(() => G.dish.ends[0]))); ok('고리에 손을 대면 본보기 손가락이 사라진다', await p.evaluate(() => !document.querySelectorAll('.hand-show').length)); await up(p, 3);
+  await nudge(p, 0, 14); ok('줄을 한 번 움직이면 다음 말은 [됐어]를 누르라는 한 줄', await p.evaluate(() => /내 \[됐어\]를 눌러요/.test($('hint').textContent)));
+  await p.evaluate(() => startDish()); await sleep(100); await tap(p, OK(0), 41); await tap(p, OK(1), 42); await sleep(150);
+  ok('새 접시 바로 뒤(0.8초 안) 손도 안 댄 [됐어] 연타는 안 잘린다', await at(p) === 'dish');
+  await sleep(800); await tap(p, OK(0), 41); await tap(p, OK(1), 42); await sleep(150);
+  ok('안 움직이고 둘 다 [됐어]를 누르면 그대로 자른다', await at(p) === 'cut');
+  await sleep(1800);
+  const r = await p.evaluate(() => ({ nums: [...document.querySelectorAll('#stg .num')].map(x => x.textContent), band: [...document.querySelectorAll('.band .cells i')].map(x => x.textContent).join(), arrow: parseFloat(document.querySelector('.band b')?.style.left), coin: document.querySelector('.coinline')?.textContent, sh: G.res.sh[0] }));
+  ok('결과: 숫자는 소수점 없이 “58 대 42”, 눈금 띠 5칸과 화살표, 엽전', r.nums.length === 1 && /^\d+ 대 \d+$/.test(r.nums[0]) && r.band === '0닢,1닢,2닢,1닢,0닢' && r.arrow >= 0 && r.arrow <= 100, JSON.stringify(r));
+  ok('결과: 화살표가 가운데서 벗어난 쪽에 있다(콩이 몫이 작으면 왼쪽)', (r.sh < 50) === (r.arrow < 50) || Math.abs(r.sh - 50) < .01, JSON.stringify(r));
+  await p.evaluate(() => { const x = G.res; G.res = { ...x, sh: [58, 42], hps: x.hps, coins: 0 }; render(); });       // 58 대 42는 띠의 0닢 칸
+  await sleep(100); ok('58 대 42는 띠에서 “0닢” 칸(오른쪽 끝 쪽)을 가리킨다', await p.evaluate(() => parseFloat(document.querySelector('.band b').style.left) > 60));
+  // 밤 값: 기획의 오차 가정으로 잰 확률
+  const N0 = await p.evaluate(() => ({ ...NIGHTS[0] })), N1 = await p.evaluate(() => ({ goal: NIGHTS[1].goal, area: NIGHTS[1].area }));
+  const [a, z] = simNight(N0, BOTH.보통), [c] = simNight(N0, BOTH.서툼);
+  console.log('  · 1밤 통과 확률 보통', a.toFixed(0) + '%', '서툼', c.toFixed(0) + '%', '첫 접시 0닢', z.toFixed(1) + '%');
+  ok('1밤 값: 보통 실력 93% 이상, 서툰 실력 77% 이상(95·80 안팎), 첫 접시에서 0닢 15% 아래', a >= 93 && c >= 77 && z < 15, `${a} ${c} ${z}`);
+  ok('1밤 값: 접시 여섯(쉬운 셋·보통 셋), 문턱 [3,5,12], 2밤은 넓이 5·목표 11(딸기 모의실험: 보통 96%·서툼 72%)', N0.hs.join() === '1,1,1,2,2,2' && N0.cuts.join() === '3,5,12' && N1.area === 5 && N1.goal === 11, JSON.stringify([N0, N1]));
+  const t2 = await p.evaluate(() => { begin(1); return [G.ids[0], TOPPED[G.ids[0]].name, new Set(G.ids).size, document.querySelector('.goal-line').textContent, document.getElementById('app').innerText.includes('딸기 케이크')]; });
+  ok('2밤: 첫 접시는 딸기가 얹힌 것, 여섯 접시가 다 다르다', t2[0] === 0 && /딸기/.test(t2[1]) && t2[2] === 6 && t2[4], JSON.stringify(t2));
+  // 끝 화면: 첫 줄만 보고 이겼는지 안다
+  const e1 = await p.evaluate(() => { begin(0); G.d = 5; G.coin = 3; endNight(); return { head: document.querySelector('h1.win-head').textContent, first: document.querySelector('.go.push').dataset.a, alt: document.querySelector('.alt[data-a=award]')?.textContent, less: document.getElementById('app').innerText.match(/\d+닢 모자라요/)?.[0] }; });
+  ok('끝 화면(못 채움): 맨 위 “아쉬워요!”, 큰 단추 [한 번 더], [상 받기]는 작게, 모자란 닢 수', e1.head === '아쉬워요!' && e1.first === 'again' && e1.alt === '상 받기' && e1.less === '6닢 모자라요', JSON.stringify(e1));
+  const e2 = await p.evaluate(() => { begin(0); G.d = 5; G.coin = 10; endNight(); return { head: document.querySelector('h1.win-head').textContent, first: document.querySelector('.go.push').dataset.a, story: /도깨비 쌍둥이/.test(document.getElementById('app').innerText) }; });
+  ok('끝 화면(채움): “성공!”과 큰 단추 [상 받기], 옛 이야기는 끝 화면에 있다', e2.head === '성공!' && e2.first === 'award' && e2.story, JSON.stringify(e2));
+  ok('오류 없음(0)', !p.err.length, p.err.join()); await p.close();
+}
 const clampN = (v, a, b) => Math.min(b, Math.max(a, v));
 
 (async () => {
   const b = await chromium.launch({ channel: 'chrome', args: ['--disable-frame-rate-limit', '--disable-gpu-vsync'] });
   try {
-    await review(b); if (process.env.ONLY) return;
+    await qa(b); await criteria(b); await review(b); if (process.env.ONLY) return;
     // ---- 1. 셈: 5-8의 값
     let p = await open(b, 2, 'near');
     const V = await p.evaluate(() => { const S = (id, a, b) => cutLine(a, b, pixels(id)).sh[0], v = (id, x) => S(id, [x, 0], [x, 200]); return { h: [100, 110, 120].map(x => v('hotteok', x)), tofu: v('tofu', 110), fish: v('fish', 97), stair: v('stair', 100), d2: v('donut2', 100), hor: S('hotteok', [0, 90], [200, 90]) }; });
@@ -233,7 +291,7 @@ const clampN = (v, a, b) => Math.min(b, Math.max(a, v));
     ok('투덜·대성통곡 말에 \'네 게 더 커\'가 작은 쪽 대사로 들어 있다', await p.evaluate(() => LITTLE.some(x => /네 게 더 커/.test(x[0]))));
 
     // ---- 2. 됐어와 떨림: 처음 접시에서
-    await p.evaluate(() => { last = -1e9; BASE.begin(0); }); await press(p, '[data-a=go]'); await press(p, '[data-a=ruled]');
+    await p.evaluate(() => { last = -1e9; BASE.begin(0); });
     await p.evaluate(() => { window.__tm = 0; const st = window.setTimeout; window.setTimeout = (...a) => { window.__tm++; return st(...a); }; });
     await nudge(p, 0, 12);
     await tap(p, '.okrow:not(.small) button[data-i="0"]', 41);
@@ -247,9 +305,9 @@ const clampN = (v, a, b) => Math.min(b, Math.max(a, v));
     ok('고리에 손가락을 얹은 채 3px씩 떨면 불이 안 꺼지고 줄도 안 움직인다', await p.evaluate(e0 => G.ok[0] === 1 && G.dish.ends.every((e, i) => e[0] === e0[i][0] && e[1] === e0[i][1]), e0));
     await move(p, 51, [c0[0] + 9, c0[1] + 8]); await move(p, 51, [c0[0] + 12, c0[1] + 10]); await up(p, 51);
     ok('고리를 6px 넘게 끌면 켜 둔 불이 꺼진다', await p.evaluate(() => !G.ok[0] && !G.ok[1] && !document.querySelector('.lit')));
-    const lab0 = await p.evaluate(() => [...document.querySelectorAll('.okrow:not(.small) button')].map(b => b.textContent.trim()).join()); await press(p, '[data-a=flip]');
+    const lab0 = await p.evaluate(() => [...document.querySelectorAll('.okrow:not(.small) button')].map(b => b.textContent.trim()).join()); await press(p, '[data-a=help]'); await press(p, '[data-a=flip]');
     const lab1 = await p.evaluate(() => [...document.querySelectorAll('.okrow:not(.small) button')].map(b => b.textContent.trim()).join());
-    ok('[자리가 반대예요]를 누르면 두 단추의 자리가 바뀐다', lab0 === '가 됐어,나 됐어' && lab1 === '나 됐어,가 됐어', lab0 + ' / ' + lab1);
+    ok('도움 안의 [내 고리가 반대쪽이에요]를 누르면 두 단추의 자리가 바뀌고 접시로 돌아온다', lab0 === '가 됐어,나 됐어' && lab1 === '나 됐어,가 됐어' && await at(p) === 'dish', lab0 + ' / ' + lab1);
     for (let i = 0; i < 5; i++) { await tap(p, '.okrow:not(.small) button[data-i="0"]', 41); const c = await sc(p, await p.evaluate(() => G.dish.ends[0])); await down(p, 53, c); await move(p, 53, [c[0] + 9, c[1]]); await move(p, 53, [c[0] - 3, c[1]]); await up(p, 53); }
     ok('다섯 번 풀리면 콩이가 말한다(5-7)', await p.evaluate(() => /더 싸우네요/.test($('hint').textContent)));
     // 한 손가락으로 차례차례 끝까지
@@ -295,13 +353,13 @@ const clampN = (v, a, b) => Math.min(b, Math.max(a, v));
       ok(`${tag}: 오류 없음`, !p.err.length, p.err.join()); console.log('  ·', tag, ((Date.now() - t1) / 1000).toFixed(0) + '초'); await p.close();
     })());
     jobs.push((async () => {                    // 혼자서도: 두 끝을 두 손으로, [자른다] 하나 / 셋이 번갈아 깎기
-      const p = await open(b, 1, 'near'), R = { coins: [], types: [], hands: 0, dishes: 0 }; await p.evaluate(() => { last = -1e9; BASE.begin(0); }); await press(p, '[data-a=go]'); await press(p, '[data-a=ruled]');
+      const p = await open(b, 1, 'near'), R = { coins: [], types: [], hands: 0, dishes: 0 }; await p.evaluate(() => { last = -1e9; BASE.begin(0); });
       await dishStep(p, R, { tag: '혼자' }); ok('한 명이면 [자른다] 하나로 두 끝을 혼자 옮겨 자른다', await at(p) === 'cut' && R.coins[0] == null && await p.evaluate(() => G.res.coins === 2), await at(p)); await p.close();
       const q = await open(b, 3, 'near'), T3 = await playNight(q, 4, { tag: '셋이 한입' });
       ok('셋이 나란히 한입: 저울지기 없이 셋이 돌아가며 깎는다', new Set(T3.drawers).size === 3 && T3.drawers[0] !== T3.drawers[1] && T3.judged == null, T3.drawers.join()); await q.close();
     })());
     jobs.push((async () => {                    // 새로 고침과 사람 바꾸기(2-9 4)
-      const p = await open(b, 2, 'near'); await p.evaluate(() => { last = -1e9; BASE.begin(0); }); await press(p, '[data-a=go]'); await press(p, '[data-a=ruled]');
+      const p = await open(b, 2, 'near'); await p.evaluate(() => { last = -1e9; BASE.begin(0); });
       const R = { coins: [], types: [], hands: 0, dishes: 0 }; await dishStep(p, R, { tag: '이어서' }); await p.waitForFunction(() => G.at === 'cut', null, { polling: 100 }); const coin = await p.evaluate(() => G.coin);
       for (const want of ['cut', 'dish']) {
         if (want === 'dish') { await p.waitForFunction(() => { const n = document.getElementById('nx'); return n && !n.disabled; }, null, { polling: 100 }); await tap(p, '#nx', 45); await sleep(100); }

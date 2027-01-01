@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-v="2c44dbc489">
+<html lang="ko" data-v="c650ca8dac">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -67,7 +67,7 @@ html.dim::after { content:''; position:fixed; inset:0; z-index:99; background:#0
 @keyframes q-press { 0%,100% { transform:translateY(-10px) scale(1.08); } 35%,75% { transform:none; } }
 .goal-line { text-align:center; font-size:18px; font-weight:700; color:var(--q-gold); line-height:1.35; }
 .dot-row { display:inline-flex; align-items:center; gap:4px; flex-wrap:wrap; } .dot-row i { width:12px; height:12px; border-radius:50%; border:2px solid var(--q-soft); } .dot-row i.on { background:var(--q-gold); border-color:var(--q-gold); } .dot-row i.more { transform:scale(1.15); }
-.tip-once { display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:var(--q-text); color:var(--q-bg); border-radius:14px; padding:10px 14px; font-size:17px; line-height:1.4; } .tip-once span { flex:1; } .tip-once b { flex:none; font-size:15px; text-decoration:underline; }
+.tip-once { min-height:48px; display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:var(--q-text); color:var(--q-bg); border-radius:14px; padding:10px 14px; font-size:17px; line-height:1.4; } .tip-once span { flex:1; } .tip-once b { flex:none; font-size:16px; text-decoration:underline; }
 .peek-pad { flex:1; min-height:260px; display:grid; grid-template-rows:2fr 1fr; gap:8px; } .peek-see { border-radius:16px; background:var(--q-deep); border:3px solid var(--q-deep); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; padding:12px; font-size:20px; overflow:hidden; } .peek-pad.on .peek-see { border-color:var(--q-gold); }
 .peek-hold { min-height:84px; border-radius:16px; border:3px dashed var(--q-gold); color:var(--q-text); font-size:20px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:10px; touch-action:none; -webkit-user-select:none; user-select:none; } .peek-hold i { width:30px; animation:q-press 1.4s ease-in-out infinite; } .peek-pad.on .peek-hold { background:var(--q-deep); } .peek-pad.on .peek-hold i { animation:none; }
 .win-head { text-align:center; color:var(--q-gold); font-size:46px; } .win-head.no { color:var(--q-text); }
@@ -260,7 +260,7 @@ const fill = (s, o) => s.replace(/\{([^{}]+)\}/g, (all, k) => k in o ? o[k] : JO
 let who = load('who', ['엄마', '첫째', '둘째']), sound = load('sound', true), seen = load('seen', []), prog = load('prog', {}), G = load('game', null);
 let home = true, offline = '', note = '', over = null;    // over: 도움 창. null | 'help' | 'who' | 0부터의 사람 번호
 
-const korean = () => window.speechSynthesis ? (speechSynthesis.getVoices() || []).filter(v => /^ko/i.test(v.lang)) : [];
+const korean = () => { try { return (speechSynthesis.getVoices() || []).filter(v => /^ko/i.test(v.lang)); } catch { return []; } };
 const place = () => { const v = load('place', Q ? 'air' : 'car'); return ['car', 'air', 'room'].includes(v) ? v : Q ? 'air' : 'car'; };   // 어디서 하나
 const hushed = () => Q || place() === 'air';                // 소리 없이 눈으로만
 const mute = () => !sound || !korean().length;             // 폰이 못 읽어 주니 사람이 읽어야 한다
@@ -417,6 +417,7 @@ const BASE = {
   help() { hush(); over = 'help'; render(); scrollTo(0, 0); }, who() { over = 'who'; render(); }, again(i) { over = i; render(); },
   rule() { over = 'rule'; render(); say(ruleText()); }, back() { hush(); over = null; render(); if (G.talk) say(G.talk); }, redo() { over = null; redo(); },
 };
+addEventListener('pageshow', e => e.persisted && location.reload());      // 보드게임방에서 곳을 바꾸고 ‘뒤로’ 오면 옛 화면이 살아나지 않게
 addEventListener('popstate', () => { if (!home) toHome(); });
 // 연달아 눌려 두 단계가 한꺼번에 넘어가지 않게 0.35초 안의 두 번째 누름은 버린다(data-fast는 빼고)
 let last = -1e9;
@@ -549,10 +550,10 @@ const resultScreen = ({ head, big, rows = [], foot = '' }) => `<h2 class="center
 const HAND = '<svg viewBox="0 0 40 52" aria-hidden="true"><path d="M14 30V8a5 5 0 0 1 10 0v15l9 3q5 2 4 8l-2 10q-1 6-7 6H19q-4 0-7-4L4 33q-2-4 1-6 3-1 6 2z" fill="#fff" stroke="#1d2233" stroke-width="2.500" stroke-linejoin="round"/></svg>';
 // 손가락 본보기. box(position:relative인 요소) 안에서 from→to를 되풀이한다. moves = [[[x%,y%],[x%,y%]], …] 한 번에 여럿도 된다. 같은 자리면 꾹 누르는 모양.
 // box에 손을 대면 사라지고 6초 동안 아무것도 안 하면 다시 나온다. 다시 그리면 저절로 없어진다
-function handShow(box, moves) {
+function handShow(box, moves, { again = true } = {}) {      // again:false면 한 번 대고 나면 다시 안 나온다
   const on = () => { if (!box.isConnected || box.querySelector('.hand-show')) return; for (const [a, b] of moves) { const s = a[0] === b[0] && a[1] === b[1], el = document.createElement('i'); el.className = 'hand-show' + (s ? ' press' : ''); el.style.cssText = `--ax:${a[0]}%;--ay:${a[1]}%;--bx:${b[0]}%;--by:${b[1]}%`; el.innerHTML = HAND; box.append(el); } };
   const off = () => box.querySelectorAll('.hand-show').forEach(e => e.remove()); let t;
-  box.addEventListener('pointerdown', () => { off(); clearTimeout(t); }, true); for (const e of ['pointerup', 'pointercancel']) box.addEventListener(e, () => { clearTimeout(t); t = setTimeout(on, 6000); }, true);
+  box.addEventListener('pointerdown', () => { off(); clearTimeout(t); }, true); for (const e of ['pointerup', 'pointercancel']) box.addEventListener(e, () => { clearTimeout(t); if (again) t = setTimeout(on, 6000); }, true);
   on(); return () => { clearTimeout(t); off(); };
 }
 // 놀이 화면 맨 위의 한 줄 목표, 점수 점(●●○○), 처음 한 번만 뜨는 한 줄 말풍선(누르면 닫히고 seen에 적힌다)
