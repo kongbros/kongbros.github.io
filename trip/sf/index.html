@@ -42,8 +42,8 @@ button{font:inherit;font-weight:700;color:inherit;cursor:pointer;-webkit-tap-hig
 .pin .c3{width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid var(--c);box-shadow:0 1px 3px rgba(0,0,0,.3)}.pin .c3:after{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
 .pin .ic{width:34px;height:34px;border-radius:50%;background:#fff;border:2px solid var(--c);font-size:18px;box-shadow:0 1px 4px rgba(0,0,0,.35)}.pin .ic.dn{background:#d7f2e1!important;border-color:var(--ok)}
 .noc #tabs{display:none}#regs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#dfe7e9;border-radius:14px;padding:4px;margin:0 0 8px}#regs button{min-height:46px;border:0;border-radius:11px;background:none;font-size:15px;padding:2px;line-height:1.25;color:var(--sub)}#regs [aria-pressed=true]{background:#fff;color:var(--c);font-weight:800;box-shadow:0 1px 4px rgba(0,0,0,.2)}#dock button:disabled{opacity:.3}
-.spotv #regs,.spotv #card,.spotv #geo,.spotv #hist,.spotv #tabs{display:none}
-.pin .c4{width:28px;height:28px;border-radius:8px;background:#fff;border:2px solid var(--eat);font-size:16px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.spotv #gds,.spotv #regs,.spotv #card,.spotv #geo,.spotv #hist,.spotv #tabs{display:none}
+.pin .gd{outline:3px solid #ffc21a;outline-offset:0}#gds .chips{margin:6px 0 2px}#gds .st{margin:10px 0 0}#gds .chip{border:2px solid #ffc21a}.pin .c4{width:28px;height:28px;border-radius:8px;background:#fff;border:2px solid var(--eat);font-size:16px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .pin .c5{width:22px;height:22px;border-radius:50%;background:#fff;border:2px dashed var(--off);color:var(--off);font-size:13px}.pin .c5{opacity:.7}
 .pin .cx{background:repeating-linear-gradient(45deg,#8b95a0 0 5px,#c3c9cf 5px 9px)!important;border-color:#fff!important}
 .pin .sel .d{box-shadow:0 0 0 4px var(--me),0 1px 4px rgba(0,0,0,.4)}.pin .dn{background:var(--ok)!important;border-color:#fff}.pin .eat1{background:var(--eat)!important}
@@ -57,7 +57,7 @@ button{font:inherit;font-weight:700;color:inherit;cursor:pointer;-webkit-tap-hig
 <div id="app">
 <div id="bar"><b id="where" aria-live="polite">📍 위치를 켜 주세요</b><span id="rt"></span></div>
 <div id="mapw"><div id="map" aria-label="지도"></div><div id="mb"><button id="zi" aria-label="확대">＋</button><button id="zo" aria-label="축소">－</button><button id="zc" aria-label="내 위치로">◎</button></div><div id="cr">지도 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a></div></div>
-<div id="panel"><div id="bnr"></div><div id="regs" role="group" aria-label="지역"><button data-r="sf">🌉 샌프란시스코</button><button data-r="sm">🎋 샌마테오</button><button data-r="sj">🌸 산호세</button><button data-r="sv">🍎 실리콘밸리</button></div><section id="card" aria-live="polite"></section><section id="geo" aria-live="polite"></section><a id="hist" class="btn c" href="history/">📜 샌프란시스코 역사관</a><nav id="tabs" role="tablist"><button role="tab" data-t="all">모든 곳</button><button role="tab" data-t="today">추천 동선</button><button role="tab" data-t="time">연표·도장</button></nav><div id="body"></div></div>
+<div id="panel"><div id="bnr"></div><div id="regs" role="group" aria-label="지역"><button data-r="sf">🌉 샌프란시스코</button><button data-r="sm">🎋 샌마테오</button><button data-r="sj">🌸 산호세</button><button data-r="sv">🍎 실리콘밸리</button></div><section id="card" aria-live="polite"></section><section id="geo" aria-live="polite"></section><section id="gds" aria-label="세부 안내가 있는 곳"></section><a id="hist" class="btn c" href="history/">📜 샌프란시스코 역사관</a><nav id="tabs" role="tablist"><button role="tab" data-t="all">모든 곳</button><button role="tab" data-t="today">추천 동선</button><button role="tab" data-t="time">연표·도장</button></nav><div id="body"></div></div>
 <div id="dock"><button id="b-wc" aria-label="가장 가까운 화장실"><i>🚻</i>화장실</button><button id="b-cafe" aria-label="앉아서 쉴 곳"><i>☕</i>쉴 곳</button><button id="b-taxi" aria-label="차 타는 곳"><i>🚕</i>차 타는 곳</button><button id="b-rain" aria-pressed="false" aria-label="비 와요"><i>☔</i><span id="rl">비 와요</span></button></div>
 </div>
 <script src="leaflet.js"></script>
@@ -91,7 +91,7 @@ let showC=!!sv.on;if(!showC)tab=userTab='all';
 const setC=v=>{showC=v;sv.on=v?1:0;save();sig=''};
 const HI=["ferry", "niantic", "pyramid", "portsmouth", "cookie", "oldstmary", "dragon", "union", "cable", "cablemuseum", "japantown", "painted", "coit", "northbeach", "lombard", "ghirardelli", "boudin", "koreanchurch", "jagalchi", "smgarden", "burlingame", "filoli", "curiodyssey"];
 const ar=s=>s.area||'sf',SJ=[37.3352,-121.8890],REG={sf:{h:'history/',n:'📜 샌프란시스코 역사관'},sm:{h:'history/#c10',n:'📜 샌마테오 역사 읽기',t:'샌마테오와 근교'},sj:{h:'history/#c11',n:'📜 산호세 역사 읽기',t:'산호세'},sv:{h:'../south-bay/',n:'🍎 실리콘밸리 하루 안내',t:'실리콘밸리'}};let reg='sf',regUser=false,regAuto=false;
-const IC={ferry:'⛴️',niantic:'⚓',pyramid:'🔺',cookie:'🥠',oldstmary:'⛪',dragon:'🐉',union:'🏛️',portsmouth:'🚧',superduper:'🍔',cable:'🚋',cablemuseum:'⚙️',japantown:'⛩️',painted:'🏠',coit:'🔭',northbeach:'📚',lombard:'🌷',ghirardelli:'🍫',boudin:'🥖',innout:'🍔',koreanchurch:'🕯️',sfmoma:'🎨',tj:'🛒',jagalchi:'🛒',smgarden:'🎋',hillsdale:'🎁',burlingame:'🛍️',filoli:'🏡',curiodyssey:'🦊',applepark:'🍎',paloalto:'☕',stanford:'🎓'};
+const IC={ferry:'⛴️',niantic:'⚓',pyramid:'🔺',cookie:'🥠',oldstmary:'⛪',dragon:'🐉',union:'🏛️',portsmouth:'🚧',superduper:'🍔',cable:'🚋',cablemuseum:'⚙️',japantown:'⛩️',painted:'🏠',coit:'🔭',northbeach:'📚',lombard:'🌷',ghirardelli:'🍫',boudin:'🥖',innout:'🍔',koreanchurch:'🕯️',sfmoma:'🎨',tj:'🛒',jagalchi:'🛒',smgarden:'🎋',hillsdale:'🎁',burlingame:'🛍️',filoli:'🏡',curiodyssey:'🦊',goldengate:'🌉',thetech:'🔬',applepark:'🍎',paloalto:'☕',stanford:'🎓'};
 const sk=new Set(sv.sk),stamps=new Set(sv.st);
 const CB=()=>CO.find(c=>c.id==='B')||CO[1]||CO[0];
 function rainAt(h){if(wx&&wx[h]!=null)return wx[h];const k=Object.keys(WX0).map(Number);let b=k[0];for(const x of k)if(Math.abs(x-h)<Math.abs(b-h))b=x;return WX0[b]}
@@ -139,15 +139,15 @@ map.setView([37.7945,-122.405],14);
 map.on('dragstart',()=>{followMe=false;setMode('map')});map.on('click',()=>setMode('map'));
 function setMode(m){if(mode===m)return;mode=m;$('app').classList.toggle('read',m==='read');requestAnimationFrame(()=>{map.invalidateSize({animate:false});map.setView(map.getCenter(),map.getZoom(),{animate:false,reset:true});drawRoute(false);drawMe();if(rt&&rt.l)map.fitBounds(L.latLngBounds(rt.l),{paddingTopLeft:[44,30],paddingBottomRight:[84,30],maxZoom:17,animate:false})})}
 const lblZoom=()=>map.getZoom()>=15.5;
-function pinKind(s,idx){const c=showC&&stopsAll().find(x=>x.s===s);if(s.type==='been')return 5;if(c)return c.tag==='길목'?2:1;if(s.type==='eat'||s.type==='shop')return 4;return 3}
+function pinKind(s,idx){const c=showC&&stopsAll().find(x=>x.s===s);if(s.type==='been')return s.guide?3:5;if(c)return c.tag==='길목'?2:1;if(s.type==='eat'||s.type==='shop')return 4;return 3}
 function pickAt(e,s){const o=e.originalEvent;if(!o||!o.clientX)return s;const r=$('map').getBoundingClientRect(),q=[o.clientX-r.left,o.clientY-r.top];let b=s,d=1e9;S.forEach(x=>{const a=map.latLngToContainerPoint(x.door),e=Math.hypot(a.x-q[0],a.y-q[1]);if(e<d){d=e;b=x}});return d<40?b:s}
-function labels(sel,c){const on=new Set,box=[],Z=map.getZoom();if(Z<13&&(reg!=='sv'||Z<9))return on;const P=S.map(s=>[s,map.latLngToContainerPoint(s.door)]),rk=s=>s===sel?0:c.some(x=>x.s===s&&x.tag!=='길목')?1:s.type==='been'?9:['ferry','dragon','sfmoma','union','cookie','coit','ghirardelli','japantown','lombard','tj','pyramid'].includes(s.id)?2:3;
- P.sort((a,b)=>rk(a[0])-rk(b[0])).forEach(([s,q])=>{if(s.type==='been'&&Z<14)return;const w=String(s.s||s.k).length*12.5/2+3,t=[q.x-w,q.y+19,q.x+w,q.y+37];const hit=box.some(b=>t[0]<b[2]&&t[2]>b[0]&&t[1]<b[3]&&t[3]>b[1])||P.some(([o,z])=>o!==s&&t[0]<z.x+15&&t[2]>z.x-15&&t[1]<z.y+15&&t[3]>z.y-15);if(s===sel||!hit){box.push(t);on.add(s.id)}});return on}
+function labels(sel,c){const on=new Set,box=[],Z=map.getZoom();if(Z<13&&(reg!=='sv'||Z<9))return on;const P=S.map(s=>[s,map.latLngToContainerPoint(s.door)]),rk=s=>s===sel?0:c.some(x=>x.s===s&&x.tag!=='길목')?1:s.guide?1.5:s.type==='been'?9:['ferry','dragon','sfmoma','union','cookie','coit','ghirardelli','japantown','lombard','tj','pyramid'].includes(s.id)?2:3;
+ P.sort((a,b)=>rk(a[0])-rk(b[0])).forEach(([s,q])=>{if(s.type==='been'&&!s.guide&&Z<14)return;const w=String(s.s||s.k).length*12.5/2+3,t=[q.x-w,q.y+19,q.x+w,q.y+37];const hit=box.some(b=>t[0]<b[2]&&t[2]>b[0]&&t[1]<b[3]&&t[3]>b[1])||P.some(([o,z])=>o!==s&&t[0]<z.x+15&&t[2]>z.x-15&&t[1]<z.y+15&&t[3]>z.y-15);if(s===sel||!hit){box.push(t);on.add(s.id)}});return on}
 function drawPins(){gPin.clearLayers();const c=showC?stopsAll():[];let n=0;const nums={};c.forEach(x=>{if(x.tag!=='길목')nums[x.s.id]=++n});const sel=tab==='spot'?SP[spotId]:tgt||null,LB=labels(sel,c);
  const roofOp=s=>!rain?1:(s.roof==='in'?1:s.roof==='half'?.6:.3);
  S.forEach(s=>{const k=pinKind(s),isC=!!nums[s.id],closed=s.hours&&s.hours.basis==='closed',st=stamps.has(s.id),isSel=sel&&sel.id===s.id,skd=sk.has(s.id)&&c.some(x=>x.s===s);let inner='',cls='d ';
   if(k===1){cls+='c1'+(s.type==='eat'?' eat1':'');inner=st?'✓':nums[s.id]}else if(k===2){cls+='c2'}else if(k===3){cls+='ic';inner=IC[s.id]||'📍'}else if(k===4){cls+='c4';inner=IC[s.id]||'🍔'}else{cls+='c5';inner='✓'}
-  if(st&&k!==5&&k!==1)cls+=' dn';if(st&&k===1)cls+=' dn';if(closed)cls+=' cx';
+  if(st&&k!==5&&k!==1)cls+=' dn';if(st&&k===1)cls+=' dn';if(closed)cls+=' cx';if(s.guide)cls+=' gd';
   const lbl=LB.has(s.id)?`<span class="l">${esc(s.s||s.k)}</span>`:'';
   const op=(skd?.4:1)*roofOp(s)*(k===5?.7:1);
   const ic=L.divIcon({className:'pin',iconSize:[44,44],iconAnchor:[22,22],html:`<div class="w ${isSel?'sel':''}" style="opacity:${op}"><div class="${cls}">${inner}</div>${lbl}</div>`});
@@ -202,6 +202,8 @@ function cardHTML(){const t=la(),old=isOld(),H=home(),R=rec(),pre=H.real?'':`${e
  const nb=H.real&&myReg()===reg?near(H.p,4):[];return`<div class="card"><p class="big">${nb.length?'가까운 곳':reg==='sf'?'지도에서 가고 싶은 곳을 누르세요':REG[reg].t}</p><p class="st">누르면 설명과 가는 길이 바로 나옵니다.</p>${nb.length?`<div class="grid" style="margin-top:8px">${nb.map(([x])=>{const r=routeTo(x);return`<button class="btn" data-a="pick1" data-id="${esc(x.id)}">${esc(x.s||x.k)}<br>${r.far?'차로':'걸어서 '+r.min+'분'}</button>`}).join('')}</div>`:''}<div class="row">${!fix&&!manual?gpsB:''}${reg==='sf'?'<button class="btn" data-a="today">추천 동선 보기</button>':''}</div>${!fix&&!manual?gpsN:''}${off}</div>`}
 function sumOf(c,lg){const act=stopsAll(c).filter(x=>!sk.has(x.s.id)),w=lg.filter(g=>g.type==='w'),cr=lg.filter(g=>g.type==='c'),wm=w.reduce((a,g)=>a+g.min,0),cm=cr.reduce((a,g)=>a+g.min,0),asc=Math.round(w.reduce((a,g)=>a+g.asc,0)),stay=act.reduce((a,x)=>a+(x.stay||0),0),tot=wm+cm+stay,big=c.big!=null?`큰 곳 ${c.big}`:`들를 곳 ${act.filter(x=>x.tag!=='길목').length}`;
  const parts=[big];if(w.length)parts.push(`걷기 ${wm}분`);if(cr.length)parts.push(`차 ${cm}분`);if(w.length)parts.push(`오르막 ${asc}m`);parts.push(`머무름 ${hkr(stay)}`);return{wm,cm,asc,stay,tot,n:lg.length,line:`${parts.slice(0,w.length?3:2).join(' · ')} · 모두 ${hkr(tot)}`,full:parts.join(' · ')+` · 모두 ${hkr(tot)}`}}
+/* spots.json에 guide가 있으면 금테 핀과 이 줄에 저절로 나온다 */
+function guideHTML(){const g=S.filter(s=>s.guide&&ar(s)===reg);return g.length?`<p class="st">📖 세부 안내가 있는 곳(지도의 금테 핀)</p><div class="chips">${g.map(s=>`<button class="chip" data-a="guide" data-id="${esc(s.id)}">${IC[s.id]||'📍'} ${esc(s.s||s.k)}</button>`).join('')}</div>`:''}
 function geoHTML(){const H=[];const picker=()=>`<p class="st"><b>지금 보이는 곳을 골라 주세요.</b></p><div class="grid">${S.filter(s=>s.type!=='been'&&ar(s)===reg).map(s=>`<button class="btn" data-a="manual" data-id="${esc(s.id)}">${esc(s.k)}</button>`).join('')}</div>`;
  if(geo.st==='denied'&&!manual)return`<div class="geo"><b>위치가 꺼져 있습니다.</b><br>브라우저 설정에서 이 페이지의 위치를 허용해 주세요. 앱 안에서 열었다면 사파리나 크롬으로 다시 여세요.<br>아니면 지금 보이는 곳을 골라도 모든 기능이 됩니다.${picker()}</div>`;
  if(geo.st==='err'&&!fix&&!manual)return`<div class="geo">${esc(geo.msg||'위치를 받지 못했습니다.')}${picker()}</div>`;
@@ -270,7 +272,7 @@ function refresh(fit){const old=isOld(),t=la();
  document.querySelectorAll('#regs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===reg));$('app').classList.toggle('noc',reg!=='sf');$('hist').href=REG[reg].h;$('hist').textContent=REG[reg].n;$('hist').hidden=reg==='sv';
  const any=f=>S.some(s=>s.type!=='been'&&ar(s)===reg&&f(s));$('b-wc').disabled=!any(s=>s.wc&&s.wc.s==='y');$('b-cafe').disabled=!any(s=>s.seat);$('b-taxi').disabled=reg!=='sf';$('b-rain').disabled=reg==='sj';
  drawPins_if(s2);drawRoute(fit);drawMe();
- setH($('card'),cardHTML());setH($('geo'),geoHTML());
+ setH($('card'),cardHTML());setH($('gds'),guideHTML());setH($('geo'),geoHTML());
  $('b-rain').setAttribute('aria-pressed',rain);$('rl').textContent=rain?'비 와요 켜짐':'비 와요';
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
  $('app').classList.toggle('spotv',tab==='spot');const b=$('body');if(tab==='spot'){if(b._k!=='spot'+spotId){b.innerHTML=spotHTML(spotId);b._k='spot'+spotId;b._h=null}const y=$('sdyn');if(y)setH(y,dynHTML(SP[spotId]))}
@@ -297,7 +299,7 @@ const act={
  skip:()=>{const t=target();if(t){sk.add(t.id);sv.sk=[...sk];save();if(tgt===t)tgt=null;sig='';refresh(true)}},
  tskip:b=>{const id=b.dataset.id;sk.has(id)?sk.delete(id):sk.add(id);sv.sk=[...sk];save();sig='';refresh()},
  course:b=>{sv.c=b.dataset.id;save();if(rain)setRain(false);tgt=null;sig='';fitCourse();refresh()},
- back:()=>{setMode('map');tab=userTab;tgt=null;$('body')._k='';sig='';if(reg==='sv')fitReg();refresh();$('panel').scrollTop=0},filt:b=>{filt=b.dataset.id;refresh()},
+ guide:b=>openStory(b.dataset.id,true),back:()=>{setMode('map');tab=userTab;tgt=null;$('body')._k='';sig='';if(reg==='sv')fitReg();refresh();$('panel').scrollTop=0},filt:b=>{filt=b.dataset.id;refresh()},
  manual:b=>{manual=SP[b.dataset.id];reg=ar(manual);seen.add(manual.id);pickOpen=false;tgt=null;sig='';setMode('map');refresh(true)},pickt:()=>{pickOpen=!pickOpen;refresh()},
  pick1:b=>{pickSpot(SP[b.dataset.id])},route:b=>{pickSpot(SP[b.dataset.id])},say:b=>{const s=SP[b.dataset.id];tts([s.k,s.one,...(s.story||[]).map(t=>t.t+'. '+t.x)].filter(Boolean))},
  ans:b=>{const s=SP[b.dataset.id],ok=+b.dataset.j===s.q.a;b.classList.add(ok?'y':'x');if(ok){stamps.add(s.id);sv.st=[...stamps];save();vib([60,40,60]);sig='';refresh()}const e=$('qe');if(e)e.textContent=(ok?'맞았어요! ':'아쉬워요. ')+(s.q.e||'')}
@@ -316,7 +318,9 @@ function loadWx(){fetch('https://api.weather.gov/gridpoints/MTR/85,105/forecast/
 function net(){offline=!navigator.onLine;if(offline)skel(true);else{tileErr=0;skel(false)}refresh()}addEventListener('online',net);addEventListener('offline',net);
 /* 시작 */
 if(offline)skel(true);
-if(la().date==='2027-01-01')setReg('sv');else{fitCourse();refresh()}loadWx();setInterval(loadWx,1800000);setInterval(()=>refresh(),15000);addEventListener('resize',()=>map.invalidateSize());
+/* 세부 안내에서 돌아올 때: #sf #sm #sj #sv 는 지역, #장소id 는 그 장소를 연다 */
+const back=location.hash.slice(1);if(back)history.replaceState(null,'',location.pathname+location.search);
+if(SP[back]||REG[back]){regUser=true;setReg(SP[back]?ar(SP[back]):back);if(SP[back])openStory(back,true)}else if(la().date==='2027-01-01')setReg('sv');else{fitCourse();refresh()}loadWx();setInterval(loadWx,1800000);setInterval(()=>refresh(),15000);addEventListener('resize',()=>map.invalidateSize());
 try{navigator.permissions&&navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state==='granted')startGps()}).catch(()=>{})}catch{}
 if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.__sfg={open:openStory,get fix(){return fix},get tgt(){return tgt},get showC(){return showC},map,path,S,CO,CY,legsOf,cur,hs,seen,stamps,sk};

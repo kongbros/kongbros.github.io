@@ -2,28 +2,28 @@
 <style>
 :root{--o:#c0362c;--ink:#1c2733;--sub:#5b6673;--line:#dde2e8;--bg:#f5f3ef;--me:#1677ff;--ok:#16804a}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
-main{max-width:640px;margin:auto;padding:12px 14px 80px}h1{font-size:23px;margin:4px 0}h2{font-size:20px;margin:30px 0 8px;scroll-margin-top:64px}p{margin:7px 0}.sub{color:var(--sub);font-size:14px}
+main{max-width:640px;margin:auto;padding:12px 14px 80px}h1{font-size:23px;margin:4px 0}h2{font-size:20px;margin:30px 0 8px;scroll-margin-top:76px}p{margin:7px 0}.sub{color:var(--sub);font-size:14px}
 button,select{font:inherit;color:inherit;cursor:pointer}a{color:#0b62b8}
-.bar{position:sticky;top:0;z-index:9;background:var(--o);color:#fff;padding:calc(7px + env(safe-area-inset-top)) 14px 7px;font-size:14px}.bar div{max-width:612px;margin:auto;display:flex;justify-content:space-between;gap:10px}
+.bar{position:sticky;top:0;z-index:9;background:var(--o);color:#fff;padding:calc(7px + env(safe-area-inset-top)) 14px 7px;font-size:14px}.hm{flex:none;display:flex;align-items:center;min-height:44px;padding-right:6px;color:#fff;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}.bar div{align-items:center;max-width:612px;margin:auto;display:flex;justify-content:space-between;gap:10px}
 .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}.me{border:2px solid var(--me)}
 .big{width:100%;min-height:52px;border:0;border-radius:12px;background:var(--me);color:#fff;font-weight:700;font-size:17px}.big.o{background:var(--o)}
 .r{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.r button,.r a{flex:1;min-width:92px;min-height:46px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:600;padding:0 8px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}.r .p{background:var(--o);border-color:var(--o);color:#fff}
 .map{position:relative;height:min(58vh,440px);background:#bfe0ef;border:1px solid var(--line);border-radius:14px;overflow:hidden;touch-action:none;margin-top:10px}.map svg{width:100%;height:100%;display:block}
 .zm{position:absolute;right:8px;bottom:8px;display:grid;gap:6px}.zm button{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:20px;font-weight:700}
 .nx{font-size:22px;font-weight:700;line-height:1.3}
-.s{background:#fff;border:1px solid var(--line);border-radius:14px;margin-top:10px;overflow:hidden;scroll-margin-top:64px}.s.here{border:3px solid var(--me)}.s summary{display:flex;gap:12px;align-items:center;padding:12px 14px;cursor:pointer;list-style:none;min-height:60px}.s summary::-webkit-details-marker{display:none}
+.s{background:#fff;border:1px solid var(--line);border-radius:14px;margin-top:10px;overflow:hidden;scroll-margin-top:76px}.s.here{border:3px solid var(--me)}.s summary{display:flex;gap:12px;align-items:center;padding:12px 14px;cursor:pointer;list-style:none;min-height:60px}.s summary::-webkit-details-marker{display:none}
 .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--o);color:#fff;font-weight:700;display:grid;place-items:center}.done .n{background:var(--ok)}.opt .n{background:#8a94a0}.s small{display:block;color:var(--sub);font-size:13px}.s summary em{margin-left:auto;font-style:normal;font-size:13px;color:var(--sub);text-align:right;flex:none}
 .s img{width:100%;height:210px;object-fit:cover;display:block}.b{padding:4px 14px 16px}.st{border-left:4px solid #f0c9bd;padding-left:12px;margin:10px 0}.do{background:#fff5dc;border-radius:10px;padding:11px 12px;margin-top:12px}.do button{border:0;background:none;color:#8a5a00;font-weight:700;padding:8px 0;min-height:44px}
 .q{background:#edf4fb;border-radius:10px;padding:11px 12px;margin-top:10px}.q button{display:block;width:100%;min-height:44px;text-align:left;border:1px solid #c6d8ea;border-radius:9px;background:#fff;margin-top:6px;padding:8px 12px}.q .y{background:#d7f2e1;border-color:var(--ok);font-weight:700}.q .x{background:#fbe3df}
 .stp{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.stp button{aspect-ratio:1;border:2px dashed #c9ced5;border-radius:50%;background:none;font-size:11px;line-height:1.15;color:var(--sub);padding:2px}.stp .g{border:2px solid var(--o);color:var(--o);font-weight:700;transform:rotate(-8deg);background:#fdeeea}
 .cp{text-align:center}.cp .t{font-size:25px;font-weight:800;min-height:40px}.cp svg{width:min(76vw,290px)}
 input[type=range]{width:100%;height:44px;accent-color:var(--o)}.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{min-height:44px;border:2px solid var(--line);border-radius:22px;padding:0 13px;background:#fff;font-size:14px}.sw [aria-pressed=true]{border-color:var(--ink);font-weight:700}
-.lab svg{width:100%;display:block;border-radius:10px;background:#cfe6f3}.lab{scroll-margin-top:64px}
+.lab svg{width:100%;display:block;border-radius:10px;background:#cfe6f3}.lab{scroll-margin-top:76px}
 table{width:100%;border-collapse:collapse;font-size:15px}td{padding:8px 2px;border-bottom:1px solid var(--line);vertical-align:top}td:last-child{text-align:right;font-weight:600}.warn{color:#a02a12;font-weight:600}
 .pu{animation:u 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes u{from{transform:scale(1);opacity:.5}to{transform:scale(2.6);opacity:0}}.fl{animation:f 1s linear infinite}@keyframes f{to{stroke-dashoffset:-20}}
 @media(prefers-reduced-motion:reduce){.pu,.fl{animation:none}}
-</style></head><body><a href="../" style="display:block;min-height:44px;line-height:44px;padding:0 16px;background:#17181c;color:#fff;text-decoration:none;font-weight:700;font-size:15px">← 길잡이 지도</a>
-<div class="bar"><div><b id="where">📍 위치를 켜 주세요</b><span id="sun"></span></div></div>
+</style></head><body>
+<div class="bar"><div><a class="hm" href="../#goldengate" aria-label="길잡이 지도로 돌아가기">← 지도</a><b id="where">📍 위치를 켜 주세요</b><span id="sun"></span></div></div>
 <main><h1>금문교 길잡이</h1><p class="sub"><a href="#compass">저게 뭐지? 나침반</a> · <a href="#list">볼 곳 12</a> · <a href="#labs">실험실</a> · <a href="#info">시간·안전</a></p>
 <section class="box me"><button class="big" id="gps">📍 내 위치 켜기</button><p class="sub" id="gm" aria-live="polite">켜 두면 걷는 동안 가까운 볼거리를 짚어 드립니다. 위치는 이 폰 안에서만 씁니다.</p><div id="next"></div></section>
 <div class="map"><svg id="map" preserveAspectRatio="xMidYMid slice"></svg><div class="zm"><button id="zi" aria-label="확대">＋</button><button id="zo" aria-label="축소">－</button><button id="zc" aria-label="내 위치로">◎</button></div></div>

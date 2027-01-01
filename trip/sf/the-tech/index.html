@@ -13,7 +13,8 @@ main{max-width:640px;margin:auto;padding:20px 16px 60px}
 h1{font-size:24px;line-height:1.3;margin:0 0 6px}h2{font-size:19px;margin:30px 0 10px}
 p{margin:6px 0}.sub{color:var(--sub);font-size:14px}
 .bar{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:calc(9px + env(safe-area-inset-top)) 16px 9px}
-.bar div{max-width:608px;margin:auto;display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.hm{flex:none;display:flex;align-items:center;min-height:44px;padding-right:6px;color:#fff;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}
+.bar div{align-items:center;max-width:608px;margin:auto;display:flex;justify-content:space-between;gap:10px;font-size:15px}
 .tabs{display:flex;gap:8px;margin-bottom:10px}
 button{font:inherit;cursor:pointer}
 .tabs button{flex:1;min-height:46px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-weight:600}
@@ -60,14 +61,14 @@ summary{display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointe
 .tt.on{border-left-color:var(--ok)}.tt.on strong{color:var(--ok)}.tt.soon{border-left-color:#e5263c;background:#fff4f4}.tt.soon strong{color:#c1172c}.tt.end{opacity:.5}
 .fo{background:#fff;border:1px solid var(--line);border-top:5px solid var(--c);border-radius:12px;padding:10px 0 6px;margin:0 -8px 14px}.fo h3{margin:0 12px 4px;font-size:18px;color:var(--c)}.fo svg{display:block;width:100%}.fo .info{margin:8px}
 .here{font-style:normal;font-size:12px;background:#1677ff;color:#fff;border-radius:6px;padding:2px 7px;vertical-align:middle}
-#floors,#time,#skate{scroll-margin-top:60px}
+#floors,#time,#skate{scroll-margin-top:76px}
 .ls:empty{display:none}.ls{background:#eef4ff;border-radius:12px;padding:12px 14px;margin-top:12px}.ls h4{margin:0 0 4px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
 .ls p>b{display:block;font-size:14px;color:#0a5a94}.ls details{border-top:1px solid #cfdcf3;margin-top:8px;padding-top:2px}.ls summary{display:list-item;list-style:disclosure-closed inside;padding:10px 0;font-weight:600}.ls details[open]>summary{list-style-type:disclosure-open}
 .say{border:0;background:var(--ink);color:#fff;border-radius:18px;padding:8px 14px;font-size:14px;font-weight:600;min-height:44px}.fs{margin:0 12px 6px}
 </style>
 </head>
-<body><a href="../" style="display:block;min-height:44px;line-height:44px;padding:0 16px;background:#17181c;color:#fff;text-decoration:none;font-weight:700;font-size:15px">← 길잡이 지도</a>
-<div class="bar"><div><span id="left"></span><b id="count"></b></div></div>
+<body>
+<div class="bar"><div><a class="hm" href="../#thetech" aria-label="길잡이 지도로 돌아가기">← 지도</a><span id="left"></span><b id="count"></b></div></div>
 <main>
 <h1>더 테크 인터랙티브 관람 길잡이</h1>
 <p>지금 계신 곳에서 다음 전시까지 길을 그리고, 곳마다 설명과 미션을 드립니다.</p>

@@ -3,7 +3,7 @@
 :root{--ink:#17181c;--sub:#565b66;--line:#dfe0e4;--bg:#f6f5f2;--c:#1f4a8c}*{box-sizing:border-box}html{scroll-padding-top:128px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
 button,input{font:inherit;color:inherit}button{cursor:pointer}main{max-width:680px;margin:auto;padding:0 14px 90px}p{margin:6px 0}a{color:inherit}
-.top{position:sticky;top:0;z-index:9;background:var(--ink);color:#fff;padding:env(safe-area-inset-top) 0 8px}.top>div{max-width:680px;margin:auto;padding:0 12px}.h{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;font-size:15px}.h a{min-height:44px;display:flex;align-items:center;text-decoration:none;font-weight:700}.h b{color:#ffd36b}
+.top{position:sticky;top:0;z-index:9;background:var(--ink);color:#fff;padding:env(safe-area-inset-top) 0 8px}.top>div{max-width:680px;margin:auto;padding:0 12px}.h{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;font-size:15px}.h a{min-height:44px;min-width:56px;display:flex;align-items:center;text-decoration:none;font-weight:700}.h b{color:#ffd36b}
 .lift{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.lift button{min-height:48px;border:0;border-radius:9px;background:#33353d;color:#fff;font-size:18px;font-weight:800;padding:0;line-height:1.1}.lift small{display:block;font-size:11px;font-weight:600;opacity:.85}.lift [aria-pressed=true]{background:#fff;color:#17181c}
 h1{font-size:30px;line-height:1.25;margin:22px 0 4px;letter-spacing:-.02em}h2{font-size:23px;line-height:1.35;margin:0}h3{font-size:20px;line-height:1.4;margin:0}.s{font-size:15px;color:var(--sub);line-height:1.55}
 .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}.warn{border:2px solid #c2410c;background:#fff6ef}
@@ -20,7 +20,7 @@ input[type=time]{min-height:46px;font-size:18px;border:1.5px solid var(--ink);bo
 .q{background:#fff;border-radius:9px;padding:8px 12px;margin-top:8px;font-size:16px}.w .row{margin-top:8px}.w .btn{flex:none;font-size:15px;min-height:44px;border-color:#b9bac0}.w .btn[aria-pressed=true]{background:#14713f;color:#fff;border-color:#14713f}
 ul{margin:6px 0;padding-left:20px}li{margin:5px 0}#stop{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;background:#17181c;color:#fff}[hidden]{display:none!important}:focus-visible{outline:3px solid #1264d8;outline-offset:2px}
 </style></head><body>
-<div class="top"><div><div class="h"><a href="../">← 길잡이 지도</a><b id="left" aria-live="off"></b></div><div class="lift" id="lift" role="group" aria-label="층"></div></div></div>
+<div class="top"><div><div class="h"><a href="../#sfmoma" aria-label="길잡이 지도로 돌아가기">← 지도</a><b id="left" aria-live="off"></b></div><div class="lift" id="lift" role="group" aria-label="층"></div></div></div>
 <main id="m"></main><button id="stop" class="btn" hidden>⏹ 그만 듣기</button>
 <script>
 // 이미지는 복사하지 않고 SFMOMA 공식 누리집의 것을 불러온다. 키는 전시 id+작품 순번
