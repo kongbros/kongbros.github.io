@@ -46,5 +46,8 @@
 ## 화면 조각 (html을 돌려준다)
 `ruleNext(['base','prop'])`(아직 안 본 규칙 이름) · `ruleScreen(k, 'ruled', '알겠어요')`(RULES[k]를 화면 가득) · `prizeScreen(prizes(...), 단추들)` · `resultScreen({head, big, rows:[[이름,값]], foot})` · `stamp('글', 틀림?)` · 꾹 보기는 `<button class="peek" id="box">`와 `hold(el, …)`(`id="peek"`는 옛 게임용이라 쓰지 않는다) · `top_('제목')` · `bubble()`(G.talk) · `.hand .tally .prizes .seatmap` 클래스는 `quiet.css`에.
 
+## 처음 하는 사람을 위한 부품 (글로 가르치지 않는다. `review3.md` 5절)
+`handShow(box, [[[x%,y%],[x%,y%]], …])` 움직이는 손가락 본보기(box는 position:relative, `mount`에서 부른다) · `goalLine('한 줄 목표')` · `dotRow(지금, 목표, '🪙')` · `tipOnce('열쇠', '한 줄')` 처음 한 번만 뜨는 말풍선(`next`가 아니라 그 자리에서 배운다) · `peekPad('첫째')`와 `mount`에서 `peekOn(() => 비밀html, 봤을때)` · `winHead(이겼나, '●개 모자라요')` · `endBtns(이겼나, '다음단추', '한번더단추')`
+
 ## 저장
 `car.who car.all car.with car.n car.place car.seat car.dim`은 게임들이 함께 쓴다(`slot()`이 `car.`를 붙인다). 나머지는 `KEY`를 붙여 `load(k, 기본)`·`save(k, v)`.

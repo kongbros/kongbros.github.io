@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko" data-v="__VERSION__">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>통했다!</title>
+<meta name="description" content="말 없이 엄지를 대고 몰래 밀어 짝이랑 같은 그림을 고른다. 소리 없이, 인터넷 없이도 된다.">
+<meta name="theme-color" content="#10212b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="통했다!">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/*FONTS*/
+/*QUIET*/
+:root { --q-bg:#10212b; --q-deep:#1d3a4a; --q-line:#35566a; --q-text:#eef3ea; --q-soft:#a9c0c4; --q-btn:#ffcf70; --q-btn-ink:#10212b; --q-gold:#ffcf70; --q-font:'Jua'; --p0:#ffcf70; --p1:#7fd1c7; }
+body { background:radial-gradient(circle at 50% 0, #25495b 0, var(--q-bg) 62%) fixed; }
+#app { padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 10px); gap:6px; }
+h2,.go,.stamp,.ban,.chip,.pn { font-family:'Jua','Apple SD Gothic Neo',sans-serif; }
+.p0 { --c:var(--p0); } .p1 { --c:var(--p1); }
+/* 불 다섯 */
+.lamps { display:flex; gap:7px; } .lamps i { width:20px; height:20px; border-radius:50%; border:2px solid var(--q-line); font:normal 13px/16px sans-serif; text-align:center; color:#ff9aa2; }
+.lamps i.now { border-color:var(--q-text); box-shadow:0 0 0 3px rgba(238,243,234,.25); } .lamps i.hit { background:var(--q-gold); border-color:var(--q-gold); } .lamps i.done { background:var(--q-line); }
+.rule { text-align:center; color:var(--q-soft); font-size:16px; }
+/* 판: 위 카드, 가운데 글, 아래 자리 둘 */
+.arena { flex:1; position:relative; display:flex; flex-direction:column; gap:4px; min-height:0; }
+.stage { flex:1; position:relative; min-height:250px; } .cards { position:absolute; inset:0; display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:center; }
+.cards.c3 { grid-template-rows:1fr 1fr; gap:8px; } .cards.c3 [data-s="1"] { grid-column:1 / 3; grid-row:1; justify-self:center; width:52%; } .cards.c3 [data-s="0"] { grid-row:2; } .cards.c3 [data-s="2"] { grid-row:2; grid-column:2; }
+.card { position:relative; height:min(100%, 250px); background:var(--q-deep); border:4px solid var(--q-line); border-radius:24px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; color:var(--q-text); }
+.card b { font:normal 88px/1.1 'Apple Color Emoji','Noto Color Emoji',sans-serif; } .card span { font:25px/1.2 'Jua',sans-serif; }
+.c3 .card { height:100%; } .c3 .card b { font-size:60px; } .c3 .card span { font-size:21px; }
+.big .card { height:min(100%, 330px); } .big .card b { font-size:104px; } .c3.big .card { height:100%; } .c3.big .card b { font-size:66px; }
+button.card:active { transform:scale(.97); }
+.svgless { display:none; } #fx { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:3; overflow:visible; }
+.ln { fill:none; stroke-width:7; stroke-linecap:round; stroke-dasharray:1; animation:draw .5s ease-out both; } @keyframes draw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+/* 공개: 고른 그림이 튀어나온다 */
+.card.hit { border-color:var(--q-gold); background:linear-gradient(#5d4c1c,#2d3a2a); box-shadow:0 0 0 6px rgba(255,207,112,.35), 0 0 34px rgba(255,207,112,.6); animation:pop .6s .35s cubic-bezier(.3,1.9,.5,1) both; }
+.card.p0,.card.p1 { border-color:var(--c); border-width:7px; animation:pop .5s .35s cubic-bezier(.3,1.9,.5,1) both; } .card.p0 { --c:var(--p0); } .card.p1 { --c:var(--p1); }
+.card.dim { opacity:.3; animation:dim .4s .35s both; }
+@keyframes pop { 0% { transform:scale(1); } 100% { transform:scale(1.07); } } @keyframes dim { from { opacity:1; } }
+.card.hit b { animation:jig .5s .5s ease-in-out 2 both; } .card.p0 b,.card.p1 b { animation:wob .6s .5s ease-in-out 1 both; }
+@keyframes jig { 25% { transform:rotate(-12deg) scale(1.12); } 75% { transform:rotate(12deg) scale(1.12); } } @keyframes wob { 20% { transform:translateX(-8px) rotate(-6deg); } 60% { transform:translateX(8px) rotate(6deg); } }
+.chip { position:absolute; top:-14px; left:50%; translate:-50% 0; background:var(--c); color:#10212b; border-radius:14px; padding:0 12px; font-size:18px; line-height:28px; text-decoration:none; white-space:nowrap; max-width:96%; overflow:hidden; text-overflow:ellipsis; }
+.chip.p0 { --c:var(--p0); } .chip.p1 { --c:var(--p1); } .card.hit .chip:nth-of-type(2) { top:auto; bottom:-14px; }
+.msg { min-height:70px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; z-index:4; position:relative; } .msg small { font-size:16px; color:var(--q-soft); }
+.ban { font-size:46px; line-height:1.1; animation:bam .55s .35s cubic-bezier(.3,1.8,.5,1) both; } @keyframes bam { from { transform:scale(.2) rotate(-14deg); opacity:0; } }
+.ban.hit { color:var(--q-gold); text-shadow:0 3px 0 #7a4a10, 0 0 22px rgba(255,207,112,.7); transform:rotate(-4deg); font-size:52px; } .ban.hit::before { content:'🎉 '; } .ban.hit::after { content:' 🎉'; }
+.ban.miss { color:#cfe0e6; } .ban.miss::after { content:' 🤔'; }
+.pads { display:flex; gap:10px; z-index:2; }
+.pad { flex:1; height:152px; position:relative; background:var(--q-deep); border:3px solid var(--c); border-radius:22px; color:var(--c); display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:8px 4px 8px; touch-action:none; transition:background .15s; }
+.pn { font-size:20px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .pt { font:normal 17px/1 'Jua',sans-serif; color:var(--q-text); }
+.thumb { display:block; width:46px; height:58px; } .thumb svg { width:100%; height:100%; display:block; }
+.arr { position:absolute; font-size:22px; opacity:.4; top:50%; translate:0 -50%; } .arr.l { left:9px; } .arr.r { right:9px; } .arr.u { display:none; left:50%; top:34px; translate:-50% 0; } .c3 .arr.u { display:block; }
+.pad[data-st=on] { background:#27506a; } .pad.far { border-width:8px; padding:5px 1px 5px; } .pad[data-st=done] { background:color-mix(in srgb, var(--c) 28%, var(--q-deep)); } .pad[data-st=done] .pt { color:var(--q-text); }
+.how .pad .thumb { opacity:.55; animation:sway 1.8s ease-in-out infinite; } @keyframes sway { 0%,100% { translate:-34px 0; } 50% { translate:34px 0; } }
+.thumb.nudge { animation:sway .5s ease-in-out 3; }
+/* 첫 화면 장난감 */
+.toy { position:relative; } .tcards { display:flex; gap:12px; } .tcards span { flex:1; height:112px; border-radius:22px; background:var(--q-deep); border:4px solid var(--q-line); font:normal 66px/104px 'Apple Color Emoji','Noto Color Emoji',sans-serif; text-align:center; }
+.tcards span.fly { animation:tpop .6s .2s cubic-bezier(.3,1.9,.5,1) both; border-color:var(--q-gold); } @keyframes tpop { 50% { transform:scale(1.14) rotate(-5deg); } }
+.tpad { margin-top:10px; height:92px; border-radius:22px; background:var(--q-deep); border:3px solid var(--q-gold); color:var(--q-gold); display:flex; align-items:center; justify-content:center; gap:14px; touch-action:none; } .tpad.on { background:#27506a; border-width:7px; }
+.tpad em { font:normal 17px/1.3 'Jua',sans-serif; color:var(--q-text); max-width:190px; } .tpad .thumb { width:38px; height:48px; animation:sway 1.8s ease-in-out infinite; } .tpad.on .thumb { animation:none; }
+.dart { position:absolute; left:50%; top:72px; margin-left:-30px; width:60px; text-align:center; font:30px 'Jua',sans-serif; color:var(--q-gold); text-shadow:0 2px 0 #7a4a10; opacity:0; pointer-events:none; z-index:2; }
+.dart.fly { animation:dart .55s ease-out both; } @keyframes dart { 0% { opacity:1; transform:translate(0,90px) scale(.6); } 100% { opacity:0; transform:translate(calc(var(--x) * 88px), -4px) scale(1.5); } }
+/* 끝 화면 */
+.endtxt { text-align:center; font-size:19px; } .lg { display:flex; justify-content:center; gap:14px; font:17px 'Jua',sans-serif; } .lg span { color:var(--c); } .lg span::before { content:'● '; }
+.rows { display:grid; gap:5px; } .rw { display:flex; align-items:center; justify-content:center; gap:10px; background:var(--q-deep); border-radius:12px; padding:3px 12px; min-height:46px; animation:rowin .35s var(--d,0s) ease-out both; } @keyframes rowin { from { opacity:0; transform:translateY(8px); } }
+.pk { text-decoration:none; font:normal 30px/1 'Apple Color Emoji','Noto Color Emoji',sans-serif; border-bottom:5px solid var(--c); padding:0 4px 2px; } .rw.hit { box-shadow:inset 0 0 0 2px var(--q-gold); } .rw.hit .pk { border-bottom-color:var(--q-gold); }
+.rw b { font:22px 'Jua',sans-serif; color:#ff9aa2; width:26px; text-align:center; } .rw.hit b { color:var(--q-gold); } .best { text-align:center; color:var(--q-soft); font-size:16px; }
+@media (prefers-reduced-motion:reduce) { .ln,.card,.card b,.ban,.how .pad .thumb,.thumb.nudge,.tpad .thumb,.dart,.tcards span,.rw { animation:none !important; } .ln { stroke-dashoffset:0; } }
+</style>
+</head>
+<body>
+<main id="app"><h1>통했다!</h1><p>화면을 여는 중이에요. 계속 이대로면 <a style="color:#ffcf70" href="https://kongbros.github.io/same/">여기를 눌러</a> 다시 열어 주세요.</p></main>
+<script>
+/*SCRIPTS*/
+</script>
+</body>
+</html>
