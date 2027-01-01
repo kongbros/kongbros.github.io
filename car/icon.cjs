@@ -14,6 +14,8 @@ const NEW = {
     return `<defs><radialGradient id="g" cx=".5" cy=".6" r=".6"><stop offset="0" stop-color="#8a3440"/><stop offset="1" stop-color="#33101a"/></radialGradient></defs><path fill="url(#g)" d="M0 0h100v100H0z"/><path fill="#6b4a36" d="M0 84h100v16H0z"/><path fill="#7a1f2b" d="M0 0h14v84H0zM86 0h14v84H86z"/><g transform="translate(50 82) scale(.8)">${a.svg}${f(-16, 1)}${f(16, -1)}</g>`; } },
   stroke: { name: '딱 한 획', color: '#0c1210', art: d => `<path fill="#0c1210" d="M0 0h100v100H0z"/><rect x="10" y="12" width="80" height="50" rx="4" fill="#1f2f28" stroke="#4a3524" stroke-width="4"/><path d="M20 50q12-30 24-6t22-16 14 6" stroke="#e8eadf" stroke-width="3.500" fill="none" stroke-linecap="round"/><g transform="translate(25 66) scale(.42)">${d.ERASER('eat')}</g>` },
   kind: { name: '수상한 친절', color: '#14120f', art: d => `<path fill="#14120f" d="M0 0h100v100H0z"/><g transform="translate(23 6) scale(.38)">${d.BOSS('work')}</g><path d="M14 52h72v36H14z" fill="#8a6b45"/><path d="M14 52l36 24 36-24z" fill="#7a5d3a"/><g transform="translate(39 56) scale(.36)">${d.SEAL}</g>` },
+  dragon: { name: '쉿! 용 깬다', color: '#14101c', art: d => d.ICON_ART },
+  same: { name: '통했다!', color: '#10212b', art: d => d.ICON_ART },
 };
 const MANIFEST = (g, n) => ({ name: n.name, short_name: n.name, lang: 'ko', id: './', start_url: './', scope: './', display: 'standalone', background_color: n.color, theme_color: n.color,
   icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] });

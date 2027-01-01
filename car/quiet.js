@@ -60,7 +60,7 @@ function pickName() {
 
 // ---- 첫 화면과 도움(2-5)
 function quietHome() {
-  const num = i => /^(아무 밤|섞어 공연)$/.test(GAME.chapters[i].name) ? '' : `${i + 1}${GAME.chUnit || '장'} `;   // 다 본 뒤의 덤에는 번호를 안 붙인다
+  const num = i => /^(아무 밤|섞어 공연|아무 용|아무거나)$/.test(GAME.chapters[i].name) ? '' : `${i + 1}${GAME.chUnit || '장'} `;   // 다 본 뒤의 덤에는 번호를 안 붙인다
   const left = GAME.chapters.findIndex((_, i) => prog[i] == null), next = left < 0 ? GAME.again ?? 0 : left, ch = GAME.chapters[next], u = GAME.chUnit || '장', n = who.length, aisle = seatNow() === 'aisle';
   const [front, back] = sides(0), names = s => s.map(i => esc(who[i])).join(' · ');
   return `<a class="hub" href="../car/">‹ 보드게임방</a>${GAME.toy ? `<div id="toy" class="toy">${GAME.toy()}</div>` : ''}<h1>${GAME.title}</h1><p class="tagline">${TAG}</p><p class="soft small" id="off">${offline}</p>

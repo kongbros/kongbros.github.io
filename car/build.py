@@ -1,5 +1,5 @@
 """car/의 소스를 합쳐 ../line/, ../mafia/, ../half/, ../feet/, ../stroke/, ../kind/ 와 보드게임방(car/)의 index.html·sw.js를 만든다.
-실행: python3 -I car/build.py [line|mafia|half|feet|stroke|kind|hub ...]  (쓰는 글자가 바뀌면 인터넷이 필요하다)
+실행: python3 -I car/build.py [line|mafia|half|feet|stroke|kind|dragon|same|hub ...]  (쓰는 글자가 바뀌면 인터넷이 필요하다)
 게임마다 따로 돌려도 서로 부딪히지 않는다: 각자 제 폴더에만 쓰고, 글꼴 저장소는 한 번에 바꿔 쓴다. game.js나 page.html이 아직 없으면 건너뛴다."""
 import base64, hashlib, os, pathlib, re, sys, urllib.parse, urllib.request
 SRC = pathlib.Path(__file__).resolve().parent; ROOT = SRC.parent
@@ -20,7 +20,7 @@ def fonts(family, text):
     return "\n".join(css)
 
 # 이름: (글꼴, 조용한 자리 게임인가). 조용한 게임은 data.js + common.js + quiet.js + game.js를 붙이고 page.html의 QUIET 자리에 quiet.css를 넣는다
-GAMES = {"line": (["Yeon Sung"], 0), "mafia": (["Black Han Sans"], 0), "half": (["Jua"], 1), "feet": (["Song Myung"], 1), "stroke": (["Gamja Flower"], 1), "kind": (["Gowun Batang", "Nanum Gothic Coding"], 1)}
+GAMES = {"line": (["Yeon Sung"], 0), "mafia": (["Black Han Sans"], 0), "half": (["Jua"], 1), "feet": (["Song Myung"], 1), "stroke": (["Gamja Flower"], 1), "kind": (["Gowun Batang", "Nanum Gothic Coding"], 1), "dragon": (["Black Han Sans"], 1), "same": (["Jua"], 1)}
 HUB_FONTS = ["Black Han Sans", "Yeon Sung", "Jua", "Song Myung", "Gamja Flower", "Gowun Batang"]   # 보드게임방 상자의 제목마다
 skipped = 0
 for name, families, quiet, out in [(n, f, q, ROOT / n) for n, (f, q) in GAMES.items()] + [("hub", HUB_FONTS, 0, SRC)]:
