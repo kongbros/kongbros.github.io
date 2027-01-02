@@ -245,6 +245,7 @@ function rbGuest(g, c, x, y, s, o) {
   g.translate(x + (o.dx || 0) + jx, y - (o.hop || 0) * 9); g.scale(s, s * (1 - (o.squash || 0) * 0.16)); g.lineJoin = g.lineCap = 'round';
   for (const d of [-1, 1]) inkLine(g, [[d * 5 - 2.6, -9], [d * 5 + 2.6, -9], [d * 5 + 2.6, -1], [d * 5 - 2.6, -1]], 20 + d + c.id, '#5b4a63', I, 1.8);
   g.save(); g.translate(0, -8); g.rotate((o.bow || 0) * 0.95); g.translate(0, 8);
+  g.save(); g.translate(0, hy); g.scale(hs, hs); castBack(g, c, 0, 0); g.restore();   // 긴 머리는 몸 뒤로. 앞에 그리면 단서인 옷 무늬를 덮는다
   // 팔: 위로 든 팔(cheer)이거나 옆구리
   const arm = (d, ex, ey) => { g.beginPath(); g.moveTo(d * 10, -8 - bh + 5); g.lineTo(ex, ey); g.lineWidth = 6; g.strokeStyle = I; g.stroke(); g.lineWidth = 3.4; g.strokeStyle = c.col; g.stroke(); rbDot(g, ex, ey, 2.6, '#ffdfc0', I, 1.2); };
   if (!o.cheer) { arm(-1, -16, -8 - bh * 0.35); arm(1, o.v ? 17 : 16, o.v ? hy + 2 : -8 - bh * 0.35); } else { arm(-1, -15, hy - 8); arm(1, 15, hy - 8); }
@@ -257,7 +258,7 @@ function rbGuest(g, c, x, y, s, o) {
     else for (const [qx, qy] of [[-4, -8 - bh * 0.72], [5, -8 - bh * 0.5], [-3, -8 - bh * 0.27]]) rbStar(g, qx, qy, 3.8, '#ffd23e', I);
   }
   const look = o.look !== undefined ? o.look : o.scared ? 5 : undefined;
-  castHead(g, c, 0, hy, hs, look);
+  g.save(); g.translate(0, hy); g.scale(hs, hs); castFace(g, c, 0, 0, look); g.restore();
   if (o.scared) { g.globalAlpha *= 0.5; rbDot(g, 0, hy + 1, 14.6, '#86b8ff'); g.globalAlpha /= 0.5; for (const [qx, qy] of calm ? [[-19, hy - 6], [19, hy - 2], [-17, hy + 8]] : [[-19, hy - 6 + Math.sin(t * 6) * 2], [19, hy - 2 + Math.cos(t * 5) * 2]]) { g.beginPath(); g.moveTo(qx, qy - 5); g.quadraticCurveTo(qx + 4, qy + 1, qx, qy + 3); g.quadraticCurveTo(qx - 4, qy + 1, qx, qy - 5); g.fillStyle = '#5ab0ff'; g.fill(); g.strokeStyle = I; g.lineWidth = 1; g.stroke(); } }
   if (o.candy) rbDot(g, 9 * hs + 1, hy + 4.5, 5.2 * o.candy, '#ffdfc0', I, 1.5);
   if (o.wet) { g.globalAlpha *= 0.34 * o.wet; g.fillStyle = '#4f9fe0'; g.fillRect(-13, -8 - bh, 26, bh); rbDot(g, 0, hy, 15, '#4f9fe0'); g.globalAlpha /= (0.34 * o.wet); g.fillStyle = '#4f9fe0'; for (const qx of [-8, 0, 9]) { const dy = calm ? 0 : ((t * 40 + qx * 7) % 14); g.fillRect(qx - 0.8, -8 - bh + dy * 0.5, 1.6, 4); } }
@@ -533,8 +534,9 @@ function rbBoothGame(arg) {
   const book = rbBook(), no = clamp(arg | 0, 0, RB_BOOTHS.length - 1), B = RB_BOOTHS[no], cfg = rbCfg(B), owner = CAST[B.who], feat = rbFeat(cfg), miss = B.miss | 0;
   const P = rbPack(book.prog[no], cfg) || (B.pre ? rbPack(B.pre, cfg) : null) || rbBlank(cfg);
   let t = 0, phase = 'edit', phaseT = 0, runs = 0, fails = 0, eng = null, toast = null, popAt = -9, btnPulse = -9, ff = false, noseNext = false, firstNose = false, note = null, noteShown = false, press = null, fin = null;
-  let LY = null, lead = null, taught = false, ffUsed = save.get('robotff') === '1', trayOff = 0, fx = [], whyLine = null, whyAt = -9, lastWhy = '', closeT = -1, winInfo = null, pad = null, sig0 = '', loops = 0, hintNote = false;
-  const PSEED = 7, okMercy = () => { const m = mercyAt('robot'); return m[0] === no ? m[1] : 0; };
+  let LY = null, lead = null, taught = false, ffUsed = save.get('robotff') === '1', trayOff = 0, fx = [], whyLine = null, whyAt = -9, lastWhy = '', closeT = -1, winInfo = null, pad = null, sig0 = '', loops = 0, hintNote = false, missed = [], tried = {};   // missed·tried: 5번의 가만히 서 있는 판(틀렸던 손님, 눌러 본 손님)
+ 
+  const PSEED = B.show ? 5 : 7, okMercy = () => { const m = mercyAt('robot'); return m[0] === no ? m[1] : 0; };
   const sig = () => JSON.stringify(P);
   const E = rbEditor(cfg, P, info => {
     popAt = t; const s = info.s; whyLine = null;
@@ -555,7 +557,8 @@ function rbBoothGame(arg) {
   }
   const beatOf = e => e.kind === 'real' ? rbPace(no, e.i) : e.kind === 'probe' ? 3 : 1;
   const cdOf = (kind, i) => B.nose && kind === 'real' ? 0.3 : 0.2 * (kind === 'real' ? rbPace(no, i) / 1.2 : 0.8);
-  function restartPrac(at) { eng = newEng('prac', pracLine(), at); eng.clean = true; }
+  const still = () => !!B.show && phase === 'edit';   // 알아내는 부스(5번)는 짜는 동안 손님이 안 움직인다. 줄을 열어야 들어온다
+  function restartPrac(at) { tried = {}; eng = newEng('prac', pracLine(), at); eng.clean = true; }
   function probe(j) {
     const L = eng.guests, e = newEng('probe', L, j); e.mem = baseMem(); e.cd = 0.25; e.slide = 0.6;
     for (let k = 0; k < j; k++) rbServe(P, L[k], e.mem, B.nose && L[k].scared, no);
@@ -585,7 +588,7 @@ function rbBoothGame(arg) {
     if ((no === 1 || no === 2) && R.acts.indexOf('wa') >= 0 && !wantsW) { if (++e.waterRun >= 3) oopsSeen(['flood']); } else e.waterRun = 0;
     if (no === 5 && !g.scared && R.acts.indexOf('hu') >= 0) { if (++e.hugRun >= 3) oopsSeen(['hug']); }
     if (R.ok) { e.gs.hop = 0; e.gs.done = 1; if (e.gs.look === undefined) e.gs.look = 7; e.ph = 'leave'; e.pt = 0; return; }
-    e.wrong++; e.clean = false;
+    e.wrong++; e.clean = false; if (real && B.show && !missed.includes(g.id)) missed.push(g.id);
     if (!hasRow()) {   // 완성된 줄이 없으면 까닭도 붉은 테도 없다. 손님은 멀뚱히 로봇을 보다 지나간다
       if (real) { e.ph = 'stop'; e.pt = 0; e.stopD = 0.35; } else { e.ph = 'leave'; e.pt = 0; }
       if (real && e.wrong >= 3) closeT = 0; return;
@@ -707,6 +710,7 @@ function rbBoothGame(arg) {
     if (inR(x, y, LY.go, 3)) { if ((phase === 'run' && phaseT < 0.35)) return; press = { k: 'btn', ph: phase }; return; }
     if (phase === 'edit') {
       if (E.down(x, y)) { press = { k: 'edit' }; return; }
+      if (still()) { const q = board(LY.S).kids.find(k => inR(x, y, k)); if (q) press = { k: 'try', id: q.id }; return; }
       if (inR(x, y, LY.S) && eng) { const G = geom(LY.S), e = eng; for (let j = e.i; j < Math.min(e.guests.length, e.i + 6); j++) { const gx = guestX(e, G, j); if (Math.abs(x - gx) < 24 * G.gsc + 4 && y > LY.S.y + 16) { press = { k: 'probe', j }; return; } } }
       return;
     }
@@ -722,6 +726,7 @@ function rbBoothGame(arg) {
     if (p.k === 'edit') { E.up(); return; }
     if (p.k === 'btn') { if (phase === 'edit' && p.ph === 'edit') release(); else if (phase === 'run' && p.ph === 'run') fix(); return; }
     if (p.k === 'teach') { teach(); return; }
+    if (p.k === 'try') { if (still() && hasRow()) { const R = rbServe(P, { id: p.id, scared: false, cup: 0 }, rbMem(), false, no); tried[p.id] = { a: R.acts, ok: R.ok }; buzz(8); beep(520, 0.07, 'triangle', 0.05, 1.3); } return; }
     if (p.k === 'probe') { if (eng && (eng.kind === 'prac' || eng.kind === 'probe')) probe(p.j); return; }
     if (p.k === 'nose' && phase === 'run') { if (!(eng && eng.late && (eng.ph === 'steps' || eng.ph === 'stop'))) noseNext = true;   // 떠는 손님에게 늦게 누른 것은 다음 손님에게 넘기지 않는다
        if (eng) eng.rs.nose = Math.max(eng.rs.nose, 0.6); spark(geom(LY.S).nx, geom(LY.S).ny, '#ffd23e', 7, 60, 0.5); buzz(12); beep(700, 0.08, 'triangle', 0.05, 1.2); }
@@ -737,7 +742,7 @@ function rbBoothGame(arg) {
     if (whyLine) { whyLine.t += dt; if (whyLine.t > 2.8 && phase !== 'fail') whyLine = null; }
     const hide = phase === 'edit' ? 0 : 1; trayOff += (hide - trayOff) * Math.min(1, dt * 9);
     E.locked = phase !== 'edit'; if (ff && phase === 'run' && !ffUsed) { ffUsed = true; save.set('robotff', '1'); }
-    if (phase === 'edit' || phase === 'run') engUpdate(dt);
+    if (phase === 'run' || phase === 'edit' && !still()) engUpdate(dt);
     if (phase === 'fail' && phaseT > (fin && fin.hint ? 4 : 3)) fix();
     if (phase === 'win' && phaseT > 1.7) { phase = 'done'; afterWin(); }
   }
@@ -764,24 +769,43 @@ function rbBoothGame(arg) {
   }
   function drawQueue(g, Y) {
     const S = Y.S, G = geom(S), e = eng; if (!e) return;
-    const prevOf = j => j > 0 ? e.guests[j - 1] : null;
     for (let j = Math.min(e.guests.length - 1, e.i + 5); j >= e.i; j--) {
       const x = guestX(e, G, j); if (x < -50 || e.ph === 'gap' && j === e.i && e.gs.leave >= 1) continue;
       const g0 = e.guests[j], c = CAST[g0.id], front = j === e.i, gs = front ? e.gs : null;
       const enter = front ? gs.enter : 0, dx = enter * (G.rx - 6 * G.rs - x), o = { feat, t, scared: g0.scared && !(gs && gs.calmed), id: j };
       if (front) Object.assign(o, { look: gs.look, bow: gs.bow, hop: gs.hop, wet: gs.wet, candy: gs.candy, balloon: gs.balloon, coat: gs.coat, hold: gs.hold, v: gs.v, cheer: gs.cheer, squash: gs.squash, shake: gs.shake, ring: gs.ring, dx, alpha: (1 - Math.pow(enter, 2)) * (1 - gs.leave) });
       rbGuest(g, c, x, G.gy + (front ? gs.leave * 6 : 0), G.gsc, o);
-      if (B.show && e.kind !== 'real' && !(front && (e.ph === 'steps' || e.ph === 'stop' || e.ph === 'leave'))) {   // 5번: 연습 손님이 바라는 것을 머리 위에 띄운다
-        const W = rbWant(no, g0, j, prevOf(j)), bw = Math.min(W.length, 3) * 17 + 8, by = G.gy - 84 * G.gsc - 20;
-        rbRound(g, x - bw / 2, by, bw, 22, 8); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = RB_INK; g.lineWidth = 1.6; g.stroke(); rbPoly(g, [[x - 4, by + 21], [x + 4, by + 21], [x, by + 27]], '#fff', RB_INK, 1.4);
-        W.slice(0, 3).forEach((a, i) => rbIcon(g, 'a', a, x - bw / 2 + 4 + 8.5 + i * 17, by + 11, 6.5));
-      }
     }
   }
   function drawActFx(g, Y) {
     const e = eng; if (!e) return; const G = geom(Y.S), x0 = guestX(e, G, e.i); rbActFx(g, e, G, x0 + e.gs.enter * (G.rx - 6 * G.rs - x0));
   }
+  // 5번의 판: 바란 것끼리 나눠 세운다. 연습 손님 일곱에, 진짜 줄에서 틀렸던 손님이 더해진다(빨간 테). 누르면 지금 명령이 그 아이에게 무엇을 주는지 발밑에 붙는다
+  function board(S) {
+    const ids = [...new Set([...rbLine(no, PSEED, true).map(q => q.id), ...missed])], gr = {}, rows = [], per = S.w > 480 ? 7 : 6, kids = [], top = S.y + 4, H = S.h - 8;
+    for (const id of ids) { const a = rbWant(no, { id, scared: false, cup: 0 }, 0, null)[0]; (gr[a] = gr[a] || []).push(id); }
+    const ks = B.dos.filter(a => gr[a]); for (const a of ks) for (let i = 0; i < gr[a].length; i += per) rows.push({ a, ids: gr[a].slice(i, i + per), first: !i, last: i + per >= gr[a].length });
+    const LH = 26, GAP = 6, rh = (H - ks.length * LH - (ks.length - 1) * GAP) / rows.length, most = Math.max(...rows.map(r => r.ids.length)), s = Math.min(1.9, (rh - 12) / 86, (S.w - 24) / most / 46), panels = []; let y = top;
+    for (const r of rows) {
+      if (r.first) { panels.push({ a: r.a, y, h: LH }); y += LH; } const w = Math.min((S.w - 24) / r.ids.length, 46 * s * 1.5), x0 = S.x + (S.w - w * r.ids.length) / 2;
+      r.ids.forEach((id, i) => kids.push({ id, x: x0 + i * w, y, w, h: rh, s, gy: y + rh - 8 })); y += rh; panels[panels.length - 1].h += rh; if (r.last) y += GAP;
+    }
+    return { panels, kids };
+  }
+  function drawBoard(g) {
+    const S = LY.S, D = board(S);
+    for (const q of D.panels) {
+      const x = S.x + 6, w = S.w - 12; rbRound(g, x + 1.5, q.y + 3, w, q.h, 12); g.fillStyle = 'rgba(58,42,28,.25)'; g.fill(); rbRound(g, x, q.y, w, q.h, 12); g.fillStyle = q.a === 'ba' ? '#ffe9e4' : '#fff3d6'; g.fill(); g.strokeStyle = RB_INK; g.lineWidth = 2; g.stroke();
+      rbIcon(g, 'a', q.a, x + 20, q.y + 15, 8.5); g.fillStyle = RB_INK; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = RB_F(16); g.fillText(q.a === 'ba' ? '풍선을 바란 아이' : '사탕을 바란 아이', x + 36, q.y + 16);
+    }
+    for (const k of D.kids) {
+      const r = tried[k.id], cx0 = k.x + k.w / 2; rbGuest(g, CAST[k.id], cx0, k.gy, k.s, { feat, t: 0, id: k.id, ring: missed.includes(k.id) ? 1 : 0 });
+      if (!r) continue; const n = Math.max(1, r.a.length), bw = n * 20 + 8, x = cx0 - bw / 2, y = k.gy - 17; rbRound(g, x, y, bw, 24, 8); g.fillStyle = r.ok ? '#dff5d8' : '#ffd9d2'; g.fill(); g.strokeStyle = r.ok ? '#2f9e5b' : '#d9363e'; g.lineWidth = 2.4; g.stroke();
+      if (r.a.length) r.a.forEach((a, i) => rbIcon(g, 'a', a, x + 14 + i * 20, y + 12, 7.5)); else { g.fillStyle = RB_INK; g.font = RB_F(16); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', cx0, y + 13); }
+    }
+  }
   function drawStage(g) {
+    if (still()) return drawBoard(g);
     const S = LY.S, G = geom(S), e = eng; g.save(); g.beginPath(); g.rect(S.x, S.y, S.w, S.h); g.clip();
     rbSky(g, S, B.sky, t);
     const top = G.ry - 100 * G.rs - 8; rbBooth(g, G.pl, top, G.panelW, G.ry - top + 2, '', B.sky, t);
@@ -851,7 +875,7 @@ function rbBoothGame(arg) {
   const api = {
     update, draw, score: () => 0, unit: '', best: 'robotbest', mid: () => B.name, key() {},
     down: down0, move: move0, up: () => (over() ? drop0() : up0()), cancel: drop0,
-    test: { get phase() { return phase; }, eng: () => eng, P: () => P, E, B, cfg, no, book: () => book, lay: () => (LY = lay()), geom: () => geom((LY = lay()).S), release, fix, teach, winNow, failNow, toast: () => toast, fin: () => fin, noseNext: () => noseNext, firstNose: () => firstNose, ff: () => ff, note: () => note, runs: () => runs, fails: () => fails, closeT: () => closeT, why: () => whyLine, restartPrac, guests: () => pracLine(), sig, showHint, lead: () => lead, hasRow, strip: () => { const S = LY.S, G = geom(S); return { stripBottom: S.y + 56, headTop: G.gy - 77 * G.gsc, rs: G.rs, gsc: G.gsc, stageBottom: S.y + S.h, sheetTop: LY.G.sheet.y }; } },
+    test: { get phase() { return phase; }, eng: () => eng, P: () => P, E, B, cfg, no, book: () => book, lay: () => (LY = lay()), geom: () => geom((LY = lay()).S), release, fix, teach, winNow, failNow, toast: () => toast, fin: () => fin, noseNext: () => noseNext, firstNose: () => firstNose, ff: () => ff, note: () => note, runs: () => runs, fails: () => fails, closeT: () => closeT, board: () => board((LY = lay()).S), tried: () => tried, missed: () => missed, why: () => whyLine, restartPrac, guests: () => pracLine(), sig, showHint, lead: () => lead, hasRow, strip: () => { const S = LY.S, G = geom(S); return { stripBottom: S.y + 56, headTop: G.gy - 77 * G.gsc, rs: G.rs, gsc: G.gsc, stageBottom: S.y + S.h, sheetTop: LY.G.sheet.y }; } },
   };
   return api;
 }
