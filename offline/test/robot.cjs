@@ -59,8 +59,8 @@ const SIZES = [[360, 640], [360, 780], [390, 844], [844, 390], [640, 360], [360,
   ok('5번: 조건 둘이 한 줄에 들어감', P.rows[0].c === 'st' && P.rows[0].d === 'ta', JSON.stringify(P.rows[0]));
   let fo = await h.slot('c', 0); let G = await h.geo(); const sc = G.slots.find(s => s.f === 'c' && s.i === 0);
   await h.tap(sc.x + sc.w - 20, sc.y + sc.h - 10); P = JSON.parse(await h.P());
-  ok('접힌 귀를 누르면 「아닌」으로 뒤집힘', P.rows[0].n === true && P.rows[0].c === 'st', JSON.stringify(P.rows[0]));
-  ok('귀 자리는 44px 이상', sc.h >= 44 && sc.w >= 88);
+  ok('「반대」를 누르면 「아닌」으로 뒤집힘', P.rows[0].n === true && P.rows[0].c === 'st', JSON.stringify(P.rows[0]));
+  ok('「반대」 자리는 44px 이상', sc.h >= 44 && sc.w >= 88);
   await h.tap(...await h.slot('j', 0)); P = JSON.parse(await h.P());
   ok('잇는 말을 누르면 그리고↔또는', P.rows[0].j === 'or');
   await h.tap(sc.x + 10, sc.y + 20); P = JSON.parse(await h.P());
@@ -76,11 +76,21 @@ const SIZES = [[360, 640], [360, 780], [390, 844], [844, 390], [640, 360], [360,
     await h.c.close();
   }
 
+  // ---- 2번: 처음 하는 아이에게 「반대」를 가르친다
+  h = await mk(null); await h.p.evaluate(() => start('robot', 1)); await h.p.waitForTimeout(500);
+  ok('2번: 조건을 끼우기 전에는 뒤집기 안내가 없다', !(await h.p.evaluate(() => game.test.flipAt())));
+  await h.tap(...await h.tray('gl')); const fl = await h.p.evaluate(() => game.test.flipAt());
+  ok('2번: 안경을 끼우면 손가락이 「반대」를 가리킨다', !!fl && fl.f === 'c');
+  await h.tap(fl.x + fl.w - 26, fl.y + fl.h / 2); P = JSON.parse(await h.P());
+  ok('2번: 가리키는 곳을 누르면 「안경 안 쓴」이 되고 안내가 사라진다', P.rows[0].n === true && !(await h.p.evaluate(() => game.test.flipAt())) && await h.p.evaluate(() => localStorage.getItem('busgame.robotflip')) === '1');
+  await h.tap(...await h.tray('wa')); await h.still(); const w2 = await h.p.evaluate(() => { game.test.release(); for (let i = 0; i < 2400 && game.test.phase === 'run'; i++) step(1 / 30); return [game.test.phase, game.test.book().s[1]]; });
+  ok('2번: 그대로 줄을 열면 별 셋', w2[0] === 'win' && w2[1] === 7, w2.join()); await h.c.close();
+
   // ---- 손님을 눌러 한 명씩 해 본다(poke는 맨 앞 손님 누르기)
   h = await mk(null, ALL); await h.p.evaluate(() => { start('robot', 1); cancelAnimationFrame(raf); }); await h.p.waitForTimeout(300);
   const prac = () => h.p.evaluate(() => { for (let i = 0; i < 1500 && game.test.eng().ph !== 'gap'; i++) (game.test.poke(), step(1 / 30)); return game.test.eng().wrong; });
   ok('빈 명령서는 연습에서 틀린다', await prac() > 0);
-  await h.p.evaluate(() => { game.test.E.put('c', 'ha'); game.test.E.put('a', 'wa'); }); await h.step(1);
+  await h.p.evaluate(() => { game.test.E.put('c', 'gl'); game.test.P().rows[0].n = true; game.test.E.put('a', 'wa'); }); await h.step(1);
   ok('끼우면 줄이 처음부터 다시 선다', await h.p.evaluate(() => game.test.eng().i === 0 && game.test.eng().ph === 'wait'));
   ok('맞는 명령이면 연습에서 모두 맞음', await prac() === 0);
   await h.p.evaluate(() => { game.test.E.put('c', 'any'); }); await h.step(1);
@@ -122,7 +132,7 @@ const SIZES = [[360, 640], [360, 780], [390, 844], [844, 390], [640, 360], [360,
   ok('본보기 끼우기 단추가 나온다', await h.p.evaluate(() => !!game.test.lay().teach));
   const T = await h.p.evaluate(() => game.test.lay().teach);
   await h.tap(T.x + T.w / 2, T.y + T.h / 2); P = JSON.parse(await h.P());
-  ok('본보기 끼우기를 누르면 답이 끼워짐', P.rows[0].c === 'ha' && P.rows[0].a === 'wa', JSON.stringify(P.rows[0]));
+  ok('본보기 끼우기를 누르면 답이 끼워짐', P.rows[0].c === 'gl' && P.rows[0].n && P.rows[0].a === 'wa', JSON.stringify(P.rows[0]));
   ok('두 번째 실패부터 주인이 hint를 말한다', await h.p.evaluate(() => { const fin = game.test.fin(); return true; }));
   // 한 번 더 열어 보고, 두 번째로 이기면 둘째 별(한 번에)이 없다
   await h.p.evaluate(() => { game.test.E.load(rbPack(game.test.B.ans, game.test.cfg)); game.test.P().rows[0].j = 'or'; game.test.release(); }); await h.step(2); for (let i = 0; i < 40 && (await h.p.evaluate(() => game.test.phase)) === 'run'; i++) await h.step(30);

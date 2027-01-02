@@ -465,9 +465,10 @@ function rbEditor(cfg, P, cb) {
     if (s.f === 'a' && cfg.rows[s.i].two) { const ax = s.x - 7, ay = s.y + s.h / 2; rbPoly(g, [[ax - 4, ay - 5], [ax + 4, ay], [ax - 4, ay + 5]], 'rgba(58,42,28,.75)'); }
     if (!key || hidden) { dashed(g, s, kind, kind === 'c' ? '조건' : kind === 'r' ? '몇 번' : '할 일'); return; }
     const ng = neg(s);
-    rbPiece(g, kind, key, s.x, s.y + 1, s.w, s.h - 2, { row: true, neg: ng, sc, pad: cfg.neg && kind === 'c' ? 18 : 0, hot: false });
-    if (cfg.neg && kind === 'c') {   // 접힌 귀: 누르면 뒤집힌다(색이 반대로, 글이 「…안 쓴」으로)
-      const fx = s.x + s.w - 24, fy = s.y + s.h - 13; rbPoly(g, [[fx, fy + 11], [fx + 13, fy - 7], [fx + 13, fy + 11]], ng ? '#d9363e' : '#fff6e2', RB_INK, 1.4); g.strokeStyle = 'rgba(58,42,28,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(fx + 2, fy + 8); g.lineTo(fx + 12, fy - 3); g.stroke();
+    rbPiece(g, kind, key, s.x, s.y + 1, s.w, s.h - 2, { row: true, neg: ng, sc, pad: cfg.neg && kind === 'c' ? 36 : 0, hot: false });
+    if (cfg.neg && kind === 'c') {   // 「반대」 단추: 누르면 「아닌」으로 켜진다(조각 색이 죽고 글이 「…안 쓴」으로)
+      const w = 36, h = 26, x = s.x + s.w - w - 8, y = s.y + s.h / 2 - h / 2; rbRound(g, x + 1, y + 2, w, h, 9); g.fillStyle = 'rgba(58,42,28,.35)'; g.fill(); rbRound(g, x, y, w, h, 9); g.fillStyle = ng ? '#d9363e' : '#fff'; g.fill(); g.strokeStyle = RB_INK; g.lineWidth = 1.8; g.stroke();
+      g.fillStyle = ng ? '#fff' : '#d9363e'; g.font = RB_F(14); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ng ? '아닌' : '반대', x + w / 2, y + h / 2 + 1);
     }
   };
   E.drawTray = (g, a, v) => {
@@ -534,12 +535,12 @@ function rbBoothGame(arg) {
   const book = rbBook(), no = clamp(arg | 0, 0, RB_BOOTHS.length - 1), B = RB_BOOTHS[no], cfg = rbCfg(B), owner = CAST[B.who], feat = rbFeat(cfg), miss = B.miss | 0;
   const P = rbPack(book.prog[no], cfg) || (B.pre ? rbPack(B.pre, cfg) : null) || rbBlank(cfg);
   let t = 0, phase = 'edit', phaseT = 0, runs = 0, fails = 0, eng = null, toast = null, popAt = -9, btnPulse = -9, ff = false, noseNext = false, firstNose = false, note = null, noteShown = false, press = null, fin = null;
-  let LY = null, lead = null, taught = false, ffUsed = save.get('robotff') === '1', trayOff = 0, fx = [], whyLine = null, whyAt = -9, lastWhy = '', closeT = -1, winInfo = null, pad = null, sig0 = '', loops = 0, hintNote = false, missed = [], tried = {}, triedOnce = save.get('robottry') === '1';   // missed·tried: 5번의 가만히 서 있는 판(틀렸던 손님, 눌러 본 손님)
+  let LY = null, lead = null, taught = false, ffUsed = save.get('robotff') === '1', trayOff = 0, fx = [], whyLine = null, whyAt = -9, lastWhy = '', closeT = -1, winInfo = null, pad = null, sig0 = '', loops = 0, hintNote = false, missed = [], tried = {}, triedOnce = save.get('robottry') === '1', flipOnce = save.get('robotflip') === '1';   // missed·tried: 5번의 가만히 서 있는 판(틀렸던 손님, 눌러 본 손님)
  
-  const PSEED = B.show ? 5 : 7, okMercy = () => { const m = mercyAt('robot'); return m[0] === no ? m[1] : 0; };
+  const PSEED = B.show ? 5 : no === 1 ? 2 : 7, okMercy = () => { const m = mercyAt('robot'); return m[0] === no ? m[1] : 0; };
   const sig = () => JSON.stringify(P);
   const E = rbEditor(cfg, P, info => {
-    popAt = t; const s = info.s; whyLine = null;
+    popAt = t; const s = info.s; whyLine = null; if (!flipOnce && P.rows.some(r => r.n || r.m) && info.k !== 'load') { flipOnce = true; save.set('robotflip', '1'); }
     if (info.k !== 'load' || true) { book.prog[no] = rbClone(P); rbSaveBook(book); }
     if (phase === 'edit') restartPrac();
     if (s && LY) spark(s.x + s.w / 2, s.y + s.h / 2, '#ffe9a8', 6, 70, 0.45);
@@ -844,6 +845,14 @@ function rbBoothGame(arg) {
     if (note) { const a = whyLine ? 0 : Math.min(1, note.t * 4, (note.ttl - note.t) * 3); g.save(); g.globalAlpha = a; g.font = RB_G(16); const w = Math.min(S.w - 16, g.measureText(note.text).width + 24), x = S.x + (S.w - w) / 2, y = S.y + 30; rbRound(g, x, y, w, 28, 9); g.fillStyle = '#fff3a8'; g.fill(); g.strokeStyle = RB_INK; g.lineWidth = 1.8; g.stroke(); g.fillStyle = RB_INK; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(note.text, x + w / 2, y + 15, w - 12); g.restore(); }
     if (toast) { const a = Math.min(1, toast.t * 5, (toast.ttl - toast.t) * 3); g.save(); g.globalAlpha = a; g.font = RB_F(19); const w = Math.min(S.w - 16, g.measureText(toast.text).width + 34), x = S.x + (S.w - w) / 2, y = S.y + S.h - 34 - (1 - Math.min(1, toast.t * 6)) * 10; rbRound(g, x, y, w, 30, 8); g.fillStyle = '#fff3a8'; g.fill(); g.strokeStyle = '#b88a1a'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#d96b5a'; g.fillRect(x + 8, y + 4, 3, 22); g.fillStyle = RB_INK; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(toast.text, x + w / 2 + 5, y + 16, w - 26); g.restore(); }
   }
+  // 뒤집기 안내: 한 번도 안 뒤집어 본 아이가 조건을 끼우면 손가락이 「반대」를 가리킨다
+  const flipAt = () => phase === 'edit' && cfg.neg && !flipOnce && !P.rows.some(r => r.n || r.m) && !E.dragging() && LY && LY.G.slots.find(s => s.f === 'c' && P.rows[s.i].c && P.rows[s.i].h !== 'al' && P.rows[s.i].h !== 'el') || null;
+  function drawFlip(g) {
+    const s = flipAt(); if (!s) return; const k = calm ? 0.6 : (t % 1.4) / 1.4, x = s.x + s.w - 26, y = s.y + s.h / 2, c = P.rows[s.i].c, txt = '「반대」를 누르면 「' + rbText('c', c, true) + '」';
+    g.save(); g.strokeStyle = 'rgba(217,54,62,' + (0.9 - k * 0.7) + ')'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 18 + k * 16, 0, 6.3); g.stroke();
+    g.font = RB_G(17); const w = g.measureText(txt).width + 22, bx = clamp(x - w / 2, 8, LY.Wc - w - 8), by = s.y - 34; rbRound(g, bx, by, w, 27, 8); g.fillStyle = '#fff3a8'; g.fill(); g.strokeStyle = RB_INK; g.lineWidth = 1.8; g.stroke(); g.fillStyle = RB_INK; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(txt, bx + 11, by + 14);
+    g.restore(); rbHandHint(g, x + 6, y + 14 + (k < 0.45 ? 10 * (1 - k / 0.45) : 0), k > 0.45 && k < 0.8 ? (k - 0.45) / 0.35 : 0);
+  }
   function rbHandHint(g, x, y, tap) {   // 톡 누르는 손가락
     const q = tap ? 1 - Math.abs(Math.sin(tap * 3.1416)) * 0.2 : 1; g.save(); g.translate(x, y); g.scale(q, q); g.rotate(-0.35);
     g.fillStyle = '#ffe6d2'; g.strokeStyle = '#7a4a46'; g.lineWidth = 2.4; rbRound(g, -8, 2, 16, 40, 8); g.fill(); g.stroke(); rbRound(g, -8, -8, 16, 22, 8); g.fill(); g.stroke(); g.restore();
@@ -876,14 +885,14 @@ function rbBoothGame(arg) {
     drawBg(g, LY.Wc, LY.Hc);
     drawStage(g); drawBar(g);
     const e = eng, hitMap = e ? e.hit : {}, v = { t, lit: e ? e.lit : -1, litK: e ? e.litK : 1, hit: e && (e.ph === 'steps' || e.ph === 'stop' || e.ph === 'leave') ? hitMap : null, marks: e && e.kind === 'probe' ? e.marks : null, boxLit: e ? e.boxLit : false, q: e ? e.q : null };
-    E.draw(g, v); E.drawTray(g, 1 - trayOff, v); drawBtn(g); drawFail(g); E.drawDrag(g);
+    E.draw(g, v); E.drawTray(g, 1 - trayOff, v); drawBtn(g); drawFlip(g); drawFail(g); E.drawDrag(g);
     for (const p of fx) { g.globalAlpha = 1 - p.t / p.m; rbDot(g, p.x, p.y, p.r, p.c); } g.globalAlpha = 1;
     g.restore();
   }
   const api = {
     update, draw, score: () => 0, unit: '', best: 'robotbest', mid: () => B.name, key() {},
     down: down0, move: move0, up: () => (over() ? drop0() : up0()), cancel: drop0,
-    test: { get phase() { return phase; }, eng: () => eng, P: () => P, E, B, cfg, no, book: () => book, lay: () => (LY = lay()), geom: () => geom((LY = lay()).S), release, fix, teach, winNow, failNow, toast: () => toast, fin: () => fin, noseNext: () => noseNext, firstNose: () => firstNose, ff: () => ff, note: () => note, runs: () => runs, fails: () => fails, closeT: () => closeT, board: () => board((LY = lay()).S), tried: () => tried, missed: () => missed, poke: () => { if (phase === 'edit' && !B.show && eng.ph === 'wait') probe(eng.i); }, why: () => whyLine, restartPrac, guests: () => pracLine(), sig, showHint, lead: () => lead, hasRow, strip: () => { const S = LY.S, G = geom(S); return { stripBottom: S.y + 56, headTop: G.gy - 77 * G.gsc, rs: G.rs, gsc: G.gsc, stageBottom: S.y + S.h, sheetTop: LY.G.sheet.y }; } },
+    test: { get phase() { return phase; }, eng: () => eng, P: () => P, E, B, cfg, no, book: () => book, lay: () => (LY = lay()), geom: () => geom((LY = lay()).S), release, fix, teach, winNow, failNow, toast: () => toast, fin: () => fin, noseNext: () => noseNext, firstNose: () => firstNose, ff: () => ff, note: () => note, runs: () => runs, fails: () => fails, closeT: () => closeT, board: () => board((LY = lay()).S), tried: () => tried, missed: () => missed, flipAt: () => (LY = lay(), flipAt()), poke: () => { if (phase === 'edit' && !B.show && eng.ph === 'wait') probe(eng.i); }, why: () => whyLine, restartPrac, guests: () => pracLine(), sig, showHint, lead: () => lead, hasRow, strip: () => { const S = LY.S, G = geom(S); return { stripBottom: S.y + 56, headTop: G.gy - 77 * G.gsc, rs: G.rs, gsc: G.gsc, stageBottom: S.y + S.h, sheetTop: LY.G.sheet.y }; } },
   };
   return api;
 }

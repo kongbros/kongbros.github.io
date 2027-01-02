@@ -38,10 +38,10 @@ const RB_BOOTHS = [
     win: '두 가지를 순서대로. 정확하다.', nose: false, miss: 0, lines: 16, show: false, sky: 0
   },
   {   // 2
-    name: '물총 놀이', who: 5, ask: '모자 쓴 애만 쏴 줘! 신난다!',
-    rows: [rbR('if', ['if'])], iff: ['any', 'ha', 'gl'], dos: ['wa', 'hi'], reps: [], neg: false, box: 0, pre: null,
-    ans: rbP([rbW('if', 'ha', 'wa')]), hint: '누구든이면 나도 맞아! 신나긴 해!', hand: null,
-    win: '모자만 흠뻑! 신난다!', nose: false, miss: 0, lines: 16, show: false, sky: 0
+    name: '물총 놀이', who: 5, ask: '안경 쓴 애는 빼고 다 쏴 줘! 신난다!',
+    rows: [rbR('if', ['if'])], iff: ['gl', 'ha', 'any'], dos: ['wa', 'hi'], reps: [], neg: true, box: 0, pre: null,
+    ans: rbP([rbW('if', 'gl', 'wa', { n: true })]), hint: '안경을 끼우고 「반대」를 눌러 봐! 안경 안 쓴 애가 돼!', hand: null,
+    win: '안경만 뽀송! 신난다!', nose: false, miss: 0, lines: 16, show: false, sky: 0
   },
   {   // 3
     name: '매운 입 식히기', who: 13, ask: '떡볶이 든 애는 매워. 물을 쏴 줘. 나머지는 사탕.',
@@ -71,7 +71,7 @@ const RB_BOOTHS = [
     name: '비 온다', who: 12, ask: '구름이 왔네. 우산도 모자도 없는 애만 우비를 씌워 줘. 나머지는 인사.',
     rows: [rbR('if', ['if'], { two: true }), rbR('el', ['el'])], iff: ['um', 'ha', 'ta'], dos: ['co', 'hi'], reps: [], neg: true, box: 0,
     pre: rbP([rbW('if', 'um', 'co', { d: 'ha', j: 'an' }), rbW('el', 0, 'hi')]),   // 누가 잘못 짜 놓았다
-    ans: rbP([rbW('if', 'um', 'co', { n: true, d: 'ha', m: true, j: 'an' }), rbW('el', 0, 'hi')]), hint: '우산이 있는 애한테 씌우고 있어. 귀를 접어 뒤집어 봐.', hand: null,
+    ans: rbP([rbW('if', 'um', 'co', { n: true, d: 'ha', m: true, j: 'an' }), rbW('el', 0, 'hi')]), hint: '우산이 있는 애한테 씌우고 있어. 「반대」를 눌러 봐.', hand: null,
     win: '구름도 비켜 갔다.', nose: false, miss: 0, lines: 16, show: false, sky: 1
   },
   {   // 8
@@ -143,7 +143,7 @@ function rbWant(booth, g, i, prev) {
   const c = CAST[g.id], pc = prev ? CAST[prev.id] : null;
   switch (booth) {
     case 0: return ['hi', 'op'];
-    case 1: return c.ac === 1 ? ['wa'] : [];
+    case 1: return c.ac !== 0 ? ['wa'] : [];
     case 2: return [c.sn === 0 ? 'wa' : 'ca'];
     case 3: return [c.ac === 0 ? 'ph' : c.ta === 0 ? 'ba' : 'ca'];
     case 4: return [c.cl === 2 && c.ta === 1 ? 'ba' : 'ca'];
@@ -185,7 +185,7 @@ function rbSee(key, c, scared) {   // 그 손님이 실제로 그런 것을 말�
 function rbKey(booth, g, pc, want) {
   const c = CAST[g.id];
   switch (booth) {
-    case 1: return 'ha'; case 2: return 'tt'; case 3: return c.ac === 0 ? 'gl' : 'ta';
+    case 1: return 'gl'; case 2: return 'tt'; case 3: return c.ac === 0 ? 'gl' : 'ta';
     case 4: return c.cl !== 2 ? 'st' : 'ta'; case 5: return 'no';
     case 6: return c.it === 1 ? 'um' : c.ac === 1 ? 'ha' : 'um';
     case 7: return 'ta'; case 8: return 'bu';
@@ -347,7 +347,7 @@ function rbLine(booth, seed, practice) {
       else if (booth === 8) ok = [2, 3, 4].every(s => L.filter(g => g.cup === s).length >= 3);
     } else {
       switch (booth) {
-        case 1: ok = has(c => c.ac === 1) && has(c => c.ac !== 1); break;
+        case 1: ok = has(c => c.ac === 0) && has(c => c.ac !== 0); break;
         case 2: ok = has(c => c.sn === 0) && has(c => c.sn !== 0); break;
         case 3: ok = has(c => c.ac === 0 && c.ta === 0) && has(c => c.ac !== 0 && c.ta === 0) && has(c => c.ac !== 0 && c.ta !== 0); break;
         case 4: ok = [[2, 1], [2, 0], [0, 0], [0, 1]].every(p => has(c => (c.cl === 2) === (p[0] === 2) && c.ta === p[1])); break;

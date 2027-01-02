@@ -280,8 +280,8 @@ function rules() {
   ok(r.acts.join() === 'ba', '둘째 조건이 비었으면 첫 조건만 본다');
   const e = rbRun(0, { rows: [], box: [null, null, null] }, 1);
   ok(!e.ok && e.oops.includes('blank'), '빈 명령서는 난리 blank');
-  const mm = rbRun(1, { rows: [rbW('if', 'any', 'wa')], box: [] }, 1);
-  ok(mm.oops.includes('flood') && mm.oops.includes('flood'), '누구든 쏘면 물난리');
+  const mm = rbRun(2, { rows: [rbW('if', 'any', 'wa')], box: [] }, 1);
+  ok(mm.oops.includes('flood'), '누구든 쏘면 물난리');
   const d0 = rbRun(0, { rows: [rbW('al', 0, 'op'), rbW('al', 0, 'hi')], box: [] }, 1);
   ok(d0.oops.includes('door') && !d0.ok, '문한테 인사');
   const hg = rbRun(5, { rows: [rbW('al', 0, 'hu')], box: [] }, 1, g => g.scared);
