@@ -234,5 +234,5 @@ function toyOn(el) {
   z.onpointerdown = () => { z.innerHTML = signSvg(DRAGONS[0]); clearTimeout(z.t); z.t = setTimeout(() => { z.innerHTML = dragonSvg(DRAGONS[0]); }, 600); };
 }
 
-const GAME = { quiet: 1, title: TITLE, art: '', unit: '판', chUnit: '번', chapters: DRAGONS.map(({ pic, name, go }) => ({ pic, name, go })), medals: MEDALS, taken: [], min: 2, toy, toyOn, mount };
+const GAME = { quiet: 1, pickWord: '용', title: TITLE, art: '', unit: '판', chUnit: '번', chapters: DRAGONS.map(({ pic, name, go }) => ({ pic, name, go })), medals: MEDALS, taken: [], min: 2, toy, toyOn, mount };
 boot();

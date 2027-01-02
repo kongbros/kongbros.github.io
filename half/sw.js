@@ -1,5 +1,5 @@
 // 한 번 열면 통째로 저장하고 다음부터 저장본을 연다. 새 판은 다음에 열 때 나온다. (build.py가 만든다)
-const PREFIX = 'car-half-', CACHE = PREFIX + 'ad90e6878f';
+const PREFIX = 'car-half-', CACHE = PREFIX + 'f1d7555565';
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(CACHE), r = await fetch('./', { cache: 'reload' }); if (!r.ok) throw Error('받지 못했다'); await c.put('./', r);
   await c.addAll(['manifest.webmanifest', 'icon-192.png', 'icon-512.png']).catch(() => {}); await self.skipWaiting();

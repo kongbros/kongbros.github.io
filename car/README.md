@@ -7,6 +7,7 @@
 | **보드게임방** (모아 보는 첫 화면) | https://kongbros.github.io/car/ | `car/hub/` |
 | 줄을 서시오 | https://kongbros.github.io/line/ | `car/line/` |
 | 차 안의 도둑 | https://kongbros.github.io/mafia/ | `car/mafia/` |
+| 밀당 뽑기 · 강아지가 먹었어! · 누구게? · 공중 박치기 | `/claw/` · `/pudding/` · `/guess/` · `/bonk/` | `car/claw/` · `car/pudding/` · `car/guess/` · `car/bonk/` |
 | 쉿! 용 깬다 · 통했다! | `/dragon/` · `/same/` | `car/dragon/` · `car/same/` |
 | 네 게 더 커! · 발연기 극장 · 딱 한 획 · 수상한 친절 | `/half/` · `/feet/` · `/stroke/` · `/kind/` | `car/half/` · `car/feet/` · `car/stroke/` · `car/kind/` |
 | 네 게 더 커! · 발연기 극장 · 딱 한 획 · 수상한 친절 | `/half/` `/feet/` `/stroke/` `/kind/` | `car/<이름>/` (`hub/page.html`의 `READY`에 넣어야 상자가 열린다) |
@@ -27,7 +28,7 @@
 
 ## 문서
 - `docs/design.md`: 차에서 하는 두 게임. `docs/design2.md`: 조용한 자리의 네 게임, 비행기에서 하는 두 게임, 보드게임방 첫 화면.
-- `docs/design3.md`: 설명 없이 되는 30초 게임 둘(용, 통했다). `docs/review3.md`: 어렵다는 말을 듣고 한 검토. **새 게임과 고침은 그 5절(원칙, 낱말표, 공통 부품)을 따른다**: 손을 대기 전의 글은 한 장 두 문장까지, 규칙은 그 일이 처음 일어나는 화면에서 한 줄로, 이야기는 결과 화면으로.
+- `docs/design3.md`: 설명 없이 되는 30초 게임 둘(용, 통했다). `docs/design4.md`: 두뇌 승부와 소셜 게임 넷(밀당, 강아지, 누구게, 박치기). `docs/review3.md`: 어렵다는 말을 듣고 한 검토. **새 게임과 고침은 그 5절(원칙, 낱말표, 공통 부품)을 따른다**: 손을 대기 전의 글은 한 장 두 문장까지, 규칙은 그 일이 처음 일어나는 화면에서 한 줄로, 이야기는 결과 화면으로.
 - `docs/quiet-api.md`: 새 게임이 쓰는 공통(`quiet.js`, `quiet.css`)과 새 게임 짓는 법.
 - 올라간 게임은 `hub/page.html`과 `test/live.cjs`의 `READY`에 있다.
 

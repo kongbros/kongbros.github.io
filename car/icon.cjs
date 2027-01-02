@@ -16,6 +16,10 @@ const NEW = {
   kind: { name: '수상한 친절', color: '#14120f', art: d => `<path fill="#14120f" d="M0 0h100v100H0z"/><g transform="translate(23 6) scale(.38)">${d.BOSS('work')}</g><path d="M14 52h72v36H14z" fill="#8a6b45"/><path d="M14 52l36 24 36-24z" fill="#7a5d3a"/><g transform="translate(39 56) scale(.36)">${d.SEAL}</g>` },
   dragon: { name: '쉿! 용 깬다', color: '#14101c', art: d => d.ICON_ART },
   same: { name: '통했다!', color: '#10212b', art: d => d.ICON_ART },
+  claw: { name: '밀당 뽑기', color: '#2a1546', art: d => d.ICON_ART },
+  pudding: { name: '강아지가 먹었어!', color: '#16202a', art: d => d.ICON_ART },
+  guess: { name: '누구게?', color: '#191727', art: d => d.ICON_ART },
+  bonk: { name: '공중 박치기', color: '#0d1530', art: d => d.ICON_ART },
 };
 const MANIFEST = (g, n) => ({ name: n.name, short_name: n.name, lang: 'ko', id: './', start_url: './', scope: './', display: 'standalone', background_color: n.color, theme_color: n.color,
   icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] });

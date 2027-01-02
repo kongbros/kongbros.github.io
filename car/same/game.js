@@ -137,7 +137,7 @@ const A = {
 
 // ---- 첫 화면의 장난감: 엄지를 대고 옆으로 밀면 그쪽 그림으로 “쓱!”
 const GAME = {
-  quiet: 1, title: TITLE, art: '', unit: '판', chUnit: '번', medals: MEDALS, taken: [], min: 2,
+  quiet: 1, pickWord: '그림', title: TITLE, art: '', unit: '판', chUnit: '번', medals: MEDALS, taken: [], min: 2,
   chapters: DECKS.map(({ pic, name, go }) => ({ pic, name, go })),
   toy: () => `<div class="tcards"><span>🍕</span><span>🍗</span></div><div class="tpad"><span class="arr l">◀</span><span class="thumb">${THUMB}</span><span class="arr r">▶</span></div><div class="dart">쓱!</div>`,
   toyOn(el) {

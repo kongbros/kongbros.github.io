@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko" data-v="__VERSION__">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>밀당 뽑기</title>
+<meta name="description" content="줄을 하나씩 잡고 집게 하나를 같이 움직이는 인형 뽑기. 소리 없이, 인터넷 없이도 된다.">
+<meta name="theme-color" content="#1c1030">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="밀당 뽑기">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/*FONTS*/
+/*QUIET*/
+:root { --q-bg:#1c1030; --q-deep:#34184f; --q-line:#5b3486; --q-text:#f6ead8; --q-soft:#c3a9d8; --q-btn:#ffb84d; --q-btn-ink:#1c1030; --q-gold:#ffb84d; --q-font:'Bagel Fat One'; }
+body[data-at=play] #app { padding:0; gap:0; } .cw { position:relative; } #st { width:100%; display:block; touch-action:none; } .toyst { width:auto; height:196px; margin:0 auto; border-radius:14px; } .ctop { display:flex; align-items:center; gap:10px; height:44px; padding:0 12px; font-weight:700; } .ctop b { width:38px; } #bar { flex:1; height:12px; border-radius:6px; background:var(--q-deep); overflow:hidden; } #bar u { display:block; height:100%; background:var(--q-gold); } .ctop button { min-height:44px; padding:0 6px; color:var(--q-soft); font-size:16px; } #msg { position:absolute; top:62.800%; left:18px; right:18px; height:8%; display:flex; align-items:center; justify-content:center; text-align:center; font-size:18px; line-height:1.25; font-weight:700; pointer-events:none; } .bk.glow .bd { stroke:#fff6c9; stroke-width:5; }
+body[data-at=end] #app,body[data-at=mid] #app { gap:6px; } body[data-at=end] #app { gap:4px; } .win-head { font-size:38px; margin:0; } .win-head.long { font-size:22px; line-height:1.15; } body[data-at=end] .stamp { font-size:clamp(20px, 6.6vw, 30px); } .one { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:15px; }
+/* 끝 화면: 뽑은 인형들이 줄지어 까딱까딱(열두 번만) */
+.shelf { display:block; width:100%; flex:none; margin-top:6px; } .shelf .pl > g { animation:bob .42s ease-in-out calc(var(--i) * -.13s) 12 alternate; transform-box:fill-box; transform-origin:50% 100%; } @keyframes bob { to { transform:translateY(-5px) rotate(5deg); } }
+/* 손맛: 바구니에 들어가면 +1이 튀고 바구니가 출렁, 인형이 비명을 지르면 줄이 떨린다 */
+.pop { animation:popup 1s ease-out both; transform-box:fill-box; transform-origin:center; } @keyframes popup { 0% { transform:translateY(16px) scale(.4); opacity:0; } 18% { transform:translateY(-6px) scale(1.25); opacity:1; } 100% { transform:translateY(-46px) scale(1); opacity:0; } }
+.bd.bump { animation:bump .4s ease-out; transform-box:fill-box; transform-origin:50% 100%; } @keyframes bump { 30% { transform:scale(1.1,.86); } 65% { transform:scale(.96,1.07); } }
+#flip { min-height:44px; padding:0 8px; border-radius:10px; background:var(--q-deep); color:var(--q-text); font-size:15px; white-space:nowrap; } .ctop.started #flip { display:none; }
+@media (prefers-reduced-motion:reduce) { .pop,.bd.bump,.shelf .pl > g { animation:none; } }
+</style>
+</head>
+<body>
+<main id="app"><h1>밀당 뽑기</h1><p>화면을 여는 중이에요. 계속 이대로면 <a style="color:#ffb84d" href="https://kongbros.github.io/claw/">여기를 눌러</a> 다시 열어 주세요.</p></main>
+<script>
+/*SCRIPTS*/
+</script>
+</body>
+</html>

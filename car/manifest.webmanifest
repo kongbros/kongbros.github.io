@@ -45,6 +45,50 @@
    ]
   },
   {
+   "name": "밀당 뽑기",
+   "url": "../claw/",
+   "icons": [
+    {
+     "src": "../claw/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "강아지가 먹었어!",
+   "url": "../pudding/",
+   "icons": [
+    {
+     "src": "../pudding/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "누구게?",
+   "url": "../guess/",
+   "icons": [
+    {
+     "src": "../guess/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "공중 박치기",
+   "url": "../bonk/",
+   "icons": [
+    {
+     "src": "../bonk/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
    "name": "네 게 더 커!",
    "url": "../half/",
    "icons": [
