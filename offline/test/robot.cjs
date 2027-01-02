@@ -67,12 +67,21 @@ const SIZES = [[360, 640], [360, 780], [390, 844], [844, 390], [640, 360], [360,
   ok('귀가 아닌 곳을 누르면 조각이 빠짐(뒤집기도 사라짐)', P.rows[0].c === null && P.rows[0].n === false);
   await h.c.close();
 
-  // ---- 연습이 살아 있다: 끼우는 순간 결과가 바뀐다
+  // ---- 줄을 열기 전에는 손님이 서서 기다린다. 누른 한 명만 해 보고 또 기다린다(열두 부스, 진짜 터치)
+  for (let no = 0; no < 12; no++) {
+    h = await mk(null, ALL); await h.p.evaluate(n => { start('robot', n); cancelAnimationFrame(raf); game.test.teach(); }, no);
+    const snap = () => h.p.evaluate(() => { const e = game.test.eng(); return [e.i, e.ph, e.served, e.slide, game.test.why()].join(); }), a = await snap(); await h.step(900);
+    ok((no + 1) + '번: 명령을 다 끼우고 30초를 둬도 손님이 그대로 서 있다', a === await snap() && a.startsWith('0,wait,0,0'), a);
+    if (no !== 4) { const q = await h.p.evaluate(() => { const G = game.test.geom(); return [G.front, G.gy - 30 * G.gsc]; }); await h.tap(...q); await h.step(900); const c = await snap(); ok((no + 1) + '번: 누르면 그 한 명만 하고 다음 손님이 기다린다', c.startsWith('1,wait,1,0'), c); }
+    await h.c.close();
+  }
+
+  // ---- 손님을 눌러 한 명씩 해 본다(poke는 맨 앞 손님 누르기)
   h = await mk(null, ALL); await h.p.evaluate(() => { start('robot', 1); cancelAnimationFrame(raf); }); await h.p.waitForTimeout(300);
-  const prac = () => h.p.evaluate(() => { for (let i = 0; i < 400 && game.test.eng().ph !== 'gap'; i++) step(1 / 30); return game.test.eng().wrong; });
+  const prac = () => h.p.evaluate(() => { for (let i = 0; i < 1500 && game.test.eng().ph !== 'gap'; i++) (game.test.poke(), step(1 / 30)); return game.test.eng().wrong; });
   ok('빈 명령서는 연습에서 틀린다', await prac() > 0);
   await h.p.evaluate(() => { game.test.E.put('c', 'ha'); game.test.E.put('a', 'wa'); }); await h.step(1);
-  ok('끼우자마자 연습이 처음부터 다시 돈다', await h.p.evaluate(() => game.test.eng().i <= 1 && game.test.eng().kind === 'prac'));
+  ok('끼우면 줄이 처음부터 다시 선다', await h.p.evaluate(() => game.test.eng().i === 0 && game.test.eng().ph === 'wait'));
   ok('맞는 명령이면 연습에서 모두 맞음', await prac() === 0);
   await h.p.evaluate(() => { game.test.E.put('c', 'any'); }); await h.step(1);
   ok('누구든으로 바꾸면 곧바로 틀림(물을 맞을 까닭이 없는 손님)', await prac() > 0);
@@ -217,24 +226,24 @@ const SIZES = [[360, 640], [360, 780], [390, 844], [844, 390], [640, 360], [360,
 
   // ---- 까닭 글(최종 검수): 완성된 줄이 없으면 답을 흘리지 않는다, 부탁은 덮지 않는다, 5번은 손님의 특징을 말하지 않는다, 고치면 옛 까닭을 지운다
   h = await mk(null, ALL); await h.p.evaluate(() => { start('robot', 1); cancelAnimationFrame(raf); }); await h.step(2);
-  const sweep = () => h.p.evaluate(() => { let ring = 0, why = 0; for (let i = 0; i < 500; i++) { step(1 / 30); const e = game.test.eng(); if (e.gs.ring) ring++; if (game.test.why()) why++; } return [ring, why]; });
+  const sweep = () => h.p.evaluate(() => { let ring = 0, why = 0; for (let i = 0; i < 1000; i++) { (game.test.poke(), step(1 / 30)); const e = game.test.eng(); if (e.gs.ring) ring++; if (game.test.why()) why++; } return [ring, why]; });
   let [ring, why] = await sweep();
   ok('(가) 완성된 줄이 없으면 연습에서 까닭도 붉은 테도 없다', ring === 0 && why === 0, ring + ',' + why);
   await h.p.evaluate(() => { game.test.E.put('c', 'any'); }); [ring, why] = await sweep();
   ok('(가) 조건만 있고 행동이 없는 반쪽 줄도 완성된 줄이 아니다', ring === 0 && why === 0, ring + ',' + why);
   await h.p.evaluate(() => { game.test.E.put('a', 'wa'); }); [ring, why] = await sweep();
   ok('(가) 줄이 완성되면 틀린 손님에게 까닭과 붉은 테가 생긴다', ring > 0 && why > 0, ring + ',' + why);
-  await h.p.evaluate(() => { const e = game.test.eng(); for (let i = 0; i < 900 && !game.test.why(); i++) step(1 / 30); window.__t = []; const f = cx.fillText.bind(cx); cx.fillText = (s, ...a) => { __t.push(String(s)); return f(s, ...a); }; paint(); cx.fillText = f; });
+  await h.p.evaluate(() => { const e = game.test.eng(); for (let i = 0; i < 900 && !game.test.why(); i++) (game.test.poke(), step(1 / 30)); window.__t = []; const f = cx.fillText.bind(cx); cx.fillText = (s, ...a) => { __t.push(String(s)); return f(s, ...a); }; paint(); cx.fillText = f; });
   const texts = await h.p.evaluate(() => ({ t: __t, ask: game.test.B.ask, why: game.test.why() && game.test.why().text }));
   ok('(나) 까닭이 떠도 부탁 글은 그대로 보인다', texts.t.join('|').includes(texts.ask.slice(0, 6)), texts.ask);
   ok('(나) 까닭은 따로 된 띠로 같이 뜬다', !!texts.why && texts.t.some(x => texts.why.startsWith(x.slice(0, 5)) || x === texts.why), texts.why);
   await h.p.evaluate(() => { game.test.E.put('c', 'ha'); });
   ok('(라) 끼우면 옛 까닭 글을 바로 지운다', await h.p.evaluate(() => game.test.why()) === null);
-  await h.p.evaluate(() => { for (let i = 0; i < 900 && !game.test.why(); i++) step(1 / 30); game.test.E.put('c', 'gl'); }); await h.step(0);
+  await h.p.evaluate(() => { for (let i = 0; i < 900 && !game.test.why(); i++) (game.test.poke(), step(1 / 30)); game.test.E.put('c', 'gl'); }); await h.step(0);
   ok('(라) 다른 조각으로 바꿔도 지운다', await h.p.evaluate(() => game.test.why()) === null);
-  await h.p.evaluate(() => { game.test.E.clear(); game.test.E.put('c', 'any'); game.test.E.put('a', 'wa'); for (let i = 0; i < 900 && !game.test.why(); i++) step(1 / 30); const P = game.test.P(); game.test.E.load(P); });
+  await h.p.evaluate(() => { game.test.E.clear(); game.test.E.put('c', 'any'); game.test.E.put('a', 'wa'); for (let i = 0; i < 900 && !game.test.why(); i++) (game.test.poke(), step(1 / 30)); const P = game.test.P(); game.test.E.load(P); });
   ok('(라) 불러 와 고쳐도(로드) 지운다', await h.p.evaluate(() => game.test.why()) === null);
-  await h.p.evaluate(() => { for (let i = 0; i < 900 && !game.test.why(); i++) step(1 / 30); const s = game.test.E.slot('a', 0); const r = game.test.P().rows[0]; r.a = 'wa'; game.test.E.put('a', 'hi'); });
+  await h.p.evaluate(() => { for (let i = 0; i < 900 && !game.test.why(); i++) (game.test.poke(), step(1 / 30)); const s = game.test.E.slot('a', 0); const r = game.test.P().rows[0]; r.a = 'wa'; game.test.E.put('a', 'hi'); });
   ok('(라) 빼거나 바꿔도 지운다', await h.p.evaluate(() => game.test.why()) === null);
   await h.c.close();
   // 5번: 손님의 특징을 말하지 않는다(모든 줄, 엉터리 명령 여러 개)
@@ -273,14 +282,14 @@ const SIZES = [[360, 640], [360, 780], [390, 844], [844, 390], [640, 360], [360,
     const info = await h.p.evaluate(() => { const e = game.test.eng(); return { badI: e.guests.indexOf(e.bad), lead: e.lead && e.lead.guests.length, m: e.lead && e.lead.mem }; });
     ok('(6) ' + label + ': 틀린 손님이 있고 앞 손님들이 함께 잡힌다', info.badI >= 1 && info.lead >= 2, JSON.stringify(info));
     await h.p.evaluate(() => { for (let i = 0; i < 900 && game.test.phase === 'run'; i++) step(1 / 30); game.test.fix(); });
-    const rep = await h.p.evaluate(() => { const L = game.test.lead(); let wrong = -1; for (let i = 0; i < 400; i++) { step(1 / 30); const e = game.test.eng(); if (e.wrong > 0 && wrong < 0) wrong = e.i; if (e.i >= L.guests.length + 1) break; } return { wrong, n: game.test.lead().guests.length }; });
+    const rep = await h.p.evaluate(() => { const L = game.test.lead(); let wrong = -1; for (let i = 0; i < 1500; i++) { (game.test.poke(), step(1 / 30)); const e = game.test.eng(); if (e.wrong > 0 && wrong < 0) wrong = e.i; if (e.i >= L.guests.length + 1) break; } return { wrong, n: game.test.lead().guests.length }; });
     ok('(6) ' + label + ': 세워 둔 줄에서 같은 잘못이 다시 난다', rep.wrong >= 0 && rep.wrong <= rep.n - 1, JSON.stringify(rep));
     await h.c.close();
   }
   // 지고 나서 맞게 고치면 연습이 더는 틀렸다고 하지 않는다(열두 부스 모두. 10번은 주먹을 빼먹은 명령에서)
   for (let no = 0; no < 12; no++) {
     h = await mk(null, ALL); await h.p.evaluate(n => { start('robot', n); cancelAnimationFrame(raf); game.test.teach(); const P = game.test.P(), B = game.test.B; if (n === 9) P.rows[3].a = P.rows[3].c = null; else P.rows[0].a = B.dos.find(a => a !== P.rows[0].a && a !== 'bx'); game.test.release(); }, no);
-    const r = await h.p.evaluate(() => { for (let i = 0; i < 1500 && game.test.phase === 'run' && !(game.test.eng().wrong && game.test.eng().ph !== 'stop'); i++) step(1 / 30); const bad = game.test.eng().wrong; game.test.fix(); const lead = game.test.lead(); game.test.teach(); let said = 0, loops = 0, was = 0; for (let i = 0; i < 1500; i++) { step(1 / 30); const e = game.test.eng(); if (e.wrong || game.test.why()) said++; if (e.i < was) loops++; was = e.i; } return { bad, lead: lead && lead.guests.length, said, loops }; });
+    const r = await h.p.evaluate(() => { for (let i = 0; i < 1500 && game.test.phase === 'run' && !(game.test.eng().wrong && game.test.eng().ph !== 'stop'); i++) step(1 / 30); const bad = game.test.eng().wrong; game.test.fix(); const lead = game.test.lead(); game.test.teach(); let said = 0, loops = 0, was = 0; for (let i = 0; i < 5000; i++) { (game.test.poke(), step(1 / 30)); const e = game.test.eng(); if (e.wrong || game.test.why()) said++; if (e.i < was) loops++; was = e.i; } return { bad, lead: lead && lead.guests.length, said, loops }; });
     ok('지고 고치기 뒤 맞는 명령이면 연습이 조용하다: ' + (no + 1) + '번', r.bad > 0 && r.lead > 0 && !r.said && (r.loops >= 2 || no === 4), JSON.stringify(r)); await h.c.close();
   }
   // 코 부스: 떠는 손님이 맨 앞에 선 것을 보고 0.7초 늦게 눌러도 통하고, 읽은 뒤의 늦은 누름은 다음 손님에게 넘어가지 않는다
