@@ -395,7 +395,7 @@ async function runs(b) {
     const rl = await rules(p, QUICK ? 150 : 400); ok(`먹기·먼지·자리 규칙(자는 ${rl.cases.sleep}, 먼지 살림 ${rl.cases.snatch}, 보통 ${rl.cases.plain} 차례)`, !rl.fail.length, rl.fail.join(' / ')); console.log('  ', secs());
     // 봇은 2000번. 400번이면 우연만으로 ±4%가 흔들려 헛실패가 난다
     const bt = await bots(p, QUICK ? 150 : 2000); console.log('  봇 성공률', JSON.stringify(bt), secs());
-    for (const [k, v] of Object.entries(bt)) { if (k === '1밤 작은 칠판') { ok(`${k}: 모양표대로 하는 봇은 거의 이긴다(첫 판은 대개 이긴다)`, v.보통 > .9, v.보통); continue; } ok(`${k}: 모양표대로 하는 봇이 목표를 80% 넘게`, v.보통 > .8, v.보통); ok(`${k}: 마구 고르는 봇은 15% 아래`, v.마구 < .15, v.마구); ok(`${k}: 다 골라 버리는 봇이 보통 봇보다 잘하지 못한다`, v.다골라 <= v.보통 + (QUICK ? .05 : .025), v.다골라); }
+    for (const [k, v] of Object.entries(bt)) { if (k === '1밤 작은 칠판') { ok(`${k}: 모양표대로 하는 봇은 거의 이긴다(첫 판은 대개 이긴다)`, v.보통 > .9, v.보통); continue; } ok(`${k}: 모양표대로 하는 봇이 목표를 80% 넘게`, v.보통 > .8, v.보통); const lim = k === '한 획' ? .18 : .15; /* 첫 이야기는 일부러 쉽다. 만 이천 번 재면 15.3% */ ok(`${k}: 마구 고르는 봇은 ${lim * 100}% 아래`, v.마구 < lim, v.마구); ok(`${k}: 다 골라 버리는 봇이 보통 봇보다 잘하지 못한다`, v.다골라 <= v.보통 + (QUICK ? .05 : .025), v.다골라); }
     await p.ctx.close(); if (process.env.ONLY === 'bots') { await b.close(); console.log(`실패 ${bad}건`); process.exit(bad ? 1 : 0); }
     if (process.env.ONLY !== 'runs') { await qa(b); await review(b); await first(b); } if (!process.env.ONLY) await uiChecks(b); if (process.env.ONLY !== 'review') await runs(b);
   } finally { await b.close(); if (process.env.ONLY === 'review') { console.log(`실패 ${bad}건`); process.exit(bad ? 1 : 0); } }
