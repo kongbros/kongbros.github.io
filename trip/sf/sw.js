@@ -1,5 +1,5 @@
 // 범위 /trip/sf/ . 화면은 인터넷 먼저(3초 안에 답이 없으면 저장본), leaflet.* 는 저장본 먼저. 다른 출처는 손대지 않는다.
-const C='sfg-312a7b19',PRE=['./','index.html','leaflet.js','leaflet.css'],SUB=['moma/','history/','golden-gate/','the-tech/','filoli/'];
+const C='sfg-54cb9a0b',PRE=['./','index.html','leaflet.js','leaflet.css'],SUB=['moma/','history/','golden-gate/','the-tech/','filoli/','sfo/'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(PRE).then(()=>Promise.allSettled(SUB.map(u=>c.add(u))))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C&&n.startsWith('sfg-')).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin)return;
