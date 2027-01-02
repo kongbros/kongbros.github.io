@@ -1,7 +1,7 @@
 // 홈 화면 아이콘을 길게 누르면 나오는 게임별 바로가기. 모두 "통과"여야 한다. OLD=<옛 판 저장소 폴더>를 주면 이미 저장한 폰에도 전해지는지 본다.
 const { chromium, devices } = require('./lib.cjs'), http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
 const NEW = path.join(__dirname, '../..'), TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
-const SHOW = { run: '#days button', fly: '#plango', brick: '#pages button', dance: '#lessons button', roll: '#spots button', dash: '#denrun', clue: '#cases button', puzzle: '#pics button', magic: '#windows button:not([disabled])', germ: '#labs button:not([disabled])' };
+const SHOW = { run: '#days button', fly: '#plango', brick: '#pages button', dance: '#lessons button', roll: '#spots button', dash: '#denrun', clue: '#cases button', puzzle: '#pics button', magic: '#windows button:not([disabled])', germ: '#labs button:not([disabled])', robot: '#booths button:not([disabled])' };
 const ok = (n, v, x) => { if (!v) process.exitCode = 1; console.log(v ? '통과' : '실패', n, x === undefined ? '' : x); }, tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'bus-'));
 (async () => {
   let root = NEW, up = true, swap = x => x;

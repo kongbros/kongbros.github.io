@@ -10,9 +10,9 @@ const PC_STOPS = [
 ];
 const PC_HAIR = ['#3a2430', '#8a5a2c', '#f6c945', '#e0564a', '#2a2a44'], PC_COLS = ['#ffd23e', '#7fe0c3', '#c5a8ff', '#ff6b7d', '#8cc9ff', '#ff9eb8', '#a9e07f', '#ffb36b'];
 const PC_N = 33, PC_PAPER = '#fffdf3', PC_NAVY = '#2c2140';
-// 몰래 탄 손님(bus.js의 GUEST 차례: 0 꼬물이, 1 자명종 대왕, 2 안바빠, 3 빵집 고양이)이 소풍에서 하는 일. 비트로 센다(꼬물이 1, 자명종 2, 안바빠 4, 고양이 8)
+// 몰래 탄 손님(bus.js의 GUEST 차례: 0 꼬물이, 1 자명종 대왕, 2 안바빠, 3 빵집 고양이, 4 곧이곧대로)이 소풍에서 하는 일. 비트로 센다(꼬물이 1, 자명종 2, 안바빠 4, 고양이 8, 로봇 16)
 const PC_GU = [3, 2, 0, 1];   // 정류장마다 사진에 몰래 찍히는 손님: 휴게소 빵집 고양이, 바닷가 안바빠, 숲 꼬물이, 별밤 자명종 대왕
-const pcGu = () => busGuBits(busGuCache), pcGuAt = s => pcGu() >> PC_GU[s] & 1, pcStopOf = n => PC_STOPS.findIndex(x => x.who.includes(n));
+const pcGu = () => busGuBits(busGuCache), pcGuAt = s => pcGu() >> PC_GU[s] & 1, pcRbAt = s => s === 0 && pcGu() >> 4 & 1, pcStopOf = n => PC_STOPS.findIndex(x => x.who.includes(n));
 
 // ── 기록 ──
 const pcDefault = () => { const F = RUN_FITS[runBook().fit] || RUN_FITS[0]; return { hc: F[5], hs: 4, ac: 2, cl: 3, col: F[2] }; };   // 처음 얼굴은 지각이다!의 주인공
@@ -24,7 +24,7 @@ function pcBook() {
     me: m ? { hc: hexc(m.hc) ? m.hc : d.hc, hs: int(m.hs, 4), ac: int(m.ac, 2), cl: int(m.cl, 3), col: hexc(m.col) ? m.col : d.col } : null,
     got: Array.from({ length: 16 }, (_, i) => int(Array.isArray(b.got) ? b.got[i] : 0, 3)), seen: int(b.seen, 65535), done: int(b.done, 63),
     shot: Array.isArray(b.shot) && b.shot.some(v => +v > 0) ? Array.from({ length: 17 }, (_, i) => int(b.shot[i], 17)) : null,
-    guest: Array.isArray(b.guest) ? [int(b.guest[0], 15), int(b.guest[1], 390), int(b.guest[2], 390)] : [0, 0, 0],   // 단체 사진을 찍을 때 탄 손님(비트)과 꼬물이의 자리. 옛 저장에는 없다
+    guest: Array.isArray(b.guest) ? [int(b.guest[0], 31), int(b.guest[1], 390), int(b.guest[2], 390)] : [0, 0, 0],   // 단체 사진을 찍을 때 탄 손님(비트)과 꼬물이의 자리. 옛 저장에는 없다
   };
 }
 let pcAll = false, pcLive = 0, pcFromMap = false;   // pcAll: 33장을 다 모은 끝 장면을 본 적이 있나(버스 옆면이 바뀐다). pcLive: 단체 사진 카드의 번호(판이 바뀌어도 이어 센다)
@@ -88,10 +88,10 @@ function pcBus(g, x, y, s, o) {
   const open = o.door || 0; inkLine(g, inkBox(92, -48, 28, 34), 4, open ? '#3a2a4a' : '#d8f0ff', CAST_INK, 2.2);   // 문
   if (open < 1) inkLine(g, inkBox(92 + open * 26, -48, 28 - open * 26, 34), 5, '#ffe9a0', CAST_INK, 2);
   for (const wx of [-92, 70]) { inkLine(g, inkRound(wx, -14, 17, 14), 1, '#3d3753', CAST_INK, 2.6); g.save(); g.translate(wx, -14); g.rotate((o.t || 0) * 8); inkLine(g, inkRound(0, 0, 6, 8), 2, '#cfd6e6', CAST_INK, 1.6); inkLine(g, [[-6, 0], [6, 0]], 3, null, CAST_INK, 1.4, true); g.restore(); }
-  if (o.gu) PC_BUSG.forEach(([x, y, z], i) => { if (o.gu >> i & 1) guestPut(g, i, x, y, z, 0); });   // 손님: 앞 유리, 지붕 뒤, 뒤 범퍼, 지붕 앞
+  if (o.gu) PC_BUSG.forEach(([x, y, z], i) => { if (o.gu >> i & 1) guestPut(g, i, x, y, z, 0); });   // 손님: 앞 유리, 지붕 뒤, 뒤 범퍼, 지붕 앞, 지붕 가운데(로봇)
   g.restore();
 }
-const PC_BUSG = [[132, -66, 44], [-92, -121, 74], [-157, -40, 56], [66, -133, 84]];
+const PC_BUSG = [[132, -66, 44], [-92, -121, 74], [-157, -40, 56], [66, -133, 84], [-14, -135, 80]];
 
 // ── 바탕: 상자 밖까지 이어 칠하고, 한 번 그려 캔버스에 둔다 ──
 const pcBgs = {};
@@ -150,16 +150,25 @@ function pcCard(key, k, w, ph, capsOf, gold, draw) {   // 배율 k로 만든 사
 }
 const pcLines = s => (g, w) => pcWrap(g, s, w).slice(0, 2);
 const PC_SNAP = [[54, 332, 96, 0], [300, 214, 56, 3], [330, 62, 66, 0], [62, 62, 78, 0]];   // 사진 칸(390) 안에서 손님이 몰래 찍히는 자리 [x, y, 크기]: 휴게소 구석, 바닷가 저 멀리, 숲 나뭇잎 위, 별밤 하늘
-function pcSnapGuest(g, s) {   // 있던 사진 위에 얹어 그린다(놀이 파일의 still은 그대로). 난수와 시간을 쓰지 않는다
+// 휴게소 사진 여덟 장마다 원래 그림(강아지, 상 위 음식, 막대, 아이스크림 …)을 피해 고른 로봇의 자리 [x, 발 y, 크기]. 고양이는 왼쪽 아래. 머리 위에 작은 「WC」 표지를 달아 화장실 줄의 맨 뒤임을 읽히게 한다
+const PC_SNAPRB = { 3: { 1: [40, 250, 72], 0: [36, 282, 66] }, 13: { 1: [345, 332, 74], 0: [352, 342, 78] }, 11: { 1: [362, 360, 70], 0: [355, 240, 66] }, 5: { 1: [352, 372, 70], 0: [350, 320, 68] } };
+function pcSnapRobot(g, n, won) {
+  const [x, y, z] = PC_SNAPRB[n][won ? 1 : 0], top = y - 0.9 * z - 13;
+  guestPut(g, 4, x, y - 0.46 * z, z, 0);
+  inkLine(g, [[x, top + 9], [x, top + 15]], 1, null, CAST_INK, 2, true); inkDots(g, [[x, top]], 11, CAST_INK); inkDots(g, [[x, top]], 9, '#2f6fd0'); pcInk(g, 'WC', x, top + 1, 12, '#fff', null, 'do');
+}
+function pcSnapGuest(g, s, sn, rb, n, won) {   // 있던 사진 위에 얹어 그린다(놀이 파일의 still은 그대로). 난수와 시간을 쓰지 않는다
+  if (rb) pcSnapRobot(g, n, won);
+  if (!sn) return;
   let [x, y, z, k] = PC_SNAP[s];
   if (s === 2) { inkLine(g, [[x + 40, y - 70], [x + 14, y + 10]], 3, null, '#6a4a2a', 4, true); inkLine(g, [[x - 44, y + 22], [x - 26, y - 6], [x + 16, y - 6], [x + 46, y + 14], [x + 18, y + 38], [x - 22, y + 38]], 4, '#4fa85a', CAST_INK, 2.6); inkLine(g, [[x - 38, y + 24], [x + 40, y + 16]], 5, null, '#2f7a43', 2, true); y -= 20; }
   guestPut(g, PC_GU[s], x, y, z, k);
 }
 function pcShotCard(n, won, k) {   // 놀이 n의 기념사진(won)이나 웃긴 사진. 그 정류장의 손님이 타 있으면 몰래 찍혀 있다
-  const P = PC_PLAY[n] || {}, s = pcStopOf(n), sn = s >= 0 && pcGuAt(s);
-  return pcCard('p' + n + (won ? 'w' : 'n') + (sn ? 'g' : ''), k, 270, 240, pcLines((won ? P.win : P.ng) || ''), false, (g, sz) => {
+  const P = PC_PLAY[n] || {}, s = pcStopOf(n), sn = s >= 0 && pcGuAt(s), rb = s >= 0 && pcRbAt(s);
+  return pcCard('p' + n + (won ? 'w' : 'n') + (sn ? 'g' : '') + (rb ? 'r' : ''), k, 270, 240, pcLines((won ? P.win : P.ng) || ''), false, (g, sz) => {
     g.scale(sz / 390, sz / 390); try { P.still(g, won); } catch (e) { g.fillStyle = '#ddd'; g.fillRect(0, 0, 390, 390); }
-    if (sn) pcSnapGuest(g, s);
+    if (sn || rb) pcSnapGuest(g, s, sn, rb, n, won);
   });
 }
 function pcBlankCard(n, boarded, k) {   // 아직 안 찍은 칸: 얼굴 그림자. 안 탄 친구는 물음표
@@ -171,7 +180,7 @@ function pcBlankCard(n, boarded, k) {   // 아직 안 찍은 칸: 얼굴 그림�
 }
 const pcGroupLine = (a, n) => a === n ? '기적이다. 다시는 못 찍는다.' : a >= 12 ? '이 정도면 성공이다.' : a >= 6 ? '우리 반답다.' : '누가 봐도 우리 반이다.';
 const pcBits = n => { let k = 0; for (; n; n >>= 1) k += n & 1; return k; };
-const pcGroupCaps = (n, a, gl) => (g0, w) => { const one = n + '명 중 ' + a + '명이 앞을 봤다'; return gl && gl[0] ? pcWrap(g0, one + '. 손님 ' + ['', '하나', '둘', '셋', '넷'][pcBits(gl[0])] + '도 찍혔다.', w).slice(0, 2).concat(pcGroupLine(a, n)) : [one, pcGroupLine(a, n)]; };   // 글: 「17명 중 14명이 앞을 봤다. 손님 둘도 찍혔다.」와 한마디
+const pcGroupCaps = (n, a, gl) => (g0, w) => { const one = n + '명 중 ' + a + '명이 앞을 봤다'; return gl && gl[0] ? pcWrap(g0, one + '. 손님 ' + ['', '하나', '둘', '셋', '넷', '다섯'][pcBits(gl[0])] + '도 찍혔다.', w).slice(0, 2).concat(pcGroupLine(a, n)) : [one, pcGroupLine(a, n)]; };   // 글: 「17명 중 14명이 앞을 봤다. 손님 둘도 찍혔다.」와 한마디
 function pcGroupCard(shot, k, gs) {   // 단체 사진. 몇 명이 앞을 봤나가 글로 붙고, 손님이 찍혔으면 따로 센다. gs는 [손님 비트, 꼬물이 x, y]
   const n = shot.filter(v => v).length, a = shot.filter(v => v === 1).length, gl = gs && gs[0] ? gs : null;
   return pcCard('g' + shot.join('-') + JSON.stringify(pcBook().me) + (gl ? '|' + gl.join('.') : ''), k, 330, 300, pcGroupCaps(n, a, gl), a === n && n > 0, (g, s) => { g.scale(s / 390, s / 390); pcCrowd(g, pcPeople(shot), 0, false, gl); });
@@ -244,12 +253,13 @@ function pcNight(g) {
   inkLine(g, [[-600, 96], [90, 70], [200, 88], [300, 64], [990, 92], [990, 500], [-600, 500]], 8, '#35508a', '#4a63a4', 2.4); inkLine(g, [[-600, 150], [120, 128], [260, 140], [990, 122], [990, 500], [-600, 500]], 9, '#2a6a5c', '#3f8f7a', 2.4); inkLine(g, [[-600, 232], [160, 218], [300, 228], [990, 214], [990, 500], [-600, 500]], 10, '#27604f', '#3f8f7a', 2.4);
 }
 // 단체 사진 한 장면(390×390). who는 {번호: pcPerson의 o}이고 없는 사람은 그리지 않는다. 같은 입력이면 늘 같은 그림이다. live면 바탕은 상자 밖까지 뼈대가 칠해 두었다
-const PC_CROWDG = [null, [40, 34, 52], [364, 358, 42, 3], [24, 358, 48]];   // 단체 사진 가장자리의 손님 [x, y, 크기]. 꼬물이는 손가락을 따라온다(gs의 자리)
+const PC_CROWDG = [null, [40, 34, 52], [30, 268, 40, 3], [24, 358, 48], [362, 351, 68]];   // 4 로봇: 맨 앞줄 오른쪽 끝에서 한 걸음 앞에 똑바로 서 있다(사람들 앞에 그린다). 안바빠는 왼쪽으로 비켜 준다   // 단체 사진 가장자리의 손님 [x, y, 크기]. 꼬물이는 손가락을 따라온다(gs의 자리)
 function pcCrowd(g, who, t, live, gs, germ) {
   const me = pcChar(); g.save(); if (!live) { g.beginPath(); g.rect(0, 0, 390, 390); g.clip(); const sky = g.createLinearGradient(0, 0, 0, 160); sky.addColorStop(0, '#141a45'); sky.addColorStop(1, '#3a4a8c'); g.fillStyle = sky; g.fillRect(0, 0, 390, 390); pcNight(g); }
   const yell = who[0] && who[0].k > 0.5;
   if (gs && gs[0]) for (let i = 1; i < 4; i++) if (gs[0] >> i & 1) { const [x, y, z, k] = PC_CROWDG[i]; guestPut(g, i, x, y, z, k || 0); }   // 사람들 뒤: 하늘의 자명종 대왕, 가장자리의 안바빠와 고양이
   PC_ROWS.forEach(r => r.forEach((id, i) => { if (who[id]) pcPerson(g, id, who[id], t + id * 0.37, me, yell && Math.abs(i - r.indexOf(0)) === 1 && r.indexOf(0) >= 0); }));
+  if (gs && gs[0] & 16) { const [x, y, z] = PC_CROWDG[4]; guestPut(g, 4, x, y, z, 0); }   // 로봇: 사람들 앞
   if (gs && gs[0] & 1) geGerm(g, gs[1], gs[2], 12, { id: 2, t: germ ? t : 0, dir: germ ? germ.dir : 0, v: germ ? germ.v : 0 });   // 꼬물이: 마지막에 누른 곳
   g.restore();
 }
@@ -324,7 +334,7 @@ Games.picnic = function (arg) {
   let ph = '', at = 0, t = 0, scene = '', lines = [], li = 0, hold = 1.8, after = null, flash = 0, shots = 0, last = null, lid = 0, hs = 0;
   let list = [], fi = -1, id = -1, P = null, G = null, lv = 0, fast = 1, T = 6, pt = 0, first = false, won = false, held = false, pass = false, offT = 0, buzzed = 0, heldT = 0, fx = 0, fy = 0;
   let banner = '', bannerT = 0, lives = 3, wins = 0, bag = [], lastId = -1, faster = 0, runLv = 0, runFast = 1;
-  let ft = 0, finCards = null, worse = false, gk = 0, gT = 0, gm = {}, gShot = null, lastShot = null, gcard = null, catT = 0, gg = { x: 195, y: 372, tx: 195, ty: 372, dir: 0, v: 0 };   // catT: 도시락이 엎어진 뒤 고양이가 고개를 젓는 시간, gg: 단체 사진에서 손가락을 따라오는 꼬물이
+  let gRb = -9, ft = 0, finCards = null, worse = false, gk = 0, gT = 0, gm = {}, gShot = null, lastShot = null, gcard = null, catT = 0, gg = { x: 195, y: 372, tx: 195, ty: 372, dir: 0, v: 0 };   // catT: 도시락이 엎어진 뒤 고양이가 고개를 젓는 시간, gg: 단체 사진에서 손가락을 따라오는 꼬물이
   const box = () => ({ ox: (W - 390) / 2, oy: (H - 560) / 2 });
   const go = p => { ph = p; at = 0; };
   const say = (L, then, h) => { lines = L; li = 0; hold = h || 1.8; after = then; go('talk'); };
@@ -386,7 +396,7 @@ Games.picnic = function (arg) {
 
   // 단체 사진: 첫 사진(가끔 찍는 연습) 다음에 타이머 사진이 진짜다
   function gStart(k) {
-    gk = k; gT = 0; gm = {}; gShot = null; scene = 'group'; gg = { x: 195, y: 372, tx: 195, ty: 372, dir: 0, v: 0 };
+    gk = k; gT = 0; gRb = -9; gm = {}; gShot = null; scene = 'group'; gg = { x: 195, y: 372, tx: 195, ty: 372, dir: 0, v: 0 };
     const ids = crew.filter(i => i !== 4 || k === 3).concat([16]); for (const i of ids) gm[i] = { k: PC_DEV[i] ? 1 : 0, fs: -1, fe: -1, pop: -9 };   // fs·fe 앞을 보는 때(눌린 아이만)
     if (k === 3 && crew.includes(4)) gm[4] = { k: 0, fs: -1, fe: -1, pop: -9, run: true, gone: true };
     if (k === 3 && gu & 2) say(['자명종 대왕: 타이머? …내가 할게.'], () => go('group'), 2.2); else go('group');   // 자명종 대왕이 타이머를 맡는다
@@ -397,6 +407,7 @@ Games.picnic = function (arg) {
     gg.tx = clamp(px, 14, 376); gg.ty = clamp(py + 34, 44, 372);
     let best = null, bd = 78; for (const i in gm) { const m = gm[i]; if (m.gone || !PC_DEV[i] || gT < m.fe + PC_SHY) continue; const [x, y] = gPos(i), d = Math.hypot(px - x, (py - y) * 0.9); if (d < bd) { bd = d; best = i; } }
     if (best) { const m = gm[best]; m.fs = gT + 0.05; m.fe = gT >= (gk === 1 ? 25 : 12) - 5 ? 1e9 : m.fs + rnd(6, 10);   // 마지막 5초에 누른 아이는 안 풀린다
+      if (gu & 16 && gT - gRb > 3 && rnd(0, 1) < 0.4) gRb = gT;   // 줄 끝의 로봇이 누가 움직이면 가끔 한마디
       m.pop = m.fs; buzz(12); fire([520, 0.07, 'triangle', 1.5]); }
     return best;
   }
@@ -404,6 +415,7 @@ Games.picnic = function (arg) {
     gT += dt;
     for (const i in gm) { const m = gm[i]; if (!PC_DEV[i]) continue; const now = gT >= m.fs && gT < m.fe; let want = now ? 0 : 1; if (now && gT > m.fe - 1.5) want = 0.3 + Math.sin(gT * 46) * 0.12; m.k += (want - m.k) * Math.min(1, dt * 14); }
     if (gm[4] && gm[4].run) { const u = clamp((gT - 10) / 1, 0, 1), s = pcSlot(4); gm[4].gone = gT < 10; gm[4].x = -40 + (s.x + 40) * (u * u * (3 - 2 * u)); gm[4].running = u > 0 && u < 1; }
+    if (gu & 16 && gm[4] && gm[4].run && gT >= 10 && gRb < 9.9) gRb = gT;   // 조용희가 뛰어 들어와도 한마디
     if (gu & 1) { const dx = gg.tx - gg.x, dy = gg.ty - gg.y, d = Math.hypot(dx, dy); if (d > 1.5) { const st = Math.min(d, 80 * dt); gg.x += dx / d * st; gg.y += dy / d * st; gg.dir = Math.atan2(dy, dx); gg.v = 0.7; } else gg.v = 0; }
     if (gk === 1 ? gT >= 25 : gT >= 12) shoot();
   }
@@ -504,7 +516,9 @@ Games.picnic = function (arg) {
     g.save(); g.translate(14, 16); rr2(g, 0, 0, 132, 40, 20); g.fillStyle = PC_PAPER; g.fill(); g.strokeStyle = CAST_INK; g.lineWidth = 2.4; g.stroke(); castHead(g, CAST[id], 21, 22, 0.78); pcInk(g, CAST[id].name, 82, 21, 26, PC_NAVY); g.restore();
   }
   function drawGroup(g) {
-    g.save(); g.translate(0, 36); pcCrowd(g, gWho(), gT, true, [gu, gg.x, gg.y], gg); g.restore();
+    g.save(); g.translate(0, 36); pcCrowd(g, gWho(), gT, true, [gu, gg.x, gg.y], gg);
+    if (gu & 16 && gT - gRb < 1.4) { const [x, y] = PC_CROWDG[4], bx = x - 4, by = y - 53, u = Math.min(1, (gT - gRb) * 8); g.translate(bx, by); g.scale(u, u); rr2(g, -22, -15, 44, 30, 9); g.fillStyle = PC_PAPER; g.fill(); g.strokeStyle = CAST_INK; g.lineWidth = 2.4; g.stroke(); inkLine(g, [[-8, 13], [-4, 25], [3, 13]], 2, PC_PAPER, CAST_INK, 2.2); rr2(g, -20, -13, 40, 25, 8); g.fillStyle = PC_PAPER; g.fill(); pcInk(g, '줄.', 0, 0, 22, PC_NAVY, null); }
+    g.restore();
     const [a, n] = gCount(); pcInk(g, a + '/' + n, 195, 28, 50, a === n ? '#ffd23e' : '#fff', CAST_INK, 'do');
     if (gk === 1) { inkDots(g, [[195, 498]], 48, 'rgba(0,0,0,.25)'); inkDots(g, [[195, 494]], 46, '#ffd23e'); g.strokeStyle = CAST_INK; g.lineWidth = 4; g.beginPath(); g.arc(195, 494, 46, 0, 7); g.stroke(); pcInk(g, '찰칵', 195, 494, 32, PC_NAVY, null); pcInk(g, Math.max(0, Math.ceil(25 - gT)) + '초 뒤에 저절로 찍혀요', 195, 546, 20, '#fff', PC_NAVY); pcInk(g, '딴짓하는 아이를 톡! 다 보면 찰칵!', 195, 440, 26, '#fff', PC_NAVY); }
     else if (gu & 2) {   // 자명종 대왕이 타이머를 맡는다: 자다가 셋에 때르릉 울린다
@@ -597,7 +611,7 @@ Games.picnic = function (arg) {
   return {
     update, draw, down, move, up: () => up(), cancel: () => up(true), key() {}, unit: mode === 'run' ? '번' : '장', best: mode === 'run' ? 'picnic-run' : 'picnic-best', score: () => mode === 'run' ? wins : shots,
     mid: () => mode === 'run' ? wins + '번' : '사진 ' + pcCount(book) + '/' + PC_N,
-    test: { layout: () => { const b = box(), w = wordAt(b), pb = $('pause').getBoundingClientRect(), c = clockRect(b); return { box: { x: b.ox, y: b.oy, w: 390, h: 560 }, plate: plateRect(b, w), clock: { x: c.x0, y: c.y, w: c.x1 - c.x0, h: c.h }, chip: chipShown(b) ? { x: 14, y: 16, w: 132, h: 40 } : null, pause: { x: pb.x / scale, y: pb.y / scale, w: pb.width / scale, h: pb.height / scale }, room: w.room, e: w.e }; }, rest: () => offT, who: gWho, clockF, banner: () => [banner, bannerT], word: wordK, wordAt: () => wordAt(box()), chip: () => chipShown(box()), box, pos: i => { const b = box(), q = gPos(i); return [b.ox + q[0], b.oy + 36 + q[1]]; }, count: gCount, st: () => ({ rest: offT, ph, at, t, scene, mode, S, list, fi, id, first, won, shots, pt, T, held, pass, lives, wins, lv, fast, gk, gT, li, lines, hs, lid, lastShot, book: pcBook(), crew, flash, faster, gu, catT, gg: { x: gg.x, y: gg.y, tx: gg.tx, ty: gg.ty } }), G: () => G, gm: () => gm, shoot, skip: () => { at = 99; } },
+    test: { layout: () => { const b = box(), w = wordAt(b), pb = $('pause').getBoundingClientRect(), c = clockRect(b); return { box: { x: b.ox, y: b.oy, w: 390, h: 560 }, plate: plateRect(b, w), clock: { x: c.x0, y: c.y, w: c.x1 - c.x0, h: c.h }, chip: chipShown(b) ? { x: 14, y: 16, w: 132, h: 40 } : null, pause: { x: pb.x / scale, y: pb.y / scale, w: pb.width / scale, h: pb.height / scale }, room: w.room, e: w.e }; }, rest: () => offT, who: gWho, clockF, banner: () => [banner, bannerT], word: wordK, wordAt: () => wordAt(box()), chip: () => chipShown(box()), box, pos: i => { const b = box(), q = gPos(i); return [b.ox + q[0], b.oy + 36 + q[1]]; }, count: gCount, st: () => ({ rest: offT, ph, at, t, scene, mode, S, list, fi, id, first, won, shots, pt, T, held, pass, lives, wins, lv, fast, gk, gT, li, lines, hs, lid, lastShot, book: pcBook(), crew, flash, faster, gu, catT, gRb, gg: { x: gg.x, y: gg.y, tx: gg.tx, ty: gg.ty } }), G: () => G, gm: () => gm, shoot, skip: () => { at = 99; } },
   };
 };
 

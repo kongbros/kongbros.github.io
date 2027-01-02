@@ -10,6 +10,7 @@ const BUS_GAMES = {   // 게임마다 [성공한 적이 있나, 모은 별]
   magic: () => { const b = mgBook(); return [b.s.some(m => m & 1), mgStars(b)]; },
   germ: () => { const s = geBook().s; return [s.some(m => m & 1), s.reduce((a, m) => a + (m & 1) + (m >> 1 & 1) + (m >> 2 & 1), 0)]; },
   puzzle: () => { const n = pzStars(); return [n > 0, n]; },
+  robot: () => { const s = rbBook().s; return [s.some(m => m & 1), s.reduce((a, m) => a + (m & 1) + (m >> 1 & 1) + (m >> 2 & 1), 0)]; },
   sandwich: () => { const b = (JSON.parse(localStorage.getItem('runsandwich.v1')) || {}).best || []; return [b.some(n => n >= 3), b.reduce((a, n) => a + (+n || 0), 0)]; },
 };
 const busTry = f => { try { return f(); } catch (e) { return null; } };   // 한 게임이 탈 나도 버스는 선다
@@ -45,11 +46,12 @@ const GUEST = [
   { name: '자명종 대왕', game: 'magic', title: '달그락 마법학교', hi: '5분만 더...', hint: '지붕에서 코 고는 소리가 날 것 같다', on: () => !!(mgBook().s[11] & 1) },
   { name: '안바빠', game: 'dash', title: '쏙쏙 런!', hi: '안 바쁜데 탔다.', hint: '뒤에서 누가 천천히 온다', on: () => dhBook().lap >= 3 },
   { name: '빵집 고양이', game: 'sandwich', title: '달려라 샌드위치', hi: '도시락 싸 왔다. 개똥은 뺐다.', hint: '어디서 빵 냄새가 난다', on: () => ((JSON.parse(localStorage.getItem('runsandwich.v1')) || {}).best || []).some(n => n >= 5) },
+  { name: '곧이곧대로', game: 'robot', title: '로봇 곧이곧대로', hi: '줄이 있길래 섰다.', hint: '지붕에 상자 하나가 똑바로 서 있다', on: () => !!rbBook().end },
 ];
 let busGuCache = GUEST.map(() => false);
 const busGuests = () => (busGuCache = GUEST.map(g => !!busTry(g.on))), busGN = on => (on || busGuests()).filter(Boolean).length;
-const busGuBits = on => (on || busGuests()).reduce((a, v, i) => a | (v ? 1 << i : 0), 0);   // 손님이 탄 것을 비트로(꼬물이 1, 자명종 2, 안바빠 4, 고양이 8)
-const busTop = (on, full) => { const h = on[3] ? 62 : on[1] ? 50 : 0; return full ? Math.max(0, Math.ceil(h * 0.74 - 28)) : h; };   // 지붕에 앉는 손님이 있으면 버스 위에 그만큼 하늘을 더한다(달리는 버스는 줄여 그려서 덜 필요하다)
+const busGuBits = on => (on || busGuests()).reduce((a, v, i) => a | (v ? 1 << i : 0), 0);   // 손님이 탄 것을 비트로(꼬물이 1, 자명종 2, 안바빠 4, 고양이 8, 로봇 16)
+const busTop = (on, full) => { const h = on[3] ? 62 : on[4] ? 58 : on[1] ? 50 : 0; return full ? Math.max(0, Math.ceil(h * 0.74 - 28)) : h; };   // 지붕에 앉는 손님이 있으면 버스 위에 그만큼 하늘을 더한다(달리는 버스는 줄여 그려서 덜 필요하다)
 
 // 손님 그림. 가로세로 100 칸의 가운데가 (0, 0). 한 번 그려 캔버스에 두고 쓴다(상태 0 보통, 1 그림자, 2 깬 모습: 자명종 대왕만)
 const guestTube = (g, pts, w, c) => { inkLine(g, pts, 1, null, CAST_INK, w + 3.4, true); inkLine(g, pts, 1, null, c, w, true); };
@@ -85,6 +87,7 @@ const GUEST_ART = [
     inkLine(g, [[-8, 28], [-4, 17], [20, 15], [18, 28]], 3, '#f3c983', CAST_INK, 2); inkLine(g, [[-6, 22], [0, 24], [6, 21], [12, 24], [18, 21]], 1, null, '#7ccb45', 2.6, true); inkLine(g, [[-8, 28], [18, 28]], 1, null, '#ff9aa8', 3, true);
     inkLine(g, [[-22, 28], [-19, 12], [0, 8], [19, 12], [22, 28]], 5, null, '#a8742e', 2.8, true);
   },
+  g => rbBody(g, 0, 46, 0.9),   // 곧이곧대로: 상자 로봇이 똑바로 서 있다. 그림은 robot.js의 rbBody(버스와 소풍도 이것으로 그린다)
 ];
 const guestCache = {};
 function guestPut(g, i, x, y, size, state) {   // 손님 i를 (x, y)가 가운데인 size 칸에 그린다. 그림은 한 번만 그린다
@@ -144,8 +147,8 @@ function busArt(g, on, t, fresh, leave, gu) {
   for (const x of [84, 306]) { inkLine(g, inkRound(x, 110, 15, 14), 1, '#3d3753', CAST_INK, 2.6); g.save(); g.translate(x, 110); g.rotate(full ? t * 8 : 0); inkLine(g, inkRound(0, 0, 6, 8), 2, '#cfd6e6', CAST_INK, 1.6); inkLine(g, [[-6, 0], [6, 0]], 3, null, CAST_INK, 1.4, true); g.restore(); }
   g.restore(); g.restore();
 }
-// 손님의 자리: 꼬물이는 앞 유리, 자명종 대왕은 지붕 뒤쪽 짐칸, 안바빠는 뒤 범퍼, 빵집 고양이는 지붕 앞쪽. 우리 반 창문 얼굴을 가리지 않는다
-const BUS_SPOT = [[364, 40, 40], [92, -16, 66], [4, 96, 44], [300, -24, 70]];
+// 손님의 자리: 꼬물이는 앞 유리, 자명종 대왕은 지붕 뒤쪽 짐칸, 안바빠는 뒤 범퍼, 빵집 고양이는 지붕 앞쪽, 곧이곧대로는 지붕 가운데에 똑바로 서 있다. 우리 반 창문 얼굴을 가리지 않는다
+const BUS_SPOT = [[364, 40, 40], [92, -16, 66], [4, 96, 44], [300, -24, 70], [196, -22, 66]];
 function busGuestsAt(g, gu, t, fresh, full) {
   BUS_SPOT.forEach(([x, y, s], i) => {
     if (!gu[i]) return; const late = fresh ? fresh.indexOf(BUS_G + i) : -1, age = t - late * 0.12 - 0.2, pop = late >= 0 && age > 0 ? Math.abs(Math.sin(age * 6)) * 12 * Math.max(0, 1 - age / 4) : 0, k = full ? 1.15 : 1;

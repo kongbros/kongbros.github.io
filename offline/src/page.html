@@ -50,7 +50,7 @@ h1 { font-size:28px; font-weight:400; line-height:1.05; }
 .card { display:grid; grid-template-columns:auto 1fr; column-gap:8px; align-items:baseline; background:var(--navy); border-radius:14px; padding:4px 14px 5px; transition:transform .12s; }
 .route:active .card { transform:scale(.98); }
 .card b { font-weight:400; font-size:24px; line-height:1.15; white-space:nowrap; }
-.route[data-game=germ] .card b { font-size:20px; letter-spacing:-.03em; }
+.route[data-game=germ] .card b { font-size:20px; letter-spacing:-.03em; } .route[data-game=robot] .card b { font-size:22px; letter-spacing:-.02em; }
 .card em { font-style:normal; font-size:16px; color:var(--yellow); text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; } .card em.new { justify-self:end; background:var(--red); color:#fff; border-radius:9px; padding:1px 8px; }
 .card span { grid-column:1/-1; font-size:15px; line-height:1.25; color:#cfdcf7; margin-top:1px; } .card i { font-style:normal; color:#8fb0ef; margin-right:7px; }
 #party { display:block; color:#1d2233; background:#ffc93c; border-radius:14px; padding:12px 16px; margin:0 0 16px; text-decoration:none; font-size:16px; line-height:1.4; } #party b { display:block; font-size:21px; font-weight:400; }
@@ -135,6 +135,21 @@ h1 { font-size:28px; font-weight:400; line-height:1.05; }
 #cupsay { font:700 19px/1.25 Gaegu,'Do Hyeon',sans-serif; color:#d3e4f3; margin:0 0 8px; } #cup { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }
 #cup button { display:flex; flex-direction:column; align-items:center; padding:5px 2px 6px; min-height:44px; border-radius:12px; border:3px solid #4d6a96; background:rgba(226,240,250,.1); color:#e4f2fb; font-size:15px; position:relative; } #cup button canvas { width:100%; max-width:62px; height:auto; aspect-ratio:1; } #cup button:disabled { border-style:dashed; border-color:#3a527a; opacity:.55; } #cup button.won { border-color:#ffd23e; background:rgba(255,210,62,.15); }
 #labmore { display:grid; grid-template-columns:1fr 1fr; gap:9px; } #labmore button { min-height:56px; border-radius:14px; background:#cfe6f3; color:#16233f; font-size:21px; } #labmore button:disabled { background:transparent; border:2px dashed #4d6a96; color:#7f97bd; font-size:16px; }
+
+
+/* ── 로봇 곧이곧대로: 장터 ── */
+#fair { background:#d9b283; color:#3a2a1c; word-break:keep-all; background-image:repeating-linear-gradient(0deg,rgba(58,42,28,.07) 0 2px,transparent 2px 9px); }
+#fair header button { color:inherit; } #fair header h2 { color:#3a2a1c; } #fair h3 { font-weight:400; font-size:21px; margin:18px 0 6px; color:#7a3f1c; display:flex; align-items:center; gap:8px; } #fair h3::after { content:''; flex:1; height:0; border-top:3px dotted #9a7244; }
+#fairtop { display:flex; align-items:center; gap:10px; margin:8px 0 0; } #fairtop canvas { width:66px; height:66px; flex:none; } #fairsay { flex:1; font:700 21px/1.25 Gaegu,'Do Hyeon',sans-serif; color:#3a2a1c; }
+#booths { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+#booths button { display:flex; flex-direction:column; align-items:center; gap:2px; padding:7px 3px 8px; min-height:44px; border-radius:6px 14px 8px 14px; border:3px solid #3a2a1c; background:#fff6e2; color:#3a2a1c; font-size:16px; line-height:1.15; text-align:center; box-shadow:2px 3px 0 rgba(58,42,28,.3); }
+#booths button.lit { background:#fff1b8; } #booths button.now { border-color:#e23b2e; box-shadow:0 0 0 3px rgba(226,59,46,.35); } #booths button:disabled { border-style:dashed; border-color:#9a7244; background:rgba(255,246,226,.35); color:#8a6d49; box-shadow:none; }
+#booths canvas { width:100%; max-width:92px; height:auto; aspect-ratio:1; display:block; } #booths b { font-weight:400; } #booths i { display:flex; gap:4px; min-height:14px; align-items:center; font-style:normal; } #booths em { font-style:normal; font-size:14px; background:#3a2a1c; color:#ffd23e; border-radius:7px; padding:0 8px; } #booths u { width:12px; height:12px; background:#cdb78f; clip-path:polygon(50% 0,63% 36%,100% 38%,70% 60%,80% 97%,50% 75%,20% 97%,30% 60%,0 38%,37% 36%); } #booths u.on { background:#e8952a; }
+#rboops { list-style:none; padding:0; display:grid; gap:6px; } #rboops li { min-height:46px; display:flex; flex-direction:column; justify-content:center; padding:6px 12px 7px; border-radius:6px 12px 8px 12px; background:#fff6e2; color:#3a2a1c; border-left:6px solid #e23b2e; font-size:19px; line-height:1.2; position:relative; }
+#rboops li span { font:700 18px/1.2 Gaegu,'Do Hyeon',sans-serif; color:#7a6b64; } #rboops li.no { background:rgba(255,246,226,.45); color:#8b7a5e; border:2px dashed #9a7244; border-left:6px solid #9a7244; } #rboops li.no b { letter-spacing:3px; font-weight:400; filter:blur(3.4px); user-select:none; } #rboops li.no::after { content:'?'; position:absolute; right:14px; top:6px; font:700 30px Gaegu,sans-serif; color:#9a7244; }
+#secsay { font:700 19px/1.25 Gaegu,'Do Hyeon',sans-serif; margin:0 0 8px; } #secs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+#secs button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:64px; padding:6px 4px; border-radius:12px; border:3px solid #3a2a1c; background:#ffe07a; color:#3a2a1c; font-size:21px; box-shadow:2px 3px 0 rgba(58,42,28,.3); } #secs span { font-size:14px; color:#6b4a22; } #secs button:disabled { border-style:dashed; border-color:#9a7244; background:transparent; color:#8a6d49; box-shadow:none; }
+#fairmore { margin-top:10px; } #fairmore button { width:100%; min-height:56px; border-radius:14px; border:3px solid #3a2a1c; background:#a6dcf2; color:#3a2a1c; font-size:21px; box-shadow:2px 3px 0 rgba(58,42,28,.3); } #fairmore button:disabled { background:transparent; border:2px dashed #9a7244; color:#8a6d49; font-size:16px; box-shadow:none; }
 
 /* 달그락 마법학교 */
 #night { background:#241a3c; color:#fff1d2; word-break:keep-all; } #night header button { color:inherit; } #night header h2 { color:#fff1d2; }
@@ -376,6 +391,10 @@ h1 { font-size:28px; font-weight:400; line-height:1.05; }
       <span class="stop"><svg viewBox="0 0 44 44"><path fill="#2e2145" d="M0 0h44v44H0z"/><circle cx="19" cy="19" r="10" fill="#ffe27a" stroke="#fff" stroke-width="3"/><path d="M27 27l9 9" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="15.5" cy="18" r="1.8" fill="#2e2145"/><circle cx="22.5" cy="18" r="1.8" fill="#2e2145"/><path d="M15 23q4 3 8 0" fill="none" stroke="#2e2145" stroke-width="2"/></svg></span>
       <span class="card"><b>범인은 이 안에</b><em id="best-clue"></em><span><i>방과 후</i>단서 읽고 범인 찾기</span></span>
     </a>
+    <a class="route" data-game="robot" href="https://kongbros.github.io/offline/?go=robot">
+      <span class="stop"><svg viewBox="0 0 44 44"><rect width="44" height="44" fill="#d9b283"/><path d="M0 6h44" stroke="#3a2a1c" stroke-width=".8"/><path d="M4 6l4 7 4-7M14 6l4 7 4-7M24 6l4 7 4-7M34 6l4 7 4-7" fill="#e8523f" stroke="#3a2a1c" stroke-width=".8"/><path d="M15 20l-1-7M29 20l1-7" stroke="#3a2a1c" stroke-width="1.6"/><circle cx="14" cy="12" r="2" fill="#eef3f7" stroke="#3a2a1c"/><circle cx="30" cy="12" r="2" fill="#eef3f7" stroke="#3a2a1c"/><rect x="10" y="20" width="24" height="16" rx="3" fill="#dcb274" stroke="#3a2a1c" stroke-width="2"/><circle cx="17" cy="26" r="1.8" fill="#3a2a1c"/><circle cx="27" cy="26" r="1.8" fill="#3a2a1c"/><circle cx="22" cy="31" r="3.4" fill="#e23b2e" stroke="#3a2a1c" stroke-width="1.6"/><rect x="13" y="37" width="18" height="7" fill="#c99a5e" stroke="#3a2a1c" stroke-width="1.6"/></svg></span>
+      <span class="card"><b>로봇 곧이곧대로</b><em id="best-robot"></em><span><i>장터 날</i>적힌 그대로만 한다</span></span>
+    </a>
     <a class="route" data-game="puzzle" href="https://kongbros.github.io/offline/?go=puzzle">
       <span class="stop"><svg viewBox="0 0 44 44"><path fill="#1f7a6b" d="M0 0h44v44H0z"/><path d="M11 0v44M22 0v44M33 0v44M0 11h44M0 22h44M0 33h44" stroke="#4b9a8c"/><path d="M12 14h7c-2-6 8-6 6 0h7v7c6-2 6 8 0 6v7H12z" fill="#ffd23e" stroke="#14264f" stroke-width="2.2" stroke-linejoin="round"/></svg></span>
       <span class="card"><b>직소 퍼즐</b><em id="best-puzzle"></em><span><i>저녁</i>오늘의 장면, 내 사진도</span></span>
@@ -447,6 +466,16 @@ h1 { font-size:28px; font-weight:400; line-height:1.05; }
   <h3 id="oopshd">사고 일지</h3><ul id="oops"></ul>
   <h3 id="cuphd">배양 대회</h3><p id="cupsay"></p><div id="cup"></div>
   <h3>더 놀기</h3><div id="labmore"><button id="labduel">둘이 겨루기</button><button id="labplay">놀이 접시</button></div>
+</div></section>
+
+<!-- 로봇 곧이곧대로: 장터 -->
+<section id="fair" class="scr" hidden><div class="in">
+  <header><button id="fairback" aria-label="뒤로">&lt;</button><h2>장터</h2><span id="fairstars"></span></header>
+  <div id="fairtop"><canvas id="fairface" width="132" height="132"></canvas><p id="fairsay"></p></div>
+  <h3>부스</h3><div id="booths"></div>
+  <h3 id="rboopshd">난리 수첩</h3><ul id="rboops"></ul>
+  <h3>비밀 명령</h3><p id="secsay"></p><div id="secs"></div>
+  <div id="fairmore"><button id="fairtwo">둘이 하기</button></div>
 </div></section>
 
 <section id="night" class="scr" hidden><div class="in">

@@ -33,6 +33,7 @@
 | 직소 퍼즐 | 퍼즐 | `src/puzzle.js` | `docs/games/puzzle.md` |
 | 달그락 마법학교 | 그리기 주문 | `src/magic.js` | `docs/games/magic.md` |
 | 꼬물이는 시키는 대로 | 조건·행동 짜기 | `src/germ-sim.js`(셈), `src/germ.js`(그림·화면) | `docs/games/germ.md` |
+| 로봇 곧이곧대로 | 명령서 짜기(차례·만약·묶음) | `src/robot-sim.js`(셈), `src/robot.js`(그림·화면) | `docs/games/robot.md` |
 | 우리 반 소풍 (버스가 떠나면 열린다. 노선에는 없다) | 짧은 놀이 모음 | `src/picnic.js`(뼈대), `src/picnic-a.js`·`src/picnic-b.js`(놀이) | `docs/games/picnic.md` |
 
 - 고칠 때는 `src/`만 고치고 `python3 -I src/build.py`를 돌린다. `index.html`과 `sw.js`는 만들어지는 파일이다.
