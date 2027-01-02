@@ -76,6 +76,20 @@ const SIZES = [[360, 640], [360, 780], [390, 844], [844, 390], [640, 360], [360,
     await h.c.close();
   }
 
+  // ---- 칸을 골라 끼우기: 9번을 첫 줄의 「몇 번」을 비운 채 톡톡으로만 짠다
+  h = await mk(null, ALL); await h.p.evaluate(() => { start('robot', 8); }); await h.p.waitForTimeout(500);
+  const hd = async (i, want) => { for (let k = 0; k < 4 && (await h.p.evaluate(i => game.test.P().rows[i].h, i)) !== want; k++) await h.tap(...await h.slot('h', i)); };
+  await hd(1, 'el'); for (const k of ['bu', 'sc', 'sc', 'fu', 'gi']) await h.tap(...await h.tray(k));
+  const rr9 = () => h.p.evaluate(() => game.test.P().rows.map(r => r.r).join());
+  ok('9번: 차례로 누르면 「찰 때까지」가 둘째 줄에 들어간다', await rr9() === ',fu,', await rr9());
+  await h.still(); ok('9번: 톡톡으로 짠 명령이 맞는 명령이다', await h.p.evaluate(() => rbRight(8, game.test.P())));
+  await h.p.evaluate(() => game.test.E.clear()); await h.step(1); await hd(1, 'el');
+  for (const k of ['sc', 'sc', 'gi']) await h.tap(...await h.tray(k)); await h.tap(...await h.slot('r', 2)); await h.step(1); await h.tap(...await h.tray('2'));
+  ok('빈칸을 먼저 누르면 그 칸에 들어간다', await rr9() === ',,2', await rr9());
+  await h.tap(...await h.slot('r', 2)); await h.step(1); await h.tap(...await h.tray('3')); ok('빼낸 자리에 바로 바꿔 끼운다', await rr9() === ',,3', await rr9());
+  await h.tap(...await h.slot('c', 0)); await h.step(1); await h.tap(...await h.slot('c', 0)); ok('고른 칸을 다시 누르면 풀린다', await h.p.evaluate(() => !game.test.E.sel()));
+  await h.c.close();
+
   // ---- 2번: 처음 하는 아이에게 「반대」를 가르친다
   h = await mk(null); await h.p.evaluate(() => start('robot', 1)); await h.p.waitForTimeout(500);
   ok('2번: 조건을 끼우기 전에는 뒤집기 안내가 없다', !(await h.p.evaluate(() => game.test.flipAt())));

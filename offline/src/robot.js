@@ -366,7 +366,7 @@ function rbEditor(cfg, P, cb) {
   const mark = s => { pop[s.f + s.i] = E.t || 0; };
   function set(s, key) {
     const r = rowOf(s);
-    if (s.f === 'c') { r.c = key; r.n = false; } else if (s.f === 'd') { r.d = key; r.m = false; } else if (s.f === 'a') r.a = key; else if (s.f === 'r') r.r = key; else if (s.f === 'b') P.box[s.i] = key;
+    if (s.f === 'c') { r.c = key; r.n = false; } else if (s.f === 'd') { r.d = key; r.m = false; } else if (s.f === 'a') { r.a = key; if (REPS[key]) lastRep = s.i; } else if (s.f === 'r') r.r = key; else if (s.f === 'b') P.box[s.i] = key;
     mark(s); cb({ k: 'set', s, key });
   }
   function take(s) {
@@ -374,9 +374,21 @@ function rbEditor(cfg, P, cb) {
     if (s.f === 'c') { r.c = null; r.n = false; } else if (s.f === 'd') { r.d = null; r.m = false; } else if (s.f === 'a') r.a = null; else if (s.f === 'r') r.r = null; else if (s.f === 'b') P.box[s.i] = null;
     cb({ k: 'take', s });
   }
+  // 조각이 들어갈 칸: 골라 둔 빈칸 → (골라 둔 줄의 같은 종류 빈칸) → 맨 위 빈칸. 「몇 번」은 되풀이할 일(감기, 담기, 묶음)을 방금 넣은 줄이 먼저다
+  let sel = null, lastRep = -1; E.selUsed = save.get('robotsel') === '1';
+  const REPS = { sp: 1, sc: 1, bx: 1 }, selSlot = () => { const s = sel && G && E.slot(sel.f, sel.i); return s && active(s) && !val(s) ? s : null; };
+  E.target = kind => {
+    const S = G.slots.filter(s => kindOf(s) === kind && active(s)), free = S.filter(s => !val(s)), q = selSlot(); if (!S.length) return null;
+    if (q && kindOf(q) === kind) return q;
+    const same = q && q.f !== 'b' && free.find(s => s.f !== 'b' && s.i === q.i); if (same) return same;
+    if (kind === 'r') { const can = free.filter(s => REPS[P.rows[s.i].a]); return can.find(s => s.i === lastRep) || can[0] || free[0] || S.find(s => s.i === lastRep) || S[S.length - 1]; }
+    return free[0] || S[S.length - 1];
+  };
+  E.pick = s => { sel = sel && sel.f === s.f && sel.i === s.i ? null : { f: s.f, i: s.i }; if (sel && !E.selUsed) { E.selUsed = true; save.set('robotsel', '1'); } buzz(6); };
+  E.sel = () => selSlot();
   E.put = (kind, key) => {
-    const S = G.slots.filter(s => kindOf(s) === kind && active(s)); if (!S.length) return false;
-    const s = S.find(q => !val(q)) || S[S.length - 1]; set(s, key); return s;
+    const s = E.target(kind); if (!s) return false; const q = selSlot(); if (q && q.f === s.f && q.i === s.i) sel = null;
+    set(s, key); return s;
   };
   E.load = Q => { const C = rbClone(Q); P.rows = C.rows; P.box = C.box; cb({ k: 'load' }); };
   E.clear = () => { const Q = rbBlank(cfg); P.rows = Q.rows; P.box = Q.box; cb({ k: 'load' }); };
@@ -390,7 +402,7 @@ function rbEditor(cfg, P, cb) {
       if (!active(s)) return false;
       const key = val(s), fold = cfg.neg && (s.f === 'c' || s.f === 'd') && key && inR(x, y, foldOf(s));
       if (key) { press = { k: 'slot', s, key, fold, x0: x, y0: y, moved: false }; drag = { kind: kindOf(s), key, x, y, from: s, neg: neg(s) }; return true; }
-      return false;
+      press = { k: 'empty', s }; return true;
     }
     return false;
   };
@@ -400,9 +412,10 @@ function rbEditor(cfg, P, cb) {
     if (p.k === 'h') { const L = cfg.rows[p.s.i].heads, r = rowOf(p.s); r.h = L[(L.indexOf(r.h) + 1) % L.length]; if (!needC(r.h)) { r.c = r.d = null; r.n = r.m = false; } mark(p.s); cb({ k: 'head', s: p.s }); return; }
     if (p.k === 'j') { const r = rowOf(p.s); r.j = r.j === 'or' ? 'an' : 'or'; mark(p.s); cb({ k: 'join', s: p.s }); return; }
     if (p.k === 'piece') { if (!p.moved) { E.put(p.kind, p.key); return; } const s = near(d.x, d.y - 34, p.kind); if (s) set(s, p.key); return; }
+    if (p.k === 'empty') { E.pick(p.s); return; }
     if (p.k === 'slot') {
       const s = p.s;
-      if (!p.moved) { if (p.fold) { const r = rowOf(s); if (s.f === 'c') r.n = !r.n; else r.m = !r.m; mark(s); cb({ k: 'neg', s }); } else take(s); return; }
+      if (!p.moved) { if (p.fold) { const r = rowOf(s); if (s.f === 'c') r.n = !r.n; else r.m = !r.m; mark(s); cb({ k: 'neg', s }); } else { take(s); sel = { f: s.f, i: s.i }; } return; }   // 뺀 자리는 골라 둔 칸이 된다. 다음 조각이 바로 그 자리로
       const t = near(d.x, d.y - 34, kindOf(s));
       if (t && !(t.f === s.f && t.i === s.i)) { const n0 = neg(s); take(s); set(t, p.key); if (n0) { const r = rowOf(t); if (t.f === 'c') r.n = true; else if (t.f === 'd') r.m = true; } }
       else if (!t && !inR(d.x, d.y, G.sheet, 6)) take(s);
@@ -463,7 +476,13 @@ function rbEditor(cfg, P, cb) {
     const kind = kindOf(s);
     if (!active(s)) { if (s.f === 'c') dashed(g, s, 'c', r.h === 'al' ? '언제나' : '나머지'); else dashed(g, s, 'c', ''); return; }
     if (s.f === 'a' && cfg.rows[s.i].two) { const ax = s.x - 7, ay = s.y + s.h / 2; rbPoly(g, [[ax - 4, ay - 5], [ax + 4, ay], [ax - 4, ay + 5]], 'rgba(58,42,28,.75)'); }
-    if (!key || hidden) { dashed(g, s, kind, kind === 'c' ? '조건' : kind === 'r' ? '몇 번' : '할 일'); return; }
+    if (!key || hidden) {
+      const q = selSlot(), on = q === s, next = !q && kind === 'r' && !E.locked && REPS[r.a] && E.target('r') === s, k = calm ? 0.7 : 0.55 + 0.45 * Math.sin(t * 5);
+      if (on) { rbPath(g, kind, s.x, s.y + 2, s.w, s.h - 4); g.fillStyle = '#fff0a0'; g.fill(); }
+      dashed(g, s, kind, kind === 'c' ? '조건' : kind === 'r' ? (r.a ? '한 번' : '몇 번') : '할 일');
+      if (on || next) { g.save(); rbPath(g, kind, s.x, s.y + 2, s.w, s.h - 4); g.strokeStyle = on ? '#e59a00' : 'rgba(229,154,0,' + k * 0.8 + ')'; g.lineWidth = on ? 3.4 : 2.4; g.stroke(); g.restore(); }
+      return;
+    }
     const ng = neg(s);
     rbPiece(g, kind, key, s.x, s.y + 1, s.w, s.h - 2, { row: true, neg: ng, sc, pad: cfg.neg && kind === 'c' ? 36 : 0, hot: false });
     if (cfg.neg && kind === 'c') {   // 「반대」 단추: 누르면 「아닌」으로 켜진다(조각 색이 죽고 글이 「…안 쓴」으로)
@@ -840,7 +859,8 @@ function rbBoothGame(arg) {
       if (real) for (let i = 0; i < 3; i++) rbDot(g, S.x + 15 + g.measureText(txt).width + 12 + i * 14, S.y + 14, 5, i < e.wrong ? '#d9363e' : 'rgba(58,42,28,.18)', RB_INK, 1.2);
     }
     if (!whyLine && showHint()) { g.save(); g.font = RB_G(16); const txt = '누르고 있으면 빨라진다', w = g.measureText(txt).width + 22; rbRound(g, S.x + 8, S.y + 30, w, 24, 8); g.fillStyle = 'rgba(255,246,226,.92)'; g.fill(); g.strokeStyle = RB_INK; g.lineWidth = 1.6; g.stroke(); g.fillStyle = RB_INK; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(txt, S.x + 19, S.y + 43); g.restore(); }
-    if (phase === 'edit' && !triedOnce && !whyLine && !note && hasRow()) { g.save(); g.font = RB_G(16); const txt = '손님을 누르면 한 명만 해 본다', w = g.measureText(txt).width + 22; rbRound(g, S.x + 8, S.y + 30, w, 24, 8); g.fillStyle = 'rgba(255,246,226,.92)'; g.fill(); g.strokeStyle = RB_INK; g.lineWidth = 1.6; g.stroke(); g.fillStyle = RB_INK; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(txt, S.x + 19, S.y + 43); g.restore(); }
+    const tellSel = phase === 'edit' && cfg.reps.length && !E.selUsed && P.rows.some(r => r.a);   // 칸을 고를 수 있다는 것을 먼저 알린다
+    if (phase === 'edit' && (tellSel || !triedOnce) && !whyLine && !note && hasRow()) { g.save(); g.font = RB_G(16); const txt = tellSel ? '빈칸을 먼저 누르면 거기에 들어간다' : '손님을 누르면 한 명만 해 본다', w = g.measureText(txt).width + 22; rbRound(g, S.x + 8, S.y + 30, w, 24, 8); g.fillStyle = 'rgba(255,246,226,.92)'; g.fill(); g.strokeStyle = RB_INK; g.lineWidth = 1.6; g.stroke(); g.fillStyle = RB_INK; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(txt, S.x + 19, S.y + 43); g.restore(); }
     drawWhy(g, S);
     if (note) { const a = whyLine ? 0 : Math.min(1, note.t * 4, (note.ttl - note.t) * 3); g.save(); g.globalAlpha = a; g.font = RB_G(16); const w = Math.min(S.w - 16, g.measureText(note.text).width + 24), x = S.x + (S.w - w) / 2, y = S.y + 30; rbRound(g, x, y, w, 28, 9); g.fillStyle = '#fff3a8'; g.fill(); g.strokeStyle = RB_INK; g.lineWidth = 1.8; g.stroke(); g.fillStyle = RB_INK; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(note.text, x + w / 2, y + 15, w - 12); g.restore(); }
     if (toast) { const a = Math.min(1, toast.t * 5, (toast.ttl - toast.t) * 3); g.save(); g.globalAlpha = a; g.font = RB_F(19); const w = Math.min(S.w - 16, g.measureText(toast.text).width + 34), x = S.x + (S.w - w) / 2, y = S.y + S.h - 34 - (1 - Math.min(1, toast.t * 6)) * 10; rbRound(g, x, y, w, 30, 8); g.fillStyle = '#fff3a8'; g.fill(); g.strokeStyle = '#b88a1a'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#d96b5a'; g.fillRect(x + 8, y + 4, 3, 22); g.fillStyle = RB_INK; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(toast.text, x + w / 2 + 5, y + 16, w - 26); g.restore(); }
